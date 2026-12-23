@@ -140,6 +140,9 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 | `ROSSBY_CUSTODIANS` | none | Accounts to treat as exchanges, separated by commas |
 | `ROSSBY_ORIGIN` | none | Extra site addresses allowed to call the demo and operator routes |
 | `ROSSBY_POLL_MS` | `5000` | How often the watcher looks for new payments |
+| `ROSSBY_MAX_XLM` | `100` | Most test XLM one script run may spend. `--max-xlm` sets it for scripts that take the option |
+| `STELLAR_RPC_URL` | Stellar's public testnet RPC | RPC service used by the scripts and written to new deployment files |
+| `STELLAR_HORIZON_URL` | Stellar's public testnet Horizon | Horizon service used by the scripts and written to new deployment files |
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:4320` | Public address used for canonical and share links |
 
 Demo keys are written to `.demo/keys.json`, which git ignores. Use them only on testnet.
