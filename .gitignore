@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.demo/
+node_modules/
+.next/
+target/
+test_snapshots/
+.DS_Store
+workbench/
+deployments/local.json

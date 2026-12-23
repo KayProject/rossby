@@ -1,0 +1,13 @@
+{
+  "name": "rossby",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "contract:test": "cargo test",
+    "contract:build": "stellar contract build --out-dir contracts/wasm",
+    "setup": "node scripts/setup.ts",
+    "probe": "node scripts/probe.ts"
+  },
+  "dependencies": { "@stellar/stellar-sdk": "17.5.0" }
+}
