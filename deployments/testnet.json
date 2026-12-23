@@ -1,0 +1,651 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "collector": "CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2",
+  "wasmHash": "8e0ac9014c85a0168e0b9843ea84020a987c0f341f0503309942850c65e7d29f",
+  "startLedger": 6401444,
+  "admin": "GDIT4BTNOXIE67A2PTY4CE7VVTRLSBPLJZGHKIVTPBRYTJCBL2MJUK2M",
+  "operator": "GAKSK5APL2RLTH4ORHZXVO54QODNNLK2MPVPI2NEEETUIANGJERYRMEU",
+  "intake": "GBDLRAAEYR5PKIHW7X6R6WEJDKRBQCBXJPAR5AKWVESF3TVN3KQHY6NF",
+  "treasury": "GCBF4BAARPBDJLD5RVGDO2LNQNRPMEAUAIKN3FWH54RM45MK7HK47HQX",
+  "exchange": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+  "payer": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+  "custodian": "GBLULH365DT3E63L5FIXQCFM4XFNGIXBSINHVWVVMF4WG3GQOM3A3RBD",
+  "voucher": "GCQW5GXIKPVCIU5BO7PB4ILTORCD3DLTWSYK5ZZ737A3YWGFMUEJZLBV",
+  "window": 120,
+  "expiry": 600,
+  "tokens": [
+    {
+      "code": "XLM",
+      "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "issuer": null,
+      "limit": "1000"
+    },
+    {
+      "code": "USDC",
+      "contract": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "issuer": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+      "limit": "1000"
+    }
+  ],
+  "transactions": [
+    {
+      "label": "collector deployed",
+      "hash": "ea6ee64cf6b36864197a514664021cd628f8beed5b873afe70b18ef562a4a002",
+      "at": "2026-12-23T13:01:18.000Z"
+    },
+    {
+      "label": "custodian registered its key",
+      "hash": "30efb3cc6cb17aaf5e0754666d56a18ed59cbdb174dce9965e6ee0770f932a45",
+      "at": "2026-12-23T13:01:23.000Z",
+      "fn": "register_custodian"
+    },
+    {
+      "label": "Invoice in parts: invoice 5387583634 for 10 USDC created",
+      "hash": "7ce83ddbdc5346007a1ef2e70bd7f4e6234e680b8c2749e1ade11132cfc968b4",
+      "at": "2026-12-23T13:01:33.000Z",
+      "fn": "create_invoice"
+    },
+    {
+      "label": "Exchange deposit: paid",
+      "hash": "98304cd57a3c98610be8bdfb9b5dd178931e02e75d91937e66bcb68cf6e6d290",
+      "at": "2026-12-23T13:01:33.000Z",
+      "deposit": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d"
+    },
+    {
+      "label": "W deposit: paid",
+      "hash": "12f1ae3db0146f88a8117b0744842fc0622184bae3781fda89ac730629d9ec54",
+      "at": "2026-12-23T13:01:33.000Z",
+      "deposit": "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5"
+    },
+    {
+      "label": "No-number deposit: paid",
+      "hash": "592ec786f0595879c1594d67d98ec9a635e157302e6c8aa48b0b3a1522d4b317",
+      "at": "2026-12-23T13:01:33.000Z",
+      "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+    },
+    {
+      "label": "Overpaid invoice: invoice 2821137626 for 10 USDC created",
+      "hash": "80898360222788621546d6b60be08475f90c118d90f2f87a8d5f89403939042c",
+      "at": "2026-12-23T13:01:38.000Z",
+      "fn": "create_invoice"
+    },
+    {
+      "label": "Challenged deposit: paid",
+      "hash": "cc8de09592edc0c1ef8698dafdba3b21b4400a90883a4fc4708660adeaba4499",
+      "at": "2026-12-23T13:01:38.000Z",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "M deposit: paid",
+      "hash": "f9e05e24a0a2725194d0c35332f3ef9c024cb961116fae1f6df79b2312ff9b88",
+      "at": "2026-12-23T13:01:38.000Z",
+      "deposit": "037b7cc5708aeb7dbb30d559c840daa4bc32c208da601059bf4d83f40b274c4c"
+    },
+    {
+      "label": "Credited invoice: invoice 6125551291 for 25 USDC created",
+      "hash": "c2733c88e2e6d412d5f838252e62a05b8020f5bb54593178b627d141faec4eb9",
+      "at": "2026-12-23T13:01:43.000Z",
+      "fn": "create_invoice"
+    },
+    {
+      "label": "Unknown-number deposit: paid",
+      "hash": "f2ff27c808f80815d7caa0a6dde771702eef7f2a038feba0e86785bcf1bf4ee9",
+      "at": "2026-12-23T13:01:43.000Z",
+      "deposit": "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb"
+    },
+    {
+      "label": "Overpaid invoice: paid",
+      "hash": "3c01d2314316d09c2fffc3915e447d3a5d3ba51eabbe0f9e563488106cc7abe4",
+      "at": "2026-12-23T13:01:43.000Z",
+      "deposit": "6cb880fa4c95d4ba31f6a2b5c08bb4b84197c03e5a13aae21e5b8a7f2db92dfc"
+    },
+    {
+      "label": "M deposit: receipted",
+      "hash": "4f94621769530a78b720442eb85cf04a617f135b60f057db2ca51d574b4a7aa7",
+      "at": "2026-12-23T13:01:48.000Z",
+      "fn": "collect",
+      "deposit": "037b7cc5708aeb7dbb30d559c840daa4bc32c208da601059bf4d83f40b274c4c"
+    },
+    {
+      "label": "Credited deposit: paid",
+      "hash": "074454fb8ec370b4dcb9d917b5f5288c995f87452d47338e55ce7648594a418b",
+      "at": "2026-12-23T13:01:48.000Z",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+    },
+    {
+      "label": "Exchange deposit: parked",
+      "hash": "5b9894c7f385dec5da67215cfe8162a60bb5d3463762dd35447f078886adff15",
+      "at": "2026-12-23T13:01:48.000Z",
+      "fn": "park",
+      "deposit": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d"
+    },
+    {
+      "label": "W deposit: receipted",
+      "hash": "fa538516d9b8a0904371eb17f422b9cff0f4d9bded5bea75b8f6c8e7bdb72a30",
+      "at": "2026-12-23T13:01:53.000Z",
+      "fn": "receipt",
+      "deposit": "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5"
+    },
+    {
+      "label": "Invoice in parts, first payment: paid",
+      "hash": "1eadfea2d7987f1394f2325cbd57e9e2513f7f9c6ac7c38857911dd6b8ef0138",
+      "at": "2026-12-23T13:01:53.000Z",
+      "deposit": "6fd7a13a40a9aa5da5ece282423d672292191dab9a48eb1501a8cf726faf5836"
+    },
+    {
+      "label": "Unknown-number deposit: parked",
+      "hash": "c3f2337c1ff3c8d958bbf779282892fe6ff62557e0d96a8123039f6d6dae0934",
+      "at": "2026-12-23T13:01:53.000Z",
+      "fn": "collect_unclaimed",
+      "deposit": "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb"
+    },
+    {
+      "label": "Exchange deposit: vouched for customer 555001",
+      "hash": "3d81f7151b9eae67f808a9b595823343861c9b921fd5a57b2e8847ba79121b99",
+      "at": "2026-12-23T13:01:58.000Z",
+      "fn": "vouch",
+      "deposit": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d"
+    },
+    {
+      "label": "No-number deposit: parked",
+      "hash": "4ad533acc3b837e1fb105b050561385666a51640c6d9c3ffdb8556461ca839ab",
+      "at": "2026-12-23T13:01:58.000Z",
+      "fn": "park",
+      "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+    },
+    {
+      "label": "No-number deposit: claim by another account refused",
+      "hash": "16e0133c3a74c65f66926e3ef4dc5e3ab3c789cd79a029578e907bdc3296f462",
+      "at": "2026-12-23T13:02:03.000Z",
+      "fn": "claim",
+      "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a",
+      "refused": true
+    },
+    {
+      "label": "Challenged deposit: parked",
+      "hash": "154ee8758862d47ce2981dd3a00dd56bca5c45f649953ab95293d3931d27fbb4",
+      "at": "2026-12-23T13:02:03.000Z",
+      "fn": "park",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "No-number deposit: claimed by the sender",
+      "hash": "dcea259ce3d577b0bdea1514d9bbb196e3b47f1ca2ef5b6f3f2e8326d0753f81",
+      "at": "2026-12-23T13:02:08.000Z",
+      "fn": "claim",
+      "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+    },
+    {
+      "label": "Overpaid invoice: receipted",
+      "hash": "0391d5de0cb0cdd2b4ad4858f7804798221ce24174b2c69bbc0a415c1b91d7ca",
+      "at": "2026-12-23T13:02:08.000Z",
+      "fn": "receipt",
+      "deposit": "6cb880fa4c95d4ba31f6a2b5c08bb4b84197c03e5a13aae21e5b8a7f2db92dfc"
+    },
+    {
+      "label": "Challenged deposit: claimed by the sender",
+      "hash": "4b3b8e3071278819ba15fa70970c71ebcfe4259b87433f304a58bc749a77b874",
+      "at": "2026-12-23T13:02:13.000Z",
+      "fn": "claim",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "M deposit: swept to the treasury",
+      "hash": "32fd8c9f3834026cf9847f0ae1347c54c18828ba3261a40e847249ea1e080920",
+      "at": "2026-12-23T13:02:13.000Z",
+      "fn": "sweep",
+      "deposit": "037b7cc5708aeb7dbb30d559c840daa4bc32c208da601059bf4d83f40b274c4c"
+    },
+    {
+      "label": "Challenged deposit: challenged by the admin",
+      "hash": "ee67440bf5495bfd04b16a3a2b989a3fe14baf09b29480b0620c723037e5a02c",
+      "at": "2026-12-23T13:02:18.000Z",
+      "fn": "challenge",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "Credited deposit: parked",
+      "hash": "ee41f9935db413e1286b7f0fe2166c4cd56e318b240d0afef6e4ce46f0b681ff",
+      "at": "2026-12-23T13:02:18.000Z",
+      "fn": "park",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+    },
+    {
+      "label": "Challenged deposit: approved by the admin",
+      "hash": "c0a1a3ae434f372363bbffa39554e2fb13ab056fd227acc5e2d178c0beb4f706",
+      "at": "2026-12-23T13:02:23.000Z",
+      "fn": "approve",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "W deposit: swept to the treasury",
+      "hash": "d5fe4fed152aec57218b4ff1cd4295c9b6b8922380a4b9c3893aaff96c589174",
+      "at": "2026-12-23T13:02:23.000Z",
+      "fn": "sweep",
+      "deposit": "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5"
+    },
+    {
+      "label": "Credited deposit: request by another account refused",
+      "hash": "32bb1d39d424628041ba3b7bc7e077de5da77ac4783197f962d2b71219ea1691",
+      "at": "2026-12-23T13:02:28.000Z",
+      "fn": "request_credit",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8",
+      "refused": true
+    },
+    {
+      "label": "Invoice in parts, first payment: receipted",
+      "hash": "0ad14c1fef09226edc7e18cdd1843e043348e49cc2fed193ef2a13c8872768ab",
+      "at": "2026-12-23T13:02:28.000Z",
+      "fn": "receipt",
+      "deposit": "6fd7a13a40a9aa5da5ece282423d672292191dab9a48eb1501a8cf726faf5836"
+    },
+    {
+      "label": "Challenged deposit: refunded by settle",
+      "hash": "a379cb8ff3d23333abfb7cb83462d1f0027e35372766f66b80fd2da49de2842a",
+      "at": "2026-12-23T13:02:28.000Z",
+      "fn": "settle",
+      "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+    },
+    {
+      "label": "Overpaid invoice: swept to the treasury",
+      "hash": "230dc7cab8e7b39d69de5dec16ec92acc07ae1f29722c150a070e0d961acfbc8",
+      "at": "2026-12-23T13:02:33.000Z",
+      "fn": "sweep",
+      "deposit": "6cb880fa4c95d4ba31f6a2b5c08bb4b84197c03e5a13aae21e5b8a7f2db92dfc"
+    },
+    {
+      "label": "Credited deposit: sender asks to use it for the invoice",
+      "hash": "323cefe54c51493d26e23c33f04e8dcbefeb1be2f6f4fb11c8f2d2f1736cffd9",
+      "at": "2026-12-23T13:02:33.000Z",
+      "fn": "request_credit",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+    },
+    {
+      "label": "Credited deposit: accepted",
+      "hash": "f4064948cf4fd1dfa1d6cad7e59438b20dba15cafccb6e4c248658275d6ee6e7",
+      "at": "2026-12-23T13:02:38.000Z",
+      "fn": "accept_credit",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+    },
+    {
+      "label": "Invoice in parts, second payment: paid",
+      "hash": "59648c4154577a9715985992c3fa8f377687a16e7007e15e6017cb5bbf0c726e",
+      "at": "2026-12-23T13:02:38.000Z",
+      "deposit": "06c63b5059c50a140d56982b24aa734c6bd7c473406c4ebd04810b27afc30891"
+    },
+    {
+      "label": "Invoice in parts, second payment: receipted",
+      "hash": "d4e90aa3a86a7480e2946bbb3e204432b959ca3aafa3987161b60e8b0bcc7c3c",
+      "at": "2026-12-23T13:02:48.000Z",
+      "fn": "receipt",
+      "deposit": "06c63b5059c50a140d56982b24aa734c6bd7c473406c4ebd04810b27afc30891"
+    },
+    {
+      "label": "Credited deposit: swept to the treasury",
+      "hash": "d94184184fbc17eae81ad2d551f560940cb30de9ef07fd5f28e853714b1d8f7f",
+      "at": "2026-12-23T13:02:53.000Z",
+      "fn": "sweep",
+      "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+    },
+    {
+      "label": "Invoice in parts, first payment: swept to the treasury",
+      "hash": "7a709e81bf1ff5c679ddc6da78ed42548d16e0bd981a31f9b4db17622a4628c9",
+      "at": "2026-12-23T13:02:58.000Z",
+      "fn": "sweep",
+      "deposit": "6fd7a13a40a9aa5da5ece282423d672292191dab9a48eb1501a8cf726faf5836"
+    },
+    {
+      "label": "Invoice in parts, second payment: swept to the treasury",
+      "hash": "01c1b0d305bb8c1d4fe169135e5d8f8d3d221df79188d0f817a471e8662bb111",
+      "at": "2026-12-23T13:03:03.000Z",
+      "fn": "sweep",
+      "deposit": "06c63b5059c50a140d56982b24aa734c6bd7c473406c4ebd04810b27afc30891"
+    },
+    {
+      "label": "Exchange deposit: refunded by settle",
+      "hash": "ad337e82f76099480d5e06ced325b71f16ffd3a5464f6ad80b6f6d3d97b4613c",
+      "at": "2026-12-23T13:04:03.000Z",
+      "fn": "settle",
+      "deposit": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d"
+    },
+    {
+      "label": "No-number deposit: refunded by settle",
+      "hash": "bc4a722fcbb212b6b99cd27e7b12b144edbfc8cac4b246dd2d3a2f5c6f4b7fc4",
+      "at": "2026-12-23T13:04:13.000Z",
+      "fn": "settle",
+      "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+    },
+    {
+      "label": "Unknown-number deposit: refunded by expire",
+      "hash": "6b242ffee863649051755b940e38f0750d2ffb37db2c32a17abe5068b45debd2",
+      "at": "2026-12-23T13:11:58.000Z",
+      "fn": "expire",
+      "deposit": "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb"
+    }
+  ],
+  "deposits": [
+    {
+      "id": "037b7cc5708aeb7dbb30d559c840daa4bc32c208da601059bf4d83f40b274c4c",
+      "label": "M deposit",
+      "at": "2026-12-23T13:01:38.000Z",
+      "kind": "receipt",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "7.5",
+      "sender": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+      "payment": "f9e05e24a0a2725194d0c35332f3ef9c024cb961116fae1f6df79b2312ff9b88",
+      "state": "swept"
+    },
+    {
+      "id": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d",
+      "label": "Exchange deposit",
+      "at": "2026-12-23T13:01:33.000Z",
+      "kind": "unclaimed",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "35",
+      "sender": "GBLULH365DT3E63L5FIXQCFM4XFNGIXBSINHVWVVMF4WG3GQOM3A3RBD",
+      "payment": "98304cd57a3c98610be8bdfb9b5dd178931e02e75d91937e66bcb68cf6e6d290",
+      "state": "refunded",
+      "refund": {
+        "hash": "ad337e82f76099480d5e06ced325b71f16ffd3a5464f6ad80b6f6d3d97b4613c",
+        "to": "GBLULH365DT3E63L5FIXQCFM4XFNGIXBSINHVWVVMF4WG3GQOM3A3RBD",
+        "customerId": "555001"
+      }
+    },
+    {
+      "id": "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5",
+      "label": "W deposit",
+      "at": "2026-12-23T13:01:33.000Z",
+      "kind": "receipt",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "12",
+      "sender": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+      "payment": "12f1ae3db0146f88a8117b0744842fc0622184bae3781fda89ac730629d9ec54",
+      "state": "swept"
+    },
+    {
+      "id": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0",
+      "label": "Challenged deposit",
+      "at": "2026-12-23T13:01:38.000Z",
+      "kind": "unclaimed",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "amount": "15",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "cc8de09592edc0c1ef8698dafdba3b21b4400a90883a4fc4708660adeaba4499",
+      "state": "refunded",
+      "refund": {
+        "hash": "a379cb8ff3d23333abfb7cb83462d1f0027e35372766f66b80fd2da49de2842a",
+        "to": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+        "customerId": null
+      }
+    },
+    {
+      "id": "6cb880fa4c95d4ba31f6a2b5c08bb4b84197c03e5a13aae21e5b8a7f2db92dfc",
+      "label": "Overpaid invoice",
+      "at": "2026-12-23T13:01:43.000Z",
+      "kind": "receipt",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "10",
+      "sender": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+      "payment": "3c01d2314316d09c2fffc3915e447d3a5d3ba51eabbe0f9e563488106cc7abe4",
+      "state": "swept"
+    },
+    {
+      "id": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a",
+      "label": "No-number deposit",
+      "at": "2026-12-23T13:01:33.000Z",
+      "kind": "unclaimed",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "20",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "592ec786f0595879c1594d67d98ec9a635e157302e6c8aa48b0b3a1522d4b317",
+      "state": "refunded",
+      "refund": {
+        "hash": "bc4a722fcbb212b6b99cd27e7b12b144edbfc8cac4b246dd2d3a2f5c6f4b7fc4",
+        "to": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+        "customerId": null
+      }
+    },
+    {
+      "id": "6fd7a13a40a9aa5da5ece282423d672292191dab9a48eb1501a8cf726faf5836",
+      "label": "Invoice in parts, first payment",
+      "at": "2026-12-23T13:01:53.000Z",
+      "kind": "receipt",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "4",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "1eadfea2d7987f1394f2325cbd57e9e2513f7f9c6ac7c38857911dd6b8ef0138",
+      "state": "swept"
+    },
+    {
+      "id": "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb",
+      "label": "Unknown-number deposit",
+      "at": "2026-12-23T13:01:43.000Z",
+      "kind": "unclaimed",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "9",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "f2ff27c808f80815d7caa0a6dde771702eef7f2a038feba0e86785bcf1bf4ee9",
+      "state": "refunded",
+      "refund": {
+        "hash": "6b242ffee863649051755b940e38f0750d2ffb37db2c32a17abe5068b45debd2",
+        "to": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+        "customerId": null
+      }
+    },
+    {
+      "id": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8",
+      "label": "Credited deposit",
+      "at": "2026-12-23T13:01:48.000Z",
+      "kind": "unclaimed",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "25",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "074454fb8ec370b4dcb9d917b5f5288c995f87452d47338e55ce7648594a418b",
+      "state": "credited"
+    },
+    {
+      "id": "06c63b5059c50a140d56982b24aa734c6bd7c473406c4ebd04810b27afc30891",
+      "label": "Invoice in parts, second payment",
+      "at": "2026-12-23T13:02:38.000Z",
+      "kind": "receipt",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "6",
+      "sender": "GBDOQFSN5GIFVXQGKZB2RIYQYBJ2JVJRWGI2IFQIL2JMNYMAIKAHQ2TZ",
+      "payment": "59648c4154577a9715985992c3fa8f377687a16e7007e15e6017cb5bbf0c726e",
+      "state": "swept"
+    },
+    {
+      "id": "249e27710700ef81e841ae6258585831aad50a798dc6f824963de2a7ee4347aa",
+      "label": "Overpaid invoice, extra 3 USDC",
+      "at": "2026-12-23T13:01:43.000Z",
+      "kind": "unclaimed",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "3",
+      "sender": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+      "payment": "3c01d2314316d09c2fffc3915e447d3a5d3ba51eabbe0f9e563488106cc7abe4",
+      "state": "parked"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "5387583634",
+      "label": "Invoice in parts",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "10",
+      "paid": "10",
+      "excess": "0"
+    },
+    {
+      "id": "2821137626",
+      "label": "Overpaid invoice",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "10",
+      "paid": "10",
+      "excess": "3"
+    },
+    {
+      "id": "6125551291",
+      "label": "Credited invoice",
+      "token": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "amount": "25",
+      "paid": "25",
+      "excess": "0"
+    }
+  ],
+  "refusals": [
+    {
+      "label": "Exchange deposit: claim without a customer number",
+      "at": "2026-12-23T13:01:52.419Z",
+      "error": "NeedsCustomerId",
+      "code": 21
+    },
+    {
+      "label": "Unknown-number deposit: refund before expiry",
+      "at": "2026-12-23T13:01:57.417Z",
+      "error": "TooEarly",
+      "code": 26
+    },
+    {
+      "label": "No-number deposit: sweep of parked money",
+      "at": "2026-12-23T13:02:01.030Z",
+      "error": "ReceiptNotFound",
+      "code": 5,
+      "repeat": {
+        "source": "GAKSK5APL2RLTH4ORHZXVO54QODNNLK2MPVPI2NEEETUIANGJERYRMEU",
+        "fn": "sweep",
+        "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+      }
+    },
+    {
+      "label": "No-number deposit: claim by another account refused",
+      "at": "2026-12-23T13:02:03.000Z",
+      "error": "missing signature of the recorded sender",
+      "code": null
+    },
+    {
+      "label": "No-number deposit: refund before the window ends",
+      "at": "2026-12-23T13:02:10.510Z",
+      "error": "TooEarly",
+      "code": 26
+    },
+    {
+      "label": "Challenged deposit: refund without approval",
+      "at": "2026-12-23T13:02:20.979Z",
+      "error": "NeedsApproval",
+      "code": 27
+    },
+    {
+      "label": "W deposit: second sweep",
+      "at": "2026-12-23T13:02:24.923Z",
+      "error": "AlreadySwept",
+      "code": 6,
+      "repeat": {
+        "source": "GAKSK5APL2RLTH4ORHZXVO54QODNNLK2MPVPI2NEEETUIANGJERYRMEU",
+        "fn": "sweep",
+        "deposit": "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5"
+      }
+    },
+    {
+      "label": "Credited deposit: request by another account refused",
+      "at": "2026-12-23T13:02:28.000Z",
+      "error": "missing signature of the recorded sender",
+      "code": null
+    },
+    {
+      "label": "Credited deposit: accepted before a request",
+      "at": "2026-12-23T13:02:30.101Z",
+      "error": "NoCreditRequest",
+      "code": 28
+    },
+    {
+      "label": "Challenged deposit: second refund",
+      "at": "2026-12-23T13:02:32.808Z",
+      "error": "AlreadyRefunded",
+      "code": 20,
+      "repeat": {
+        "source": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+        "fn": "settle",
+        "deposit": "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0"
+      }
+    },
+    {
+      "label": "Credited deposit: accepted for a different number",
+      "at": "2026-12-23T13:02:35.833Z",
+      "error": "CreditMismatch",
+      "code": 29
+    },
+    {
+      "label": "Credited deposit: refund after the credit",
+      "at": "2026-12-23T13:02:54.902Z",
+      "error": "AlreadyCredited",
+      "code": 31,
+      "repeat": {
+        "source": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+        "fn": "settle",
+        "deposit": "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8"
+      }
+    },
+    {
+      "label": "Exchange deposit: second refund",
+      "at": "2026-12-23T13:04:07.099Z",
+      "error": "AlreadyRefunded",
+      "code": 20,
+      "repeat": {
+        "source": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+        "fn": "settle",
+        "deposit": "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d"
+      }
+    },
+    {
+      "label": "No-number deposit: second refund",
+      "at": "2026-12-23T13:04:16.540Z",
+      "error": "AlreadyRefunded",
+      "code": 20,
+      "repeat": {
+        "source": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+        "fn": "settle",
+        "deposit": "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a"
+      }
+    },
+    {
+      "label": "Unknown-number deposit: second refund",
+      "at": "2026-12-23T13:12:02.060Z",
+      "error": "AlreadyRefunded",
+      "code": 20,
+      "repeat": {
+        "source": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY",
+        "fn": "expire",
+        "deposit": "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb"
+      }
+    }
+  ],
+  "known": {
+    "through": 6401573,
+    "receipts": [
+      "037b7cc5708aeb7dbb30d559c840daa4bc32c208da601059bf4d83f40b274c4c",
+      "dbfd9a2bc6058cdd931358a7b16cc4fa5862c5b7cd1c745e56e2a2080753a9b5",
+      "6cb880fa4c95d4ba31f6a2b5c08bb4b84197c03e5a13aae21e5b8a7f2db92dfc",
+      "6fd7a13a40a9aa5da5ece282423d672292191dab9a48eb1501a8cf726faf5836",
+      "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8",
+      "06c63b5059c50a140d56982b24aa734c6bd7c473406c4ebd04810b27afc30891"
+    ],
+    "unclaimed": [
+      "b509ad949601b9171c2ce8165d0fe45a6c82da16e84d05a3b03fbbff1c80838d",
+      "6ce05e8c0565827d602d1aa9358888a8d305961b6daefc9060e9e53a0555e4e0",
+      "8c7cacdbe90d5554091aff9ab230c033ee2de18e269925b1f60ea0e0a2dc6c3a",
+      "d2a49fded4b0d39bd5b1bb1a9d1640f3a14e0b2d2e9a686758212e1e9b899afb",
+      "f04acc8d58bd96cf5dc78beb10ea0732f76a8af87d307eb270793f9a8c38a4b8",
+      "249e27710700ef81e841ae6258585831aad50a798dc6f824963de2a7ee4347aa"
+    ],
+    "invoices": [
+      "5387583634",
+      "2821137626",
+      "6125551291"
+    ],
+    "custodians": [
+      "GBLULH365DT3E63L5FIXQCFM4XFNGIXBSINHVWVVMF4WG3GQOM3A3RBD"
+    ]
+  }
+}

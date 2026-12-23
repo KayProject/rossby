@@ -92,6 +92,20 @@ npm test -w web
 `npm run verify` checks a deployment's recorded transactions, contract records and refusals against the public ledger. It needs no keys and sends nothing.
 
 <!-- proof:start -->
+Contract: [`CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2`](https://stellar.expert/explorer/testnet/contract/CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2)
+
+| What happened | Transactions, in order |
+|---|---|
+| Matched payment moved to the treasury | [`12f1ae3d`](https://stellar.expert/explorer/testnet/tx/12f1ae3db0146f88a8117b0744842fc0622184bae3781fda89ac730629d9ec54) [`fa538516`](https://stellar.expert/explorer/testnet/tx/fa538516d9b8a0904371eb17f422b9cff0f4d9bded5bea75b8f6c8e7bdb72a30) [`d5fe4fed`](https://stellar.expert/explorer/testnet/tx/d5fe4fed152aec57218b4ff1cd4295c9b6b8922380a4b9c3893aaff96c589174) |
+| Payment with no number, claimed and refunded | [`592ec786`](https://stellar.expert/explorer/testnet/tx/592ec786f0595879c1594d67d98ec9a635e157302e6c8aa48b0b3a1522d4b317) [`4ad533ac`](https://stellar.expert/explorer/testnet/tx/4ad533acc3b837e1fb105b050561385666a51640c6d9c3ffdb8556461ca839ab) [`dcea259c`](https://stellar.expert/explorer/testnet/tx/dcea259ce3d577b0bdea1514d9bbb196e3b47f1ca2ef5b6f3f2e8326d0753f81) [`bc4a722f`](https://stellar.expert/explorer/testnet/tx/bc4a722fcbb212b6b99cd27e7b12b144edbfc8cac4b246dd2d3a2f5c6f4b7fc4) |
+| Claim by another account, refused on the ledger | [`16e0133c`](https://stellar.expert/explorer/testnet/tx/16e0133c3a74c65f66926e3ef4dc5e3ab3c789cd79a029578e907bdc3296f462) |
+| Exchange payment, refunded with customer number 555001 | [`98304cd5`](https://stellar.expert/explorer/testnet/tx/98304cd57a3c98610be8bdfb9b5dd178931e02e75d91937e66bcb68cf6e6d290) [`5b9894c7`](https://stellar.expert/explorer/testnet/tx/5b9894c7f385dec5da67215cfe8162a60bb5d3463762dd35447f078886adff15) [`3d81f715`](https://stellar.expert/explorer/testnet/tx/3d81f7151b9eae67f808a9b595823343861c9b921fd5a57b2e8847ba79121b99) [`ad337e82`](https://stellar.expert/explorer/testnet/tx/ad337e82f76099480d5e06ced325b71f16ffd3a5464f6ad80b6f6d3d97b4613c) |
+| Refund held, then approved | [`4b3b8e30`](https://stellar.expert/explorer/testnet/tx/4b3b8e3071278819ba15fa70970c71ebcfe4259b87433f304a58bc749a77b874) [`ee67440b`](https://stellar.expert/explorer/testnet/tx/ee67440bf5495bfd04b16a3a2b989a3fe14baf09b29480b0620c723037e5a02c) [`c0a1a3ae`](https://stellar.expert/explorer/testnet/tx/c0a1a3ae434f372363bbffa39554e2fb13ab056fd227acc5e2d178c0beb4f706) [`a379cb8f`](https://stellar.expert/explorer/testnet/tx/a379cb8ff3d23333abfb7cb83462d1f0027e35372766f66b80fd2da49de2842a) |
+| Payment credited to an invoice by its sender | [`074454fb`](https://stellar.expert/explorer/testnet/tx/074454fb8ec370b4dcb9d917b5f5288c995f87452d47338e55ce7648594a418b) [`ee41f993`](https://stellar.expert/explorer/testnet/tx/ee41f9935db413e1286b7f0fe2166c4cd56e318b240d0afef6e4ce46f0b681ff) [`323cefe5`](https://stellar.expert/explorer/testnet/tx/323cefe54c51493d26e23c33f04e8dcbefeb1be2f6f4fb11c8f2d2f1736cffd9) [`f4064948`](https://stellar.expert/explorer/testnet/tx/f4064948cf4fd1dfa1d6cad7e59438b20dba15cafccb6e4c248658275d6ee6e7) |
+| Unclaimed payment returned at expiry | [`f2ff27c8`](https://stellar.expert/explorer/testnet/tx/f2ff27c808f80815d7caa0a6dde771702eef7f2a038feba0e86785bcf1bf4ee9) [`c3f2337c`](https://stellar.expert/explorer/testnet/tx/c3f2337c1ff3c8d958bbf779282892fe6ff62557e0d96a8123039f6d6dae0934) [`6b242ffe`](https://stellar.expert/explorer/testnet/tx/6b242ffee863649051755b940e38f0750d2ffb37db2c32a17abe5068b45debd2) |
+| 13 USDC paid on a 10 USDC invoice, extra set aside | [`3c01d231`](https://stellar.expert/explorer/testnet/tx/3c01d2314316d09c2fffc3915e447d3a5d3ba51eabbe0f9e563488106cc7abe4) [`0391d5de`](https://stellar.expert/explorer/testnet/tx/0391d5de0cb0cdd2b4ad4858f7804798221ce24174b2c69bbc0a415c1b91d7ca) |
+
+Every transaction, deposit and refusal is listed in [deployments/testnet.json](deployments/testnet.json). Check them all with `npm run verify -- --name testnet`.
 <!-- proof:end -->
 
 ## Contract functions
