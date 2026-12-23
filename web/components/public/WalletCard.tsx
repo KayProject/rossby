@@ -12,7 +12,9 @@ import { PillButton } from '@/components/kit/PillButton'
 import { message } from './api'
 import { money } from './format'
 import { useLive } from './useLive'
-import { connectWallet, fundWallet, useWallet } from './wallet'
+import { ConnectWallet, useConnect } from './ConnectWallet'
+import { usePhoneReady } from './PhoneLink'
+import { disconnectWallet, fundWallet, useWallet } from './wallet'
 import s from './public.module.css'
 
 // Connects a wallet, fills an empty test account, and lists the payments it sent that nobody could match.
@@ -23,6 +25,8 @@ export function WalletCard() {
   const [error, setError] = useState<string | null>(null)
   // A change in the wallet settles whatever went wrong before it.
   useEffect(() => setError(null), [wallet.address, wallet.testnet])
+  const phoneReady = usePhoneReady()
+  const connecting = useConnect('Wallet connected.', setError)
   const run = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true)
     setError(null)
@@ -50,8 +54,10 @@ export function WalletCard() {
           </p>
           {!wallet.address && (
             <div className={s.walletRow}>
-              <PillButton onClick={() => run(connectWallet, 'Wallet connected.')} busy={busy}>{busy ? 'Waiting for Varial' : 'Connect wallet'}</PillButton>
-              <p className={s.hint}>Uses the Varial extension in this browser, on Stellar testnet.</p>
+              <ConnectWallet {...connecting} />
+              <p className={s.hint}>
+                {phoneReady ? 'Use the Varial extension in this browser, or the Varial app on your phone. Both on Stellar testnet.' : 'Uses the Varial extension in this browser, on Stellar testnet.'}
+              </p>
             </div>
           )}
         </>
@@ -59,7 +65,7 @@ export function WalletCard() {
       {ready && (
         <>
           <p className={s.lead}>
-            Connected: <ShortId value={wallet.address!} />
+            {wallet.via === 'phone' ? 'Connected from your phone: ' : 'Connected: '}<ShortId value={wallet.address!} />
             {wallet.xlm !== null && !empty && `, with ${formatAmount(wallet.xlm)} test XLM`}
           </p>
           {empty && (
@@ -80,6 +86,9 @@ export function WalletCard() {
             </div>
           )}
         </>
+      )}
+      {wallet.address && (
+        <button type="button" className={s.textButton} onClick={() => run(disconnectWallet, 'Wallet disconnected.')}>Disconnect wallet</button>
       )}
       <p role="alert" className={s.error}>{wallet.address && !wallet.testnet ? '' : error}</p>
     </section>

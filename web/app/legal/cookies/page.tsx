@@ -3,7 +3,7 @@ import { LegalPage } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Cookie policy',
-  description: 'Rossby sets no cookies. It saves one setting in your browser.',
+  description: 'Rossby sets no cookies. It saves a few settings in your browser.',
   alternates: { canonical: '/legal/cookies' },
 }
 
@@ -18,8 +18,17 @@ export default function Cookies() {
         <code>closed</code>, so the notice doesn&rsquo;t come back. It stays on your device and is not sent to us.
       </p>
 
+      <p>
+        If you connect a wallet on your phone or disconnect one, your browser saves your choice as{' '}
+        <code>rossby-wallet</code>. A phone connection also saves its session and encryption keys in a browser database
+        named <code>WALLET_CONNECT_V2_INDEXED_DB</code>, so it survives a reload. Disconnecting ends the session.
+      </p>
+
       <h2>Removing it</h2>
-      <p>Clear this site&rsquo;s data in your browser settings. The notice will appear again on your next visit.</p>
+      <p>
+        Clear this site&rsquo;s data in your browser settings. The notice will appear again on your next visit, and a
+        connected phone will need to connect again.
+      </p>
 
       <h2>If this changes</h2>
       <p>

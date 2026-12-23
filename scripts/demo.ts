@@ -70,7 +70,7 @@ if (args.fresh || !existsSync(path)) {
 
 const { custodian } = JSON.parse(readFileSync(path, 'utf8')) as { custodian: string }
 const env = {
-  ...process.env, ROSSBY_DEMO: '1', ROSSBY_CUSTODIANS: process.env.ROSSBY_CUSTODIANS ?? custodian, ROSSBY_ORIGIN: URL_, ROSSBY_DEPLOYMENT: path, ROSSBY_DB: database,
+  ...process.env, ROSSBY_DEMO: '1', ROSSBY_CUSTODIANS: process.env.ROSSBY_CUSTODIANS ?? custodian, ROSSBY_ORIGIN: [URL_, process.env.ROSSBY_ORIGIN].filter(Boolean).join(','), ROSSBY_DEPLOYMENT: path, ROSSBY_DB: database,
   NEXT_TELEMETRY_DISABLED: '1',
 }
 const children: ChildProcess[] = []

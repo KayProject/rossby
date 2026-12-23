@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy" updated="23 December 2026">
       <p>
-        Rossby is operated by NAMITE Studios, which works remotely. The site has no accounts, analytics, advertising or
+        Rossby is operated by NAMITE STUDIOS, which works remotely. The site has no accounts, analytics, advertising or
         session recording. It stores the payment records the demo needs to work.
       </p>
 
@@ -41,6 +41,14 @@ export default function Privacy() {
         If you connect Varial, it shares your public address so the site can prepare a transaction for you to sign.
         Your secret key stays in the wallet.
       </p>
+      <p>
+        If you connect Varial on your phone, the page and the app talk through WalletConnect, a separate service run by
+        Reown. It receives your IP address, your browser and system type, this site&rsquo;s address, a connection
+        number kept in your browser, and the time and kind of each message. What the messages say, including your address
+        and the transaction to sign, is encrypted between the page and your phone.
+        Varial may also check this site&rsquo;s address, and each transaction, with its own security service. Nothing is
+        sent to WalletConnect unless you choose to connect a phone.
+      </p>
 
       <h2>Who else receives data</h2>
       <p>
@@ -52,7 +60,7 @@ export default function Privacy() {
 
       <h2>In your browser</h2>
       <p>
-        The site sets no cookies. It saves one setting in your browser, described in the{' '}
+        The site sets no cookies. It saves a few settings in your browser, described in the{' '}
         <Link href="/legal/cookies">cookie policy</Link>.
       </p>
 
@@ -67,7 +75,7 @@ export default function Privacy() {
 
       <h2>Contact</h2>
       <p>
-        Questions about your data go to NAMITE Studios at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
+        Questions about your data go to NAMITE STUDIOS at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
       </p>
     </LegalPage>
   )

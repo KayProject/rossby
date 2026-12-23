@@ -24,6 +24,7 @@
   ],
   "overrides": {
     "axios": "^1.23.0",
+    "es-toolkit": "^1.53.1",
     "semver": "^7.8.6"
   }
 }

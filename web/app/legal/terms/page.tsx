@@ -11,7 +11,7 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of service" updated="23 December 2026">
       <p>
-        Rossby is operated by NAMITE Studios, which works remotely. These terms cover this website and its demo.
+        Rossby is operated by NAMITE STUDIOS, which works remotely. These terms cover this website and its demo.
       </p>
 
       <h2>What the demo is</h2>
@@ -55,7 +55,7 @@ export default function Terms() {
 
       <h2>Contact</h2>
       <p>
-        Questions about these terms go to NAMITE Studios at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
+        Questions about these terms go to NAMITE STUDIOS at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
       </p>
     </LegalPage>
   )

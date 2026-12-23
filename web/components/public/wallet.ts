@@ -1,12 +1,15 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { connectPhone, disconnectPhone, onPhoneEnd, phoneReady, restorePhone } from './phone'
 
 const TESTNET = 'Test SDF Network ; September 2015'
 const HORIZON = 'https://horizon-testnet.stellar.org'
 const FRIENDBOT = 'https://friendbot.stellar.org'
 
+export type Via = 'extension' | 'phone'
 export type Wallet = {
+  via: Via | null
   address: string | null
   /** False when the wallet is showing another network. */
   testnet: boolean
@@ -14,12 +17,28 @@ export type Wallet = {
   xlm: string | null
 }
 
-const none: Wallet = { address: null, testnet: true, xlm: null }
+const none: Wallet = { via: null, address: null, testnet: true, xlm: null }
 let now = none
 const listeners = new Set<() => void>()
 const set = (next: Partial<Wallet>) => {
   now = { ...now, ...next }
   listeners.forEach((f) => f())
+}
+
+// Remembers a phone connection, or that this site should leave the extension alone, across reloads.
+const KEY = 'rossby-wallet'
+function remember(value: 'phone' | 'off' | null) {
+  try {
+    if (value) localStorage.setItem(KEY, value)
+    else localStorage.removeItem(KEY)
+  } catch {}
+}
+function remembered() {
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
 }
 
 type WalletError = { code?: number; message?: string } | string | undefined
@@ -43,25 +62,31 @@ export async function readBalance() {
   else set({ xlm: res?.status === 404 ? '0' : null })
 }
 
-function show(address: string, passphrase: string) {
+function show(via: Via, address: string, passphrase = TESTNET) {
   const testnet = passphrase === TESTNET
-  if (address === now.address && testnet === now.testnet) return
-  set({ address, testnet, xlm: null })
+  if (via === now.via && address === now.address && testnet === now.testnet) return
+  set({ via, address, testnet, xlm: null })
   if (testnet) void readBalance()
 }
 
-let watching = false
+let watcher: { stop(): void } | undefined
 async function follow() {
-  if (watching) return
-  watching = true
+  if (watcher) return
   const { WatchWalletChanges } = await import('@stellar/varial-sdk')
-  new WatchWalletChanges(2000).watch(({ address, networkPassphrase }) => {
-    if (address) show(address, networkPassphrase)
+  if (watcher || now.via !== 'extension') return
+  const w = new WatchWalletChanges(2000)
+  watcher = w
+  w.watch(({ address, networkPassphrase }) => {
+    if (address && watcher === w) show('extension', address, networkPassphrase)
   })
 }
+function unfollow() {
+  watcher?.stop()
+  watcher = undefined
+}
 
-/** Connects Varial, checks it is on testnet, and returns the account it is showing. */
-export async function connectWallet(): Promise<string> {
+/** Connects the Varial extension, checks it is on testnet, and returns the account it is showing. */
+export async function connectExtension(): Promise<string> {
   const sdk = await import('@stellar/varial-sdk')
   const found = await sdk.isConnected()
   if (found.error || !found.isConnected) {
@@ -71,23 +96,59 @@ export async function connectWallet(): Promise<string> {
   if (access.error || !access.address) refuse(access.error, 'Varial didn’t share an account. Unlock it and try again.')
   const network = await sdk.getNetworkDetails()
   if (network.error) refuse(network.error, 'Varial didn’t say which network it is on. Try again.')
-  show(access.address, network.networkPassphrase)
+  remember(null)
+  show('extension', access.address, network.networkPassphrase)
   void follow()
   if (network.networkPassphrase !== TESTNET) throw new Error('Varial is on another network. In Varial, open Settings, then Network, and choose Testnet.')
   return access.address
 }
+
+/** Connects Varial on a phone. `onLink` gets the link to scan or open. */
+export async function connectOnPhone(onLink: (uri: string) => void) {
+  const address = await connectPhone(onLink)
+  unfollow()
+  remember('phone')
+  show('phone', address)
+}
+
+onPhoneEnd(() => {
+  if (now.via !== 'phone') return
+  remember(null)
+  set(none)
+})
+
+/** Forgets the wallet on this page, and closes the connection when it is a phone. */
+export async function disconnectWallet() {
+  const { via } = now
+  unfollow()
+  remember(via === 'extension' ? 'off' : null)
+  set(none)
+  if (via === 'phone') await disconnectPhone()
+}
+
+export const walletVia = () => now.via
+
+/** The connected account, read again from the extension in case it changed. */
+export const currentAccount = async () => (now.via === 'phone' && now.address ? now.address : connectExtension())
 
 // Picks up a wallet this site was already allowed to see, without opening anything.
 let looked = false
 async function look() {
   if (looked) return
   looked = true
+  const last = remembered()
+  if (last === 'off') return
   try {
+    if (last === 'phone' && phoneReady()) {
+      const address = await restorePhone()
+      if (address && !now.address) return show('phone', address)
+      if (!address) remember(null)
+    }
     const sdk = await import('@stellar/varial-sdk')
     if (!(await sdk.isConnected()).isConnected || !(await sdk.isAllowed()).isAllowed) return
     const [{ address }, { networkPassphrase }] = await Promise.all([sdk.getAddress(), sdk.getNetworkDetails()])
-    if (!address) return
-    show(address, networkPassphrase)
+    if (!address || now.address) return
+    show('extension', address, networkPassphrase)
     void follow()
   } catch {}
 }

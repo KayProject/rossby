@@ -80,6 +80,10 @@ The first run creates testnet accounts, a test dollar and a contract, which take
 
 To try an exchange refund, send a payment of the kind From an exchange and confirm its customer at `/custodian`. Unclaimed demo payments go back to their sender by themselves after ten minutes. Exchange payments wait for a customer number or the admin's approval.
 
+### Use your own wallet
+
+`/claim` connects the [Varial](https://varialwallet.com) browser extension, set to Testnet. The Varial phone app can connect too, when the site is served over https, because the app does not sign for plain http pages. Create a free project at [dashboard.walletconnect.com](https://dashboard.walletconnect.com), set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to its id, and add the https address to `ROSSBY_ORIGIN`. A computer then shows a code to scan with the app, and a phone shows a button that opens it.
+
 ## Tests
 
 ```bash
@@ -147,6 +151,7 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 | `ROSSBY_MAX_XLM` | `100` | Most test XLM one script run may spend. `--max-xlm` sets it for scripts that take the option |
 | `STELLAR_RPC_URL` | Stellar's public testnet RPC | RPC service used by the scripts and written to new deployment files |
 | `STELLAR_HORIZON_URL` | Stellar's public testnet Horizon | Horizon service used by the scripts and written to new deployment files |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | none | WalletConnect project id, 32 letters and digits, that lets people connect Varial on a phone. The phone option is hidden without it, and on pages not served over https. Read when the site is built |
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:4320` | Public address used for canonical and share links |
 
 Demo keys are written to `.demo/keys.json`, which git ignores. Use them only on testnet.
@@ -182,3 +187,5 @@ Rossby is a testnet project. USDC here is a test dollar issued by the setup scri
 ## License
 
 [MIT](LICENSE)
+
+The phone connection uses WalletConnect's `@walletconnect/sign-client`, which has its own license. Portions © 2025 Reown, Inc. All Rights Reserved.
