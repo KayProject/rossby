@@ -1,0 +1,52 @@
+.main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-24) var(--gutter) var(--space-16);
+}
+.title {
+  font-size: var(--text-display);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-title);
+}
+.meta {
+  margin-top: var(--space-4);
+  font-size: var(--text-label);
+  color: var(--label-2);
+}
+.lead {
+  margin-top: var(--space-4);
+  font-size: var(--text-lead);
+  color: var(--label-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+.body {
+  margin-top: var(--space-8);
+}
+.body h2 {
+  margin-top: var(--space-8);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: var(--leading-ui);
+}
+.body p,
+.body ul {
+  margin: var(--space-3) 0 0;
+}
+.body ul {
+  padding-left: var(--space-6);
+}
+.body li + li {
+  margin-top: var(--space-2);
+}
+.body a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.body code {
+  overflow-wrap: anywhere;
+}

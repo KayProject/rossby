@@ -1,0 +1,185 @@
+/*
+  Rossby design foundations. Use these tokens only.
+
+  Type      Four sizes carry a screen: display or title, lead, callout, label. Weight and colour before size.
+  Spacing   4 8 12 16 24 32 48 64 96. 4-12 inside a control or row, 12-16 between items in a group,
+            16 card padding on phones and 24 above, 24-32 between groups, 48-64 between page regions.
+  Targets   44px minimum hit region for everything that can be pressed.
+  Radius    One step per kind of thing, listed below.
+  Elevation 0 flat, 1 raised (cards that move, selected tab), 2 floating (menus, dialogs, notices).
+  Motion    160 state change, 240 most transitions, 350 arrivals. Reduced motion switches all of it off.
+  Theme     Follows the system. Set data-theme="light" or "dark" on <html> to pin one.
+*/
+:root {
+  color-scheme: light;
+
+  /* Families are set by next/font in app/layout.tsx. */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), 'Times New Roman', ui-serif, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-hero: clamp(2.25rem, 1.2rem + 2.9vw, 3.25rem);        /* 36 to 52, landing headline (sans) */
+  --text-display: clamp(2.25rem, 1.6rem + 1.8vw, 3.125rem);    /* 36 to 50, page title (serif) */
+  --text-title-1: clamp(1.75rem, 1.4rem + 1vw, 2.375rem);      /* 28 to 38, section heading (serif) */
+  --text-title-2: 2.125rem;                                    /* 34, large figure or card heading (serif) */
+  --text-title-3: 1.5rem;                                      /* 24, small card heading (serif) */
+  --text-statement: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem); /* 22 to 30, statement line */
+  --text-lead: 1.125rem;     /* 18 */
+  --text-body: 1rem;         /* 16 */
+  --text-callout: 0.9375rem; /* 15 */
+  --text-label: 0.875rem;    /* 14 */
+  --text-footnote: 0.75rem;  /* 12, the floor */
+  --text-giant: clamp(5rem, 2rem + 11vw, 13rem);
+
+  --leading-tight: 1.05;
+  --leading-title: 1.15;
+  --leading-ui: 1.25;
+  --leading-read: 1.55;
+
+  --tracking-display: -0.05em;
+  --tracking-title: -0.04em;
+  --tracking-ui: -0.01em;
+  --tracking-eyebrow: 0;
+
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-12: 3rem; --space-16: 4rem; --space-24: 6rem;
+
+  --frame-inset: 0.75rem;
+  --content-max: 75rem;
+  --panel-max: 78.75rem;
+  --gutter: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
+
+  --target-min: 2.75rem;       /* 44px */
+
+  --radius-control: 0.75rem;   /* inline controls, notes, fields */
+  --radius-card: 1rem;         /* cards, frames */
+  --radius-panel: 1.125rem;    /* coloured feature panels */
+  --radius-stack: 1.5rem;      /* stacked cards, dialogs */
+  --radius-hall: 2.5rem;       /* the largest panel */
+  --radius-pill: 999px;        /* buttons and chips */
+
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --elev-2: 0 2px 6px rgb(0 0 0 / 0.06), 0 24px 48px rgb(0 0 0 / 0.1);
+
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 350ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Colour by role, light. */
+  --paper: #f1f1ee;
+  --bg: #f4f4f1;
+  --surface: #fbfbf9;
+  --surface-sunk: #ebebe7;
+  --surface-active: #fbfbf9;
+  --surface-dark: #2f2e31;
+  --surface-black: #0e0e0f;
+  --label: #0b0b0c;
+  --label-2: #565b66;
+  --label-3: #64686f;
+  --separator: #e3e3de;
+  --border: rgb(0 0 0 / 0.09);
+  --control-line: #8a8c8e;     /* 3:1 edge of a control */
+  --accent: #a63a24;
+  --accent-hover: #8e301d;
+  --on-accent: #f1f1ee;
+  --focus: #1f5fd6;
+  --scrim: rgb(14 14 15 / 0.4);
+
+  /* Always-dark hero. */
+  --hero-bg: #1c1c1d;
+  --hero-label: #f1f1ee;
+  --hero-label-2: rgb(241 241 238 / 0.72);
+  --hero-ring: rgb(241 241 238 / 0.14);
+  --hero-line: rgb(241 241 238 / 0.24);
+
+  --tint-dusk: #dfdbee;
+  --tint-dusk-deep: #a99fd3;
+  --tint-dusk-ink: #2c2560;
+  --tint-dusk-ink-2: #4b4390;
+  --tint-rust: #f3e3db;
+  --tint-rust-ink: #7a2a19;
+  --tint-rust-ink-2: #8e301d;
+  --tint-sand: #f1e6cd;
+  --tint-sand-ink: #4e3510;
+  --tint-sand-ink-2: #6e4e1c;
+
+  /* State colours always come with a word. */
+  --state-progress: #845600;
+  --state-done: #1e6b3a;
+  --state-failed: #a1261b;
+
+  /* Pill button */
+  --pill-bg: var(--label);
+  --pill-fg: var(--bg);
+  --pill-accent: var(--accent);
+  --pill-accent-fg: var(--on-accent);
+  --pill-glow: color-mix(in srgb, var(--accent) 30%, transparent);
+  --pill-line: var(--control-line);
+
+  /* Select menu */
+  --sm-bg: var(--surface);
+  --sm-fg: var(--label);
+  --sm-muted: var(--label-2);
+  --sm-line: var(--control-line);
+  --sm-hover: var(--surface-sunk);
+  --sm-trigger-bg: var(--surface);
+  --sm-badge-bg: var(--tint-rust);
+  --sm-badge-fg: var(--tint-rust-ink);
+  --sm-focus: var(--focus);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #111112;
+    --surface: #1a1a1c;
+    --surface-sunk: #232326;
+    --surface-active: #35353b;
+    --surface-dark: #232326;
+    --label: #f1f1ee;
+    --label-2: #b7b8bd;
+    --label-3: #9a9ca3;
+    --separator: #2c2c30;
+    --border: rgb(255 255 255 / 0.1);
+    --control-line: #6f7178;
+    --elev-1: 0 1px 3px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    --elev-2: 0 4px 16px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    --accent: #d66b53;
+    --accent-hover: #e07a62;
+    --on-accent: #111112;
+    --focus: #7aa7ff;
+    --scrim: rgb(0 0 0 / 0.6);
+    --tint-dusk: #2a2640;
+    --tint-dusk-deep: #6c61a8;
+    --tint-dusk-ink: #e4dffa;
+    --tint-dusk-ink-2: #c3bae9;
+    --tint-rust: #3a221b;
+    --tint-rust-ink: #f6d9cf;
+    --tint-rust-ink-2: #eeb3a1;
+    --tint-sand: #332a18;
+    --tint-sand-ink: #f5e7c8;
+    --tint-sand-ink-2: #dcc48f;
+    --state-progress: #e3b04b;
+    --state-done: #6fcf8d;
+    --state-failed: #ff8a7a;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --separator: var(--control-line);
+    --label-3: var(--label-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

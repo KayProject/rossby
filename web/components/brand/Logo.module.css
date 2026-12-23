@@ -1,0 +1,14 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.logo svg { flex: none; width: 1.225em; height: 1.05em; color: var(--accent); }
+.auto { color: var(--label); }
+.light { color: #0b0b0c; }
+.dark { color: #f1f1ee; }
+.dark svg { color: #d66b53; }

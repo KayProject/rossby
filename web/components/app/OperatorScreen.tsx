@@ -1,0 +1,258 @@
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
+import { PillButton } from '@/components/kit/PillButton'
+import type { Balance, Deposit, Overview } from '@/lib/types'
+import { Countdown, useNow } from './Countdown'
+import { DemoPanel } from './DemoPanel'
+import { DepositActions } from './DepositActions'
+import { clock, creditText, duration, formatAmount, nextMoment, reasonText, toUnits } from './format'
+import { Money } from './Money'
+import { Notice, Skeleton } from './Notice'
+import { ShortId } from './ShortId'
+import { StatePill } from './StatePill'
+import { usePoll } from './usePoll'
+import shared from './app.module.css'
+import styles from './operator.module.css'
+
+const PAGE = 10
+const depositHref = (d: Deposit) => `/deposits/${encodeURIComponent(d.id)}`
+
+function UnclaimedRow({ deposit: d, overview, refresh }: { deposit: Deposit; overview?: Overview; refresh: () => void }) {
+  const u = d.unclaimed
+  const moment = nextMoment(d)
+  const credit = creditText(d)
+  return (
+    <li className={styles.row}>
+      <div className={styles.rowHead}>
+        <Link href={depositHref(d)} className={`serif ${styles.amount}`}>
+          <Money amount={d.amount} token={d.token} />
+        </Link>
+        <StatePill state={d.state} />
+      </div>
+      <div className={styles.rowBody}>
+        <p>{reasonText(d)}</p>
+        {credit && <p className={styles.credit}>{credit}</p>}
+        {!credit && d.error && <p className={styles.fieldError}>{d.error}</p>}
+        <p className={styles.meta}>
+          <span>
+            From <ShortId value={d.sender} copy="the sender address" />
+          </span>
+          {u?.needsId && <span>{u.refundTo ? 'The exchange named its customer' : 'Sent by an exchange, which has to name its customer'}</span>}
+          {u?.approved ? <span>Refund approved</span> : u?.needsApproval && <span>Large amount, needs approval</span>}
+        </p>
+      </div>
+      <div className={styles.rowSide}>
+        {moment && (
+          <p className={styles.time}>
+            <Countdown to={moment.at} before={moment.before} after={moment.after} />
+          </p>
+        )}
+        {overview && (
+          <div className={styles.actions}>
+            <DepositActions deposit={d} overview={overview} onDone={refresh} />
+          </div>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function Unclaimed({ deposits, overview, refresh, error, loading }: { deposits?: Deposit[]; overview?: Overview; refresh: () => void; error?: string; loading: boolean }) {
+  const waiting = deposits?.filter((d) => d.state === 'parked' || d.state === 'claimed' || d.state === 'challenged')
+  return (
+    <section className={shared.card} aria-labelledby="unclaimed-title">
+      <h2 id="unclaimed-title" className={shared.cardTitle}>
+        Unclaimed payments{waiting?.length ? ` (${waiting.length})` : ''}
+      </h2>
+      <p className={shared.cardLead}>Money that could not be matched. Each one is held by the contract until it finds its owner.</p>
+      {!waiting && loading && <Skeleton />}
+      {!waiting && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
+      {waiting?.length === 0 && (
+        <p className={styles.empty}>
+          Everything is matched. A payment without a number, or with one that is not on record, would wait here
+          {overview?.demo ? '. Send a test payment without a number to see it.' : '.'}
+        </p>
+      )}
+      {!!waiting?.length && (
+        <ul className={styles.rows}>
+          {waiting.map((d) => (
+            <UnclaimedRow key={d.id} deposit={d} overview={overview} refresh={refresh} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error?: string; loading: boolean }) {
+  const [shown, setShown] = useState(PAGE)
+  return (
+    <section className={shared.card} aria-labelledby="all-title">
+      <h2 id="all-title" className={shared.cardTitle}>
+        All payments
+      </h2>
+      {!deposits && loading && <Skeleton />}
+      {!deposits && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
+      {deposits?.length === 0 && <p className={styles.empty}>No payments yet. The first one appears here a few seconds after it is sent.</p>}
+      {!!deposits?.length && (
+        <ul className={styles.list}>
+          {deposits.slice(0, shown).map((d) => (
+            <li key={d.id}>
+              <Link href={depositHref(d)} className={styles.item}>
+                <Money amount={d.amount} token={d.token} className={styles.itemAmount} />
+                <span className={styles.itemWho}>{whoFor(d)}</span>
+                <span className={styles.itemWhen}>{clock(d.arrivedAt)}</span>
+                <span className={styles.itemState}>
+                  <StatePill state={d.state} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {deposits && deposits.length > shown && (
+        <div className={shared.cardFoot}>
+          <PillButton variant="ghost" chip={false} onClick={() => setShown((n) => n + 20)}>
+            Show more
+          </PillButton>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function whoFor(d: Deposit): string {
+  const to = d.unclaimed?.creditTo ?? d.namedId
+  if (!to) return 'No number'
+  return BigInt(/^\d+$/.test(to) ? to : 0) >= 1_000_000_000n ? `Invoice ${to}` : `Customer ${to}`
+}
+
+function BalanceCard({ balance: b }: { balance: Balance }) {
+  const facts = [
+    { name: 'Held for matched payments', value: (toUnits(b.held) - toUnits(b.parked)) },
+    { name: 'Held as unclaimed', value: toUnits(b.parked) },
+    { name: 'Being recorded', value: toUnits(b.waiting) },
+  ]
+  return (
+    <li className={styles.balance}>
+      <div className={styles.rowHead}>
+        <Money amount={b.balance} token={b.token} className={`serif ${styles.amount}`} />
+        <span className={`${shared.state} ${b.ok ? shared.done : shared.failed}`}>{b.ok ? 'Adds up' : 'Does not add up'}</span>
+      </div>
+      <dl className={styles.facts}>
+        {facts.map((f) => (
+          <div key={f.name}>
+            <dt>{f.name}</dt>
+            <dd>{formatUnits(f.value)}</dd>
+          </div>
+        ))}
+      </dl>
+      {!b.ok && (
+        <p className={styles.fieldError}>
+          {b.problem ?? `The contract holds ${formatAmount(b.unmatched)} ${b.token} that no payment explains. Moving money to the treasury is stopped until it adds up.`}
+        </p>
+      )}
+    </li>
+  )
+}
+
+function formatUnits(units: bigint): string {
+  const abs = units < 0n ? -units : units
+  return formatAmount(`${units < 0n ? '-' : ''}${abs / 10_000_000n}.${String(abs % 10_000_000n).padStart(7, '0')}`)
+}
+
+function Watcher({ watcher }: { watcher: Overview['watcher'] }) {
+  const now = useNow()
+  const age = watcher.lastRunAt ? Math.max(0, Math.round((now - Date.parse(watcher.lastRunAt)) / 1000)) : null
+  const late = age === null || age > 60
+  const word = watcher.error ? 'Has a problem' : late ? 'Not running' : 'Watching'
+  return (
+    <section className={shared.card} aria-labelledby="watcher-title">
+      <div className={styles.rowHead}>
+        <h2 id="watcher-title" className={shared.cardTitle}>
+          Payment watcher
+        </h2>
+        <span className={`${shared.state} ${watcher.error || late ? shared.failed : shared.done}`}>{word}</span>
+      </div>
+      <p className={shared.cardLead}>
+        {age === null
+          ? 'It has not run yet. New payments appear once it starts.'
+          : `Last looked ${age < 5 ? 'just now' : age < 120 ? `${age} seconds ago` : `at ${clock(watcher.lastRunAt!)}`}, up to ledger ${watcher.lastLedger.toLocaleString('en')}.`}
+        {late && age !== null && ' Payments sent since then are safe in the contract and are picked up when it runs again.'}
+      </p>
+      {watcher.error && <p className={styles.fieldError}>{watcher.error}</p>}
+    </section>
+  )
+}
+
+export function OperatorScreen() {
+  const overview = usePoll<Overview>('/api/overview')
+  const unclaimed = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=unclaimed')
+  const all = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=all')
+  const o = overview.data
+  const refresh = () => {
+    overview.refresh()
+    unclaimed.refresh()
+    all.refresh()
+  }
+  const stale = (overview.error && o) || (unclaimed.error && unclaimed.data)
+
+  return (
+    <main id="main-content" className={shared.main}>
+      <h1 className={`serif ${shared.title}`}>Payments</h1>
+      <p className={shared.subtitle}>
+        Matched payments go to the treasury. The rest wait here for their owner{o ? `, for up to ${duration(o.expiry)}` : ''}
+        {o?.demo ? ' (demo setting).' : '.'}
+      </p>
+
+      {o?.paused && (
+        <Notice tone="warn" title="The contract is paused">
+          Nothing moves until it is started again. Money already received stays where it is, and you can still approve or hold a refund.
+        </Notice>
+      )}
+      {stale && <Notice tone="warn">These figures may be old. {overview.error ?? unclaimed.error} Trying again every few seconds.</Notice>}
+      {!o && overview.error && (
+        <Notice tone="problem" title="The contract cannot be read right now" action={<PillButton variant="ghost" chip={false} onClick={refresh}>Try again</PillButton>}>
+          {overview.error}
+        </Notice>
+      )}
+      {o && !o.balances.every((b) => b.ok) && (
+        <Notice tone="problem" title="A balance does not add up">
+          {o.balances.filter((b) => !b.ok).map((b) => b.token).join(' and ')} needs a look. See the balance check on this page.
+        </Notice>
+      )}
+
+      <div className={styles.columns}>
+        <div>
+          <Unclaimed deposits={unclaimed.data?.deposits} error={unclaimed.error} loading={unclaimed.loading} overview={o} refresh={refresh} />
+          <AllDeposits deposits={all.data?.deposits} error={all.error} loading={all.loading} />
+        </div>
+        <div>
+          {o?.demo && <DemoPanel overview={o} onSent={refresh} />}
+          <section className={shared.card} aria-labelledby="balance-title">
+            <h2 id="balance-title" className={shared.cardTitle}>
+              Balance check
+            </h2>
+            <p className={shared.cardLead}>What the contract holds, against every payment on record.</p>
+            {o && !o.balances.length ? (
+              <p className={styles.empty}>Each token gets its own check here once the contract accepts it.</p>
+            ) : o ? (
+              <ul className={styles.balances}>
+                {o.balances.map((b) => (
+                  <BalanceCard key={b.token} balance={b} />
+                ))}
+              </ul>
+            ) : overview.loading ? (
+              <Skeleton rows={2} />
+            ) : (
+              <p className={styles.empty}>Shown once the contract can be read.</p>
+            )}
+          </section>
+          {o && <Watcher watcher={o.watcher} />}
+        </div>
+      </div>
+    </main>
+  )
+}

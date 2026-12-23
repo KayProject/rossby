@@ -1,0 +1,36 @@
+'use client'
+
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { PillButton } from '@/components/kit/PillButton'
+import styles from './app.module.css'
+
+// Asks before something that cannot be undone. Escape and Cancel both leave without doing it.
+export function ConfirmDialog({ open, title, children, confirm, onConfirm, onCancel }: {
+  open: boolean
+  title: string
+  children: ReactNode
+  confirm: string
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const id = useId()
+  useEffect(() => {
+    if (open && !ref.current?.open) ref.current?.showModal()
+    if (!open && ref.current?.open) ref.current.close()
+  }, [open])
+  return (
+    <dialog ref={ref} className={styles.dialog} aria-labelledby={id} onCancel={onCancel} onClose={() => open && onCancel()}>
+      <h2 id={id} className={`serif ${styles.dialogTitle}`}>{title}</h2>
+      <div className={styles.dialogBody}>{children}</div>
+      <div className={styles.dialogActions}>
+        <PillButton variant="ghost" chip={false} onClick={onCancel} autoFocus>
+          Cancel
+        </PillButton>
+        <PillButton chip={false} onClick={onConfirm}>
+          {confirm}
+        </PillButton>
+      </div>
+    </dialog>
+  )
+}

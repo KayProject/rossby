@@ -1,0 +1,235 @@
+/* A dark rounded frame 12px inside the viewport, in both themes. */
+.frame {
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) 0;
+}
+
+.field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background: var(--hero-bg);
+  color: var(--hero-label);
+}
+
+/* The wave runs behind the card and carries the payment across the frame. */
+.wave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.wave path {
+  fill: none;
+  stroke: #a63a24;
+  stroke-width: 72;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  gap: var(--space-16);
+  max-width: calc(var(--content-max) + 2 * var(--space-8));
+  min-height: min(48rem, calc(100svh - 1.5rem));
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-8) var(--space-16);
+}
+
+.eyebrow {
+  font-size: var(--text-lead);
+  line-height: var(--leading-ui);
+}
+
+.title {
+  max-width: 11ch;
+  margin-top: var(--space-6);
+  font-size: clamp(2.5rem, 1.25rem + 4.6vw, 5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.lead {
+  max-width: 31rem;
+  margin-top: var(--space-6);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+.actions > * {
+  --pill-fg: var(--hero-label);
+}
+.actions .primary {
+  --pill-bg: var(--hero-label);
+  --pill-fg: var(--hero-bg);
+}
+
+.card {
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-stack);
+  background: var(--surface);
+  color: var(--label);
+  /* Paper in both themes, so the payment stands out from the dark frame. */
+  --surface: #fbfbf9;
+  --label: #0b0b0c;
+  --label-2: #565b66;
+  --separator: #e3e3de;
+  --accent: #a63a24;
+  --state-done: #1e6b3a;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.cardLabel {
+  font-size: var(--text-label);
+  line-height: var(--leading-ui);
+  color: var(--label-2);
+}
+.amount {
+  margin-top: var(--space-2);
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.status {
+  white-space: nowrap;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-ui);
+  color: var(--state-done);
+}
+
+.steps {
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-4) var(--space-8);
+  line-height: var(--leading-ui);
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.steps li:last-child::before {
+  background: var(--state-done);
+}
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: 0;
+  left: 0.3125rem;
+  width: 2px;
+  background: var(--separator);
+}
+.steps strong {
+  font-weight: 600;
+}
+.steps span {
+  font-size: var(--text-label);
+  color: var(--label-2);
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--separator);
+  font-size: var(--text-label);
+  line-height: var(--leading-ui);
+}
+.parties dt {
+  color: var(--label-2);
+}
+.parties dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .steps li {
+    animation: arrive 600ms var(--ease-out) backwards;
+  }
+  .steps li:nth-child(1) { animation-delay: 200ms; }
+  .steps li:nth-child(2) { animation-delay: 700ms; }
+  .steps li:nth-child(3) { animation-delay: 1200ms; }
+  .steps li:nth-child(4) { animation-delay: 1700ms; }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}
+
+@media (max-width: 60rem) {
+  .wave {
+    inset: auto 0 0;
+    height: 20rem;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    padding: var(--space-24) var(--space-6) var(--space-12);
+  }
+  .card {
+    width: 100%;
+    max-width: 28rem;
+  }
+}
+
+/* Phones: a shorter card, so the payment is visible on the first screen. */
+@media (max-width: 44rem) {
+  .grid {
+    gap: var(--space-8);
+    padding: var(--space-24) var(--space-4) var(--space-12);
+  }
+  .title,
+  .lead {
+    margin-top: var(--space-4);
+  }
+  .lead {
+    font-size: var(--text-body);
+  }
+  .actions {
+    margin-top: var(--space-6);
+  }
+  .card {
+    max-width: none;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+  }
+}
