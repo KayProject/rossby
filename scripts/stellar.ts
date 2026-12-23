@@ -108,6 +108,19 @@ export const refusalCode = (message: string) => {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+// The network can drop a transaction it has accepted. The same signed transaction can only run once, so it is sent again while waiting.
+async function confirm(tx: Transaction | FeeBumpTransaction, hash: string) {
+  for (let i = 1; ; i++) {
+    await sleep(1500)
+    // One failed read is not an answer, so it is read again.
+    const res = await server.getTransaction(hash).catch((e) => {
+      if (i >= 90) throw e
+    })
+    if (res && (res.status !== 'NOT_FOUND' || i >= 90)) return res
+    if (i % 5 === 0) await server.sendTransaction(tx).catch(() => {})
+  }
+}
+
 async function submit(source: string, sequence: string, tx: Transaction | FeeBumpTransaction, allowFailure = false): Promise<Sent> {
   const fee = BigInt(tx.fee)
   budget.reserve(fee)
@@ -122,7 +135,7 @@ async function submit(source: string, sequence: string, tx: Transaction | FeeBum
       throw new Error(`transaction not accepted: ${sent.status} ${sent.errorResult ? sent.errorResult.toXDR('base64') : ''}`)
     lastSequence.set(source, BigInt(sequence))
     charged = fee
-    const res = await server.pollTransaction(sent.hash, { attempts: 100, sleepStrategy: () => 1500 })
+    const res = await confirm(tx, sent.hash)
     if (res.status === 'NOT_FOUND') {
       lastSequence.delete(source)
       throw new Error(`transaction ${sent.hash} was not confirmed in time; check it before sending again`)

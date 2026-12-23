@@ -238,7 +238,10 @@ await main(async () => {
 
   console.log(`collector ${d.collector}\nwindow ${d.window} s, expiry ${d.expiry} s, so this takes about ${Math.ceil((d.expiry + 60) / 60)} minutes\n`)
   const before = await Promise.all(d.tokens.map((t) => read.position(t.contract)))
-  const results = await Promise.allSettled(Object.values(flows).map((run) => run()))
+  const results = await Promise.allSettled(Object.entries(flows).map(([name, run]) => run().catch((e) => {
+    console.log(`FAILED ${name}: ${(e as Error).message.slice(0, 200)}`)
+    throw e
+  })))
 
   // Final states come from the contract, so the file never claims more than the ledger shows.
   await Promise.all(outcomes.map(async ({ paid, kind, refund: refunded, part }) => {

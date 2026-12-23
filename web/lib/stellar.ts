@@ -234,7 +234,7 @@ export class StellarChain implements Chain {
           }
           throw new ChainError('The network did not accept the transaction. This will be tried again.')
         }
-        return this.result(sent.hash)
+        return this.result(sent.hash, tx)
       }
     }))
   }
@@ -259,12 +259,18 @@ export class StellarChain implements Chain {
       const sent = await this.server.sendTransaction(tx)
       if (sent.status === 'TRY_AGAIN_LATER') throw new ChainError('The network is busy. Please send this again.')
       if (sent.status === 'ERROR') throw new ChainError('The network did not accept this transaction. Build it again and sign it once more.')
-      return this.result(sent.hash)
+      return this.result(sent.hash, tx)
     })
   }
 
-  private async result(hash: string): Promise<Sent> {
-    const r = await this.server.pollTransaction(hash, { attempts: 45, sleepStrategy: () => 1000 })
+  // The network can drop a transaction it has accepted. The same signed transaction can only run once, so it is sent again while waiting.
+  private async result(hash: string, tx: Transaction): Promise<Sent> {
+    let r = await this.server.getTransaction(hash)
+    for (let i = 1; r.status === 'NOT_FOUND' && i <= 60; i++) {
+      await sleep(1000)
+      if (i % 8 === 0) await this.server.sendTransaction(tx).catch(() => {})
+      r = await this.server.getTransaction(hash)
+    }
     if (r.status === 'NOT_FOUND') throw new ChainError('The network has not confirmed this transaction yet.')
     if (r.status === 'FAILED') throw new ChainError('The network ran this step, but it did not go through.')
     return { hash, at: new Date(r.createdAt * 1000).toISOString(), ledger: r.ledger, value: native(r.returnValue) }
