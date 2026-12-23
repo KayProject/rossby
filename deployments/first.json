@@ -1,0 +1,59 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "collector": "CAUNLQBOT44XU7JTWT7XSWSC75AQF7S7APFZHO4GITY4HUJXXISYLYSS",
+  "startLedger": 6387519,
+  "intake": "GBDLRAAEYR5PKIHW7X6R6WEJDKRBQCBXJPAR5AKWVESF3TVN3KQHY6NF",
+  "treasury": "GCBF4BAARPBDJLD5RVGDO2LNQNRPMEAUAIKN3FWH54RM45MK7HK47HQX",
+  "admin": "GDIT4BTNOXIE67A2PTY4CE7VVTRLSBPLJZGHKIVTPBRYTJCBL2MJUK2M",
+  "operator": "GAKSK5APL2RLTH4ORHZXVO54QODNNLK2MPVPI2NEEETUIANGJERYRMEU",
+  "exchange": "GATV6JKGQIGJF6ACVRYX5ZNQQAGAAFJFKIVODVRNSWOHWIHGL3QHRFOZ",
+  "tokens": [
+    {
+      "code": "XLM",
+      "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "issuer": null
+    },
+    {
+      "code": "USDC",
+      "contract": "CD7XP63ISVT5AIVVXFLC52V4QXH2ZYP3LAZIB5AWNG5FNCZGP4X5HNPT",
+      "issuer": "GCDSAOCM6B3YTY27QJYTBNZ7IHWGBCY3RZC7L6ZIZUMI2OELJEDXWFKY"
+    }
+  ],
+  "transactions": [
+    {
+      "label": "collector code uploaded",
+      "hash": "eaadd1f45aeb7d4932a70c576e35bc56217edaed2200b7a107364083ce57c548"
+    },
+    {
+      "label": "treasury trusts test USDC",
+      "hash": "e12a096a5e79b86346adac3827abde06285a3d8c4098dafdf14d2600e3894daf"
+    },
+    {
+      "label": "intake trusts test USDC",
+      "hash": "d970a8e9cb3d7f7d5964258649fd72df3c5c258e3e0f79a575fc731cbcb7a9af"
+    },
+    {
+      "label": "exchange trusts test USDC",
+      "hash": "32b00131b71fc9b700587b98c1da100b57685d7c1326af2b1a6f5ee5a61a2073"
+    },
+    {
+      "label": "collector deployed",
+      "hash": "714dec540215f490dfd7b547c9442719d97c3ce88eea092afa4a3e458c108687"
+    },
+    {
+      "label": "test USDC issued to the exchange",
+      "hash": "6a87d538841af58645a5337022b8d50e429096cd2ae2dffc4dac4982262f0d5e"
+    }
+  ],
+  "known": {
+    "through": 6400952,
+    "receipts": [
+      "d842d558102ad7092e9183fb94c63df7ae880f57c8087cfa6b1014ac8e875d7d",
+      "25531edaf2c0d9a01be7580c26d54030e9f75bb3a4253fedcec8b44df7c72c9b"
+    ],
+    "unclaimed": [],
+    "invoices": [],
+    "custodians": []
+  }
+}

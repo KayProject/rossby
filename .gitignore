@@ -9,3 +9,5 @@ test_snapshots/
 .DS_Store
 workbench/
 deployments/local.json
+*.tsbuildinfo
+next-env.d.ts

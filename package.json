@@ -2,12 +2,24 @@
   "name": "rossby",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "contract:test": "cargo test",
     "contract:build": "stellar contract build --out-dir contracts/wasm",
     "setup": "node scripts/setup.ts",
-    "probe": "node scripts/probe.ts"
+    "probe": "node scripts/probe.ts",
+    "demo": "node scripts/demo.ts",
+    "proof": "node scripts/proof.ts",
+    "verify": "node scripts/verify.ts",
+    "renew": "node scripts/renew.ts",
+    "scripts:test": "node --test 'scripts/*.test.ts'"
   },
-  "dependencies": { "@stellar/stellar-sdk": "17.5.0" }
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "workspaces": [
+    "web"
+  ]
 }
