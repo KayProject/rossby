@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { Logo } from '@/components/brand/Logo'
+import { SoonPill } from './SoonPill'
 import { Year } from './Year'
 import styles from './Footer.module.css'
 
-export type FooterLink = { href: string; label: string }
+export type FooterLink = { href: string; label: string; soon?: boolean }
 
 const product: FooterLink[] = [
   { href: '/operator', label: 'Operator' },
@@ -13,7 +14,7 @@ const product: FooterLink[] = [
 ]
 
 export const legalLinks: FooterLink[] = [
-  { href: '/legal/terms', label: 'Terms of service' },
+  { href: '/legal/terms', label: 'Terms', soon: true },
   { href: '/legal/privacy', label: 'Privacy policy' },
   { href: '/legal/cookies', label: 'Cookie policy' },
 ]
@@ -26,7 +27,7 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
         {links.map((l) => (
           <li key={l.href}>
             {l.href.startsWith('/') ? (
-              <Link href={l.href}>{l.label}</Link>
+              <Link href={l.href}>{l.label}{l.soon && <> <SoonPill /></>}</Link>
             ) : (
               <a href={l.href} target="_blank" rel="noopener noreferrer">
                 {l.label}
