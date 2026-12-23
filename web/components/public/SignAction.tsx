@@ -6,6 +6,8 @@ import { announce } from '@/components/app/Announcer'
 import { PillButton } from '@/components/kit/PillButton'
 import { message } from './api'
 import { sign, type SignWith } from './signer'
+import { shortId } from '@/components/app/format'
+import { connectWallet, useWallet } from './wallet'
 import s from './public.module.css'
 
 // The two ways to sign one action. Inside a form, Enter presses the first. `prepare` returns the request, or null when the form still needs fixing.
@@ -26,6 +28,9 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  const wallet = useWallet()
+  const ready = !!wallet.address && wallet.testnet
+  const other = ready && required && wallet.address !== required
   const contractSender = required?.startsWith('C') ?? false
   const run = async (using: SignWith) => {
     const request = prepare(using)
@@ -46,14 +51,29 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
       setBusy(null)
     }
   }
+  const connect = async () => {
+    setBusy('wallet')
+    setError(null)
+    announce('Waiting for Varial.')
+    try {
+      await connectWallet()
+      announce(`Wallet connected. Next: ${verb}.`)
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+  // A change in the wallet settles whatever went wrong before it.
+  useEffect(() => setError(null), [wallet.address, wallet.testnet])
   const off = busy !== null || resting
 
   return (
     <div className={s.sign}>
       <div className={s.buttons}>
         {!contractSender && (
-          <PillButton type="submit" onClick={() => run('wallet')} busy={off}>
-            {busy === 'wallet' ? 'Waiting for Varial' : verb}
+          <PillButton type="submit" onClick={ready ? () => run('wallet') : connect} busy={off}>
+            {busy === 'wallet' ? 'Waiting for Varial' : ready ? verb : 'Connect wallet'}
           </PillButton>
         )}
         {demo && !contractSender && (
@@ -65,7 +85,7 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
       <p className={s.hint}>
         {contractSender
           ? 'This payment came from a smart wallet, which Varial can’t sign for. Sign with the app that manages that wallet.'
-          : `Varial (formerly Freighter) opens to sign on Stellar testnet.${demo ? ' The demo account signs here, with no wallet needed.' : ''}`}
+          : `${other ? `Varial is showing ${shortId(wallet.address!)}. Switch it to ${shortId(required!)}, the account that sent the payment.` : ready ? 'Varial opens to sign on Stellar testnet.' : `Connect Varial first, then choose “${verb}”.`}${demo ? ' The demo account signs here, with no wallet needed.' : ''}`}
       </p>
       <p role="status" className={s.sentNote}>{done ? sent : busy === 'demo' ? 'Signing with the demo account. This takes a few seconds.' : ''}</p>
       <p role="alert" className={s.error}>{error}</p>

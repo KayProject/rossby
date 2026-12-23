@@ -1,36 +1,11 @@
 import type { ActionRequest } from '@/lib/types'
 import { call } from './api'
+import { connectWallet, readBalance, refuse } from './wallet'
 
 export type SignWith = 'wallet' | 'demo'
 
 const TESTNET = 'Test SDF Network ; September 2015'
 const cut = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`
-
-type WalletError = { code?: number; message?: string } | string | undefined
-function refuse(error: WalletError, fallback: string): never {
-  const text = typeof error === 'string' ? error : error?.message ?? ''
-  const code = typeof error === 'string' ? undefined : error?.code
-  if (code === -4 || /declin|reject|denied/i.test(text)) {
-    throw new Error('You closed the request in Varial, so nothing was sent. Try again when you’re ready.')
-  }
-  throw new Error(fallback)
-}
-
-/** Connects Varial, checks it is on testnet, and returns the account it is showing. */
-export async function connectWallet(): Promise<string> {
-  const wallet = await import('@stellar/varial-sdk')
-  const found = await wallet.isConnected()
-  if (found.error || !found.isConnected) {
-    throw new Error('Varial (formerly Freighter) isn’t installed in this browser. Add it from varialwallet.com, then reload this page.')
-  }
-  const access = await wallet.requestAccess()
-  if (access.error || !access.address) refuse(access.error, 'Varial didn’t share an account. Unlock it and try again.')
-  const network = await wallet.getNetworkDetails()
-  if (network.error || network.networkPassphrase !== TESTNET) {
-    throw new Error('Varial is on another network. Switch it to Testnet and try again.')
-  }
-  return access.address
-}
 
 async function withWallet(request: ActionRequest, required?: string): Promise<string> {
   const account = await connectWallet()
@@ -45,6 +20,7 @@ async function withWallet(request: ActionRequest, required?: string): Promise<st
     throw new Error(`Varial signed with ${cut(signed.signerAddress)}. Switch to ${cut(account)} and try again.`)
   }
   const { hash } = await call<{ hash: string }>('/api/tx/submit', { xdr: signed.signedTxXdr })
+  void readBalance()
   return hash
 }
 

@@ -35,6 +35,11 @@ export const overview = (): Overview => {
   return overviewView(db, d, isDemo())
 }
 
+export function depositsFrom(sender: string): Deposit[] {
+  const { db, d } = context()
+  return db.all<DepositRow>("SELECT * FROM deposits WHERE sender = ? AND state IN ('parked','claimed','challenged') ORDER BY arrived_at DESC, id LIMIT 50", sender).map((r) => depositView(db, d, r))
+}
+
 export function deposits(view: 'unclaimed' | 'all'): Deposit[] {
   const { db, d } = context()
   const where = view === 'unclaimed' ? "WHERE state IN ('parked','claimed','challenged')" : ''

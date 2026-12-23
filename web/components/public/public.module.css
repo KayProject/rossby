@@ -274,3 +274,7 @@
 .status[data-status='cancelled'] { color: var(--label-2); }
 
 .stack > section { margin-top: 0; }
+
+.walletRow { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-4); }
+.sent { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.sent > .pick { margin-top: 0; }

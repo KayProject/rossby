@@ -38,14 +38,14 @@ export default function Privacy() {
 
       <h2>Your wallet</h2>
       <p>
-        If you connect Varial (formerly Freighter), it shares your public address so the site can prepare a transaction for you to sign.
+        If you connect Varial, it shares your public address so the site can prepare a transaction for you to sign.
         Your secret key stays in the wallet.
       </p>
 
       <h2>Who else receives data</h2>
       <p>
         When you open a payment, your browser reads the original transaction from Horizon, a Stellar network service.
-        Horizon&rsquo;s operator receives your IP address and the transaction you looked up. Our server sends signed
+        If you connect a wallet, it also reads that account&rsquo;s test balance there. Horizon&rsquo;s operator receives your IP address and what was looked up. If you ask for free test XLM, your browser sends your public address to Friendbot, Stellar&rsquo;s test money service. Our server sends signed
         transactions to a Stellar RPC service, which passes them to the network.
       </p>
       <p>Fonts are served from this site, so loading a page doesn&rsquo;t send your IP address to a font company.</p>
