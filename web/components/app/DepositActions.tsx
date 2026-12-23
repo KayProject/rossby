@@ -23,10 +23,10 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
   return (
     <>
       {pays && can.settle && (
-        <ActionButton {...shared} variant={look('settle')} request={{ action: 'settle', deposit: deposit.id }} idle="Send it back" busy="Sending" label={`Send ${sum} back`} />
+        <ActionButton {...shared} variant={look('settle')} request={{ action: 'settle', deposit: deposit.id }} idle="Send it back" busy="Sending" label={`Send it back: ${sum}`} />
       )}
       {pays && can.expire && !can.settle && (
-        <ActionButton {...shared} variant={look('expire')} request={{ action: 'expire', deposit: deposit.id }} idle="Return now" busy="Returning" label={`Claim time is over, return ${sum}`} />
+        <ActionButton {...shared} variant={look('expire')} request={{ action: 'expire', deposit: deposit.id }} idle="Return now" busy="Returning" label={`Return now: ${sum}`} />
       )}
       {approvable && (
         <ActionButton
@@ -35,7 +35,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
           request={{ action: 'approve', deposit: deposit.id }}
           idle="Approve refund"
           busy="Approving"
-          label={`Approve the refund of ${sum}`}
+          label={`Approve refund: ${sum}`}
           confirm={{
             title: `Approve the refund of ${sum}?`,
             body: (
@@ -58,7 +58,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
           request={{ action: 'challenge', deposit: deposit.id }}
           idle="Put on hold"
           busy="Holding"
-          label={`Put the refund of ${sum} on hold`}
+          label={`Put on hold: refund of ${sum}`}
           confirm={{
             title: `Put the refund of ${sum} on hold?`,
             body: (

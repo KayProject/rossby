@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Newsreader } from 'next/font/google'
+import { Announcer } from '@/components/app/Announcer'
+import { FocusKeeper } from '@/components/app/FocusKeeper'
 import { CookieNotice } from '@/components/site/CookieNotice'
 import './globals.css'
 
@@ -39,6 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <CookieNotice />
+        <FocusKeeper />
+        <Announcer />
       </body>
     </html>
   )

@@ -1,21 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Invoice, Overview } from '@/lib/types'
+import { useNews, useSay } from '@/components/app/Announcer'
 import { PillButton } from '@/components/kit/PillButton'
 import { SelectMenu } from '@/components/kit/SelectMenu'
 import { call, message } from './api'
 import { Field } from './Field'
 import { day, toUnits } from '@/components/app/format'
 import { amountProblem, money } from './format'
-import { InvoicePill } from './InvoicePill'
+import { InvoicePill, invoiceWords } from './InvoicePill'
 import { useLive } from './useLive'
 import s from './public.module.css'
 
 export function InvoicesScreen() {
   const list = useLive<{ invoices: Invoice[] }>('/api/invoices', 4000)
   const overview = useLive<Overview>('/api/overview', 30000)
+  useNews(useMemo(() => list.data?.invoices.map((v) => ({ id: v.id, name: `Invoice ${v.id}`, word: invoiceWords[v.status] })), [list.data]), false)
+  useSay(list.error ?? '')
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>Invoices</h1>
@@ -24,14 +27,14 @@ export function InvoicesScreen() {
         customer to type.
       </p>
       <div className={s.columnsForm}>
-        <Create tokens={overview.data?.tokens.map((t) => t.code) ?? []} onCreated={list.refresh} />
+        <Create tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
         <section className={s.card} aria-labelledby="list-title">
           <h2 id="list-title" className={s.cardTitle}>Your invoices</h2>
-          {list.error && <p className={s.note} role="status">{list.error} Trying again every few seconds.</p>}
-          {list.loading && <p className={s.hint} role="status">Loading invoices.</p>}
+          {list.error && <p className={s.note}>{list.error} Trying again every few seconds.</p>}
+          {list.loading && <p className={s.hint}>Loading invoices.</p>}
           {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet. Create one and it appears here with a link to share.</p>}
           {!!list.data?.invoices.length && (
-            <ul className={s.invoices}>
+            <ul role="list" className={s.invoices}>
               {list.data.invoices.map((v) => <Row key={v.id} invoice={v} refresh={list.refresh} />)}
             </ul>
           )}
@@ -41,7 +44,7 @@ export function InvoicesScreen() {
   )
 }
 
-function Create({ tokens, onCreated }: { tokens: string[]; onCreated: () => void }) {
+function Create({ tokens, failed, onCreated }: { tokens: string[]; failed: boolean; onCreated: () => void }) {
   const [amount, setAmount] = useState('')
   const [picked, setPicked] = useState('')
   const [note, setNote] = useState('')
@@ -78,13 +81,14 @@ function Create({ tokens, onCreated }: { tokens: string[]; onCreated: () => void
     <section className={s.card} aria-labelledby="create-title">
       <h2 id="create-title" className={s.cardTitle}>New invoice</h2>
       <form className={s.form} onSubmit={create} noValidate>
-        <Field id="invoice-amount" label="Amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad} />
+        <Field id="invoice-amount" label="Amount" aria-required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad} />
         <div className={s.field}>
           <label htmlFor="invoice-token">Token</label>
-          <SelectMenu id="invoice-token" label="Token" value={token} onChange={setPicked} options={tokens.map((t) => ({ value: t, label: t }))} placeholder="Loading" />
+          <SelectMenu id="invoice-token" label="Token" value={token} onChange={setPicked} options={tokens.map((t) => ({ value: t, label: t }))} placeholder={failed ? 'Not available' : 'Loading'} describedBy={failed ? 'invoice-token-note' : undefined} />
+          {failed && <p id="invoice-token-note" className={s.hint}>We couldn’t load the tokens. Trying again every 30 seconds.</p>}
         </div>
         <Field id="invoice-note" label="Note (optional)" hint="Shown on the payment page, for example an order number." maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} />
-        <div className={s.buttons}><PillButton type="submit" disabled={busy || !token}>{busy ? 'Creating' : 'Create invoice'}</PillButton></div>
+        <div className={s.buttons}><PillButton type="submit" disabled={!token} busy={busy}>{busy ? 'Creating' : 'Create invoice'}</PillButton></div>
         <p role="status" className={s.sentNote}>
           {busy ? 'Recording the invoice on the network. This takes a few seconds.' : ''}
           {made && <>Invoice {made.id} is ready. <Link className={s.link} href={`/pay/${made.id}`}>Open its payment page</Link></>}
@@ -97,6 +101,7 @@ function Create({ tokens, onCreated }: { tokens: string[]; onCreated: () => void
 
 function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void }) {
   const [asking, setAsking] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const cancel = async () => {
@@ -112,8 +117,15 @@ function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void })
       setBusy(false)
     }
   }
+  // Closing the question puts focus back on the button that asked it.
+  const asked = useRef(false)
+  useEffect(() => {
+    if (asked.current && !asking) opener.current?.focus()
+    asked.current = asking
+  }, [asking])
+
   return (
-    <li>
+    <li data-focus-home="link">
       <div className={s.invoiceHead}>
         <div className={s.pickMain}>
           <strong>{money(v.amount, v.token)}</strong>
@@ -129,15 +141,15 @@ function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void })
       <div className={s.rowActions}>
         <Link className={s.textLink} href={`/pay/${v.id}`}>Payment page<span className="visually-hidden"> for invoice {v.id}</span></Link>
         {v.status === 'open' && !asking && (
-          <button type="button" className={s.textButton} onClick={() => setAsking(true)}>Cancel invoice<span className="visually-hidden"> {v.id}</span></button>
+          <button ref={opener} type="button" className={s.textButton} onClick={() => setAsking(true)}>Cancel invoice<span className="visually-hidden"> {v.id}</span></button>
         )}
       </div>
       {asking && v.status === 'open' && (
-        <div className={s.confirm} role="group" aria-label={`Cancel invoice ${v.id}`}>
+        <div className={s.confirm} onKeyDown={(e) => e.key === 'Escape' && !busy && setAsking(false)} role="group" aria-label={`Cancel invoice ${v.id}`}>
           <p>Cancel this invoice? It can’t be reopened, and anything sent to it later is held for its sender.</p>
           <div className={s.buttons}>
-            <PillButton chip={false} onClick={cancel} disabled={busy}>{busy ? 'Cancelling' : 'Cancel invoice'}</PillButton>
-            <PillButton chip={false} variant="ghost" onClick={() => setAsking(false)} disabled={busy} autoFocus>Keep it</PillButton>
+            <PillButton chip={false} onClick={cancel} busy={busy}>{busy ? 'Cancelling' : 'Cancel invoice'}</PillButton>
+            <PillButton chip={false} variant="ghost" onClick={() => setAsking(false)} busy={busy} autoFocus>Keep it</PillButton>
           </div>
         </div>
       )}

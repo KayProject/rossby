@@ -6,8 +6,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 // and an optional divider before a row. Keyboard: arrows, Home/End, Enter/Space, Escape, type to jump.
 export type MenuOption = { value: string; label: string; hint?: string; icon?: ReactNode; badge?: ReactNode; dividerBefore?: boolean };
 
-export function SelectMenu({ value, options, onChange, placeholder = "Choose", label, id }: {
-  value: string; options: MenuOption[]; onChange: (value: string) => void; placeholder?: string; label: string; id?: string;
+export function SelectMenu({ value, options, onChange, placeholder = "Choose", label, id, describedBy }: {
+  value: string; options: MenuOption[]; onChange: (value: string) => void; placeholder?: string; label: string; id?: string; describedBy?: string;
 }) {
   const auto = useId(); const baseId = id ?? auto;
   const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export function SelectMenu({ value, options, onChange, placeholder = "Choose", l
   useEffect(() => { if (open) list.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active, open]);
 
   const choose = (i: number) => { onChange(options[i].value); setOpen(false); trigger.current?.focus(); };
-  const openAt = () => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
+  const openAt = () => { if (options.length) { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); } };
 
   function onListKey(e: React.KeyboardEvent) {
     const last = options.length - 1;
@@ -34,9 +34,11 @@ export function SelectMenu({ value, options, onChange, placeholder = "Choose", l
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
     else if (e.key === "Home") { e.preventDefault(); setActive(0); }
     else if (e.key === "End") { e.preventDefault(); setActive(last); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
-    else if (e.key === "Escape" || e.key === "Tab") { setOpen(false); if (e.key === "Escape") trigger.current?.focus(); }
-    else if (e.key.length === 1) {
+    else if (e.key === "Enter" || (e.key === " " && !(typed.current.text && Date.now() - typed.current.at < 700))) { e.preventDefault(); choose(active); }
+    // Tab moves on from the trigger, since the list is about to go.
+    else if (e.key === "Escape" || e.key === "Tab") { trigger.current?.focus(); setOpen(false); }
+    else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
       const now = Date.now(), t = typed.current;
       t.text = now - t.at < 700 ? t.text + e.key.toLowerCase() : e.key.toLowerCase(); t.at = now;
       const hit = options.findIndex((o) => o.label.toLowerCase().startsWith(t.text));
@@ -46,7 +48,7 @@ export function SelectMenu({ value, options, onChange, placeholder = "Choose", l
 
   return (
     <div className="sm" ref={root} data-open={open}>
-      <button ref={trigger} type="button" id={baseId} className="sm-trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${baseId}-list`} aria-label={`${label}: ${current?.label ?? placeholder}`}
+      <button ref={trigger} type="button" id={baseId} className="sm-trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${baseId}-list` : undefined} aria-describedby={describedBy} aria-label={`${label}: ${current?.label ?? placeholder}`}
         onClick={() => (open ? setOpen(false) : openAt())}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openAt(); } }}>
         {current?.icon && <span className="sm-icon" aria-hidden="true">{current.icon}</span>}

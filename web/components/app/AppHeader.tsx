@@ -15,6 +15,7 @@ const tabs = [
 // The bar on every app screen. `simple` drops the tabs for a page someone opens from a link.
 export function AppHeader({ simple = false }: { simple?: boolean }) {
   const path = usePathname() ?? ''
+  const at = (href: string) => (path === href ? 'page' : undefined)
   const under = (href?: string) => !!href && (path === href || path.startsWith(`${href}/`))
   return (
     <header className={styles.header}>
@@ -28,7 +29,7 @@ export function AppHeader({ simple = false }: { simple?: boolean }) {
         {!simple && (
           <nav aria-label="Screens" className={styles.tabs}>
             {tabs.map((t) => (
-              <Link key={t.href} href={t.href} className={styles.tab} aria-current={under(t.href) || under(t.also) ? 'page' : undefined}>
+              <Link key={t.href} href={t.href} className={styles.tab} aria-current={at(t.href) ?? (under(t.href) || under(t.also) ? 'true' : undefined)}>
                 {t.label}
               </Link>
             ))}

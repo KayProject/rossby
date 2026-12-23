@@ -94,11 +94,11 @@ export function Invoices() {
           <p className={`serif ${styles.sum}`}>150 USDC arrived</p>
           <div className={styles.split}>
             <p className={styles.splitDue}>
-              <strong>120</strong>
+              <strong>120<span className="visually-hidden"> USDC</span></strong>
               <span>pays the invoice</span>
             </p>
             <p className={styles.splitExtra}>
-              <strong>30</strong>
+              <strong>30<span className="visually-hidden"> USDC</span></strong>
               <span>goes back</span>
             </p>
           </div>
@@ -132,7 +132,7 @@ export function Exchanges() {
           <figcaption className="visually-hidden">
             An example refund that keeps customer number 48213 from the exchange&rsquo;s confirmation to its arrival
           </figcaption>
-          <ol>
+          <ol role="list">
             <li>
               <span>The exchange confirms</span>
               <strong>Customer 48213</strong>

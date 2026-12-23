@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ActionRequest } from '@/lib/types'
+import { announce } from '@/components/app/Announcer'
 import { PillButton } from '@/components/kit/PillButton'
 import { message } from './api'
 import { sign, type SignWith } from './signer'
 import s from './public.module.css'
 
-// The two ways to sign one action. `prepare` returns the request, or null when the form still needs fixing.
+// The two ways to sign one action. Inside a form, Enter presses the first. `prepare` returns the request, or null when the form still needs fixing.
 export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Signed and sent. This page updates when the network confirms it.' }: {
   prepare: (using: SignWith) => ActionRequest | null
   /** The only account that may sign. Leave out when any account can. */
@@ -30,6 +31,7 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
     const request = prepare(using)
     if (!request) return
     setBusy(using)
+    if (using === 'wallet') announce('Waiting for Varial.')
     setDone(false)
     setError(null)
     try {
@@ -50,12 +52,12 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
     <div className={s.sign}>
       <div className={s.buttons}>
         {!contractSender && (
-          <PillButton onClick={() => run('wallet')} disabled={off}>
+          <PillButton type="submit" onClick={() => run('wallet')} busy={off}>
             {busy === 'wallet' ? 'Waiting for Varial' : verb}
           </PillButton>
         )}
         {demo && !contractSender && (
-          <PillButton variant="ghost" chip={false} onClick={() => run('demo')} disabled={off}>
+          <PillButton variant="ghost" chip={false} onClick={() => run('demo')} busy={off}>
             {busy === 'demo' ? 'Signing' : 'Use the demo account'}
           </PillButton>
         )}

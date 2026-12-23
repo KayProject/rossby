@@ -46,7 +46,7 @@ export function Hero() {
               </div>
               <span className={styles.status}>Sent home</span>
             </div>
-            <ol className={styles.steps}>
+            <ol role="list" className={styles.steps}>
               {steps.map((s) => (
                 <li key={s.title}>
                   <strong>{s.title}</strong>

@@ -22,7 +22,7 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <div>
       <p className={styles.colTitle}>{title}</p>
-      <ul>
+      <ul role="list">
         {links.map((l) => (
           <li key={l.href}>
             {l.href.startsWith('/') ? (

@@ -106,10 +106,11 @@ function Credit({ deposit: d, demo, onSent }: Props) {
     return null
   }
   return (
-    <div className={s.step}>
+    <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
       <Field
         id="credit-number"
         label="Customer or invoice number"
+        aria-required
         hint="It’s on your account page or your invoice."
         inputMode="numeric"
         value={number}
@@ -121,6 +122,6 @@ function Credit({ deposit: d, demo, onSent }: Props) {
         {d.unclaimed?.needsId && ' If you paid from an exchange, that account belongs to the exchange, so choose “Send it back” instead.'}
       </p>
       <SignAction prepare={prepare} required={d.sender} verb="Use my payment" demo={demo} onSent={onSent} sent="Signed and sent. We’ll match the number next." />
-    </div>
+    </form>
   )
 }

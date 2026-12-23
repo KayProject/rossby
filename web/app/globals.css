@@ -11,6 +11,7 @@ html {
 
 body {
   margin: 0;
+  overflow-wrap: break-word;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -39,6 +40,23 @@ code {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+.pill:focus-visible { outline-color: var(--pill-ring); }
+
+/* Keeps a focused control clear of the sticky bar, and of the cookie notice while it is open. */
+html { scroll-padding: 5.5rem 0 var(--space-4); }
+@media (max-width: 44rem) {
+  html { scroll-padding-top: 8.5rem; }
+}
+html:has([data-bottom-notice]) { scroll-padding-bottom: 8rem; }
+body:has([data-bottom-notice]) { padding-bottom: 8rem; }
+/* In a short window the bars scroll away with the page, so nothing pinned hides the content. */
+@media (max-height: 30rem) {
+  html { scroll-padding-top: var(--space-4); }
+}
+@media (max-height: 20rem) {
+  html:has([data-bottom-notice]) { scroll-padding-bottom: var(--space-4); }
+  body:has([data-bottom-notice]) { padding-bottom: 0; }
+}
 
 .skip-link {
   position: absolute;
@@ -57,7 +75,8 @@ code {
   text-decoration: none;
   box-shadow: var(--elev-2);
 }
-.skip-link:focus-visible { top: var(--space-3); }
+/* The ring sits inside, since the link can lie across a light and a dark area. */
+.skip-link:focus-visible { top: var(--space-3); outline-color: var(--label); outline-offset: -5px; }
 
 .visually-hidden {
   position: absolute;

@@ -15,11 +15,11 @@
 
 .pill {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  height: 44px; padding: 4px 50px 4px 20px;
+  min-height: 44px; padding: 4px 50px 4px 20px;
   background: var(--pill-bg); color: var(--pill-fg);
   border: 1px solid transparent; border-radius: 9999px;
-  font-family: var(--pill-font); font-size: 15px; font-weight: 500; line-height: 1;
-  text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; overflow: hidden;
+  font-family: var(--pill-font); font-size: 0.9375rem; font-weight: 500; line-height: calc(1em + 2px); text-align: center;
+  text-decoration: none; cursor: pointer; user-select: none; overflow: hidden;
   -webkit-tap-highlight-color: transparent;
   transition: padding 650ms var(--pill-ease), background-color 450ms ease, color 450ms ease,
     border-color 450ms ease, box-shadow 450ms ease, transform 160ms ease;
@@ -41,6 +41,9 @@
 }
 .pill:active:not(:disabled) { transform: scale(0.98); }
 .pill:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Busy: keeps focus and ignores presses. */
+.pill[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.pill[aria-disabled="true"]:focus-visible { opacity: 1; background: var(--surface-sunk); color: var(--label-2); box-shadow: none; }
 .pill:focus-visible { outline: 3px solid var(--pill-accent); outline-offset: 3px; }
 
 /* Plain pill, no chip: even padding, only the fill changes on hover. */

@@ -16,5 +16,5 @@ const tones: Record<DepositState, string> = {
 
 // The word always carries the state; colour only reinforces it.
 export function StatePill({ state }: { state: DepositState }) {
-  return <span className={`${styles.state} ${tones[state]}`}>{stateWords[state]}</span>
+  return <span className={`${styles.state} ${tones[state]}`}><span className="visually-hidden">Status: </span>{stateWords[state]}</span>
 }

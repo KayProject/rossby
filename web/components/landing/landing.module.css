@@ -3,7 +3,6 @@
   margin: 0 auto;
   padding: var(--space-24) var(--gutter);
   text-align: center;
-  scroll-margin-top: var(--space-16);
 }
 .statement p {
   font-size: var(--text-statement);
@@ -14,10 +13,10 @@
 }
 
 .wrap {
+  container-type: inline-size;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter) var(--space-4);
-  scroll-margin-top: var(--space-24);
 }
 
 /* One card, two outcomes. */
@@ -80,7 +79,7 @@
 
 .dusk { --panel: var(--tint-dusk); --ink: var(--tint-dusk-ink); --ink-2: var(--tint-dusk-ink-2); }
 .rust { --panel: var(--tint-rust); --ink: var(--tint-rust-ink); --ink-2: var(--tint-rust-ink-2); }
-.dark { --panel: #2f2e31; --ink: #f1f1ee; --ink-2: #c4c3c7; }
+.dark { --panel: #2f2e31; --ink: #f1f1ee; --ink-2: #c4c3c7; --pill-ring: #f1f1ee; }
 .panel {
   background: var(--panel);
   color: var(--ink);
@@ -125,6 +124,7 @@
   color: var(--label-2);
 }
 .field {
+  overflow-wrap: anywhere;
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--separator);
@@ -267,7 +267,7 @@
   margin-top: var(--space-8);
 }
 
-@media (max-width: 60rem) {
+@container (max-width: 58rem) {
   .panel,
   .flip {
     grid-template-columns: minmax(0, 1fr);
@@ -280,7 +280,7 @@
     order: -1;
   }
 }
-@media (max-width: 44rem) {
+@container (max-width: 42rem) {
   .choiceTitle {
     margin-bottom: var(--space-8);
   }
@@ -290,9 +290,6 @@
   .option {
     min-height: 11rem;
     padding: var(--space-6) var(--space-4);
-  }
-  .statement {
-    padding-block: var(--space-16);
   }
   .panel {
     gap: var(--space-8);
@@ -306,7 +303,41 @@
     padding: var(--space-4);
     border-radius: var(--radius-card);
   }
+}
+@media (max-width: 44rem) {
+  .statement {
+    padding-block: var(--space-16);
+  }
   .closing {
     padding-block: var(--space-16);
+  }
+}
+
+/* Very large text on a phone. */
+@container (max-width: 17rem) {
+  .title,
+  .choiceTitle,
+  .option h3 {
+    font-size: 1.75rem;
+  }
+  .sheetHead {
+    flex-wrap: wrap;
+  }
+  .table :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .table thead {
+    display: none;
+  }
+  .table :is(tbody th, td) {
+    padding-block: var(--space-1);
+    border-bottom: 0;
+  }
+  .table tbody tr {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--separator);
+  }
+  .split {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,17 +1,20 @@
 'use client'
 
 import Link from 'next/link'
+import { useMemo } from 'react'
 import { PillButton, PillLink } from '@/components/kit/PillButton'
 import type { Deposit, Overview, TimelineStep } from '@/lib/types'
+import { useNews, useSay } from './Announcer'
 import { Countdown } from './Countdown'
 import { DepositActions } from './DepositActions'
 import { ExplorerLink } from './Explorer'
-import { creditText, day, duration, nameOfNumber, nextMoment, reasonText, stepWords } from './format'
+import { creditText, day, duration, formatAmount, nameOfNumber, newsOf, nextMoment, reasonText, stateWords, stepWords } from './format'
 import { Money } from './Money'
 import { Notice, Skeleton } from './Notice'
 import { OriginalPaymentCheck } from './OriginalPaymentCheck'
 import { ShortId } from './ShortId'
 import { StatePill } from './StatePill'
+import { usePageTitle } from './usePageTitle'
 import { usePoll } from './usePoll'
 import shared from './app.module.css'
 import styles from './operator.module.css'
@@ -49,26 +52,29 @@ function stepNote(step: TimelineStep, d: Deposit): string | null {
   return null
 }
 
-function Timeline({ deposit: d, overview }: { deposit: Deposit; overview?: Overview }) {
+type Level = 2 | 3
+
+function Timeline({ deposit: d, overview, level }: { deposit: Deposit; overview?: Overview; level: Level }) {
+  const Step = level === 3 ? 'h4' : 'h3'
   const next = ahead(d, overview)
   return (
-    <ol className={styles.timeline}>
+    <ol role="list" className={styles.timeline}>
       {d.timeline.map((s, i) => (
-        <li key={`${s.kind}-${s.at}-${i}`} className={`${styles.step} ${!next.length && i === d.timeline.length - 1 ? styles.last : ''}`}>
-          <h3 className={styles.stepTitle}>{stepWords[s.kind]}</h3>
+        <li key={`${s.kind}-${i}`} className={`${styles.step} ${!next.length && i === d.timeline.length - 1 ? styles.last : ''}`}>
+          <Step className={styles.stepTitle}>{stepWords[s.kind]}</Step>
           <p className={styles.stepMeta}>
             <time dateTime={s.at}>{day(s.at)}</time>
             {stepNote(s, d) && <span>{stepNote(s, d)}</span>}
           </p>
-          {s.tx && <ExplorerLink tx={s.tx}>Transaction {s.tx.slice(0, 8)}</ExplorerLink>}
+          {s.tx && <ExplorerLink tx={s.tx}>Transaction {s.tx.slice(0, 8)}<span className="visually-hidden"> for {stepWords[s.kind]}</span></ExplorerLink>}
         </li>
       ))}
       {next.map((n, i) => (
         <li key={n.title} className={`${styles.step} ${i === 0 ? styles.now : styles.later}`} aria-current={i === 0 ? 'step' : undefined}>
-          <h3 className={styles.stepTitle}>
+          <Step className={styles.stepTitle}>
             {n.title}
             <span className="visually-hidden">{i === 0 ? ' (next)' : ' (later)'}</span>
-          </h3>
+          </Step>
           {n.detail && <p className={styles.stepMeta}>{n.detail}</p>}
         </li>
       ))}
@@ -76,17 +82,18 @@ function Timeline({ deposit: d, overview }: { deposit: Deposit; overview?: Overv
   )
 }
 
-function Destination({ deposit: d }: { deposit: Deposit }) {
+function Destination({ deposit: d, level }: { deposit: Deposit; level: Level }) {
+  const Title = level === 3 ? 'h3' : 'h2'
   const u = d.unclaimed
   if (!u || d.state === 'credited') return null
   const sent = d.state === 'refunded'
   const address = u.refundTo ?? d.sender
   const waitsForName = u.needsId && !u.refundTo && !sent
   return (
-    <section className={shared.card} aria-labelledby="destination-title">
-      <h2 id="destination-title" className={shared.cardTitle}>
+    <section className={shared.card} aria-label={`${sent ? 'Where it was sent' : 'Where a refund goes'}: ${formatAmount(d.amount)} ${d.token}`}>
+      <Title className={shared.cardTitle}>
         {sent ? 'Where it was sent' : 'Where a refund goes'}
-      </h2>
+      </Title>
       {waitsForName ? (
         <p className={shared.cardLead}>
           It came from an exchange, where many customers share one address. The exchange names the customer first, so the refund reaches the right person.
@@ -108,15 +115,18 @@ function Destination({ deposit: d }: { deposit: Deposit }) {
   )
 }
 
-function One({ deposit: d, overview, refresh }: { deposit: Deposit; overview?: Overview; refresh: () => void }) {
+function One({ deposit: d, overview, refresh, level }: { deposit: Deposit; overview?: Overview; refresh: () => void; level: Level }) {
+  const Amount = level === 3 ? 'h2' : 'h1'
+  const Title = level === 3 ? 'h3' : 'h2'
+  const sum = `${formatAmount(d.amount)} ${d.token}`
   const u = d.unclaimed
   const credit = creditText(d)
   return (
     <>
       <div className={styles.head}>
-        <h1 className={`serif ${shared.title}`}>
+        <Amount id={`amount-${d.id}`} className={`serif ${shared.title}`}>
           <Money amount={d.amount} token={d.token} />
-        </h1>
+        </Amount>
         <StatePill state={d.state} />
       </div>
       <p className={shared.subtitle}>{credit ?? (u ? reasonText(d) : d.namedId ? `Paid to ${nameOfNumber(d.namedId)}.` : 'Being matched now.')}</p>
@@ -131,15 +141,13 @@ function One({ deposit: d, overview, refresh }: { deposit: Deposit; overview?: O
           )}
         </div>
       )}
-      <section className={shared.card} aria-labelledby={`progress-${d.id}`}>
-        <h2 id={`progress-${d.id}`} className={shared.cardTitle}>
-          Progress
-        </h2>
-        <Timeline deposit={d} overview={overview} />
+      <section className={shared.card} aria-label={`Progress: ${sum}`}>
+        <Title className={shared.cardTitle}>Progress</Title>
+        <Timeline deposit={d} overview={overview} level={level} />
       </section>
-      <Destination deposit={d} />
-      {overview && <OriginalPaymentCheck deposit={d} overview={overview} />}
-      <section className={shared.card} aria-label="Details">
+      <Destination deposit={d} level={level} />
+      {overview && <OriginalPaymentCheck deposit={d} overview={overview} level={level} />}
+      <section className={shared.card} aria-label={`Details: ${sum}`}>
         <dl className={styles.facts}>
           <div>
             <dt>Sender</dt>
@@ -168,6 +176,10 @@ export function DepositScreen({ id }: { id: string }) {
   const { data, error, status, loading, refresh } = usePoll<{ deposits: Deposit[] }>(`/api/deposits/${encodeURIComponent(id)}`)
   const deposits = data?.deposits ?? []
   const missing = !loading && (status === 404 || (data && !deposits.length))
+  const only = deposits.length === 1 ? deposits[0] : null
+  useSay(missing ? 'No payment found.' : deposits.length ? 'Payment found.' : '')
+  useNews(useMemo(() => data?.deposits.map(newsOf), [data]))
+  usePageTitle(only ? `${formatAmount(only.amount)} ${only.token} payment, ${stateWords[only.state].toLowerCase()}` : null)
   const reload = () => {
     refresh()
     overview.refresh()
@@ -211,12 +223,13 @@ export function DepositScreen({ id }: { id: string }) {
           </Notice>
         </>
       )}
+      {deposits.length > 1 && <h1 className="visually-hidden">{deposits.length} payments from one transaction</h1>}
       {deposits.length > 1 && (
         <Notice title="This payment was split in two">The invoice took what it asked for. The rest is on record as its own payment.</Notice>
       )}
       {deposits.map((d) => (
-        <article key={d.id} className={styles.deposit}>
-          <One deposit={d} overview={overview.data} refresh={reload} />
+        <article key={d.id} data-focus-home="title" className={styles.deposit} aria-labelledby={`amount-${d.id}`}>
+          <One deposit={d} overview={overview.data} refresh={reload} level={deposits.length > 1 ? 3 : 2} />
         </article>
       ))}
     </main>

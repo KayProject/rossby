@@ -4,6 +4,7 @@
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
   z-index: 60;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
   max-width: min(30rem, calc(100vw - 2 * var(--gutter)));
@@ -21,7 +22,16 @@
   color: var(--accent);
   text-underline-offset: 3px;
 }
+.notice p { flex: 1 1 9rem; }
 .notice button { flex: none; }
+
+/* A very short window has no room for a pinned notice, so it ends the page instead. */
+@media (max-height: 20rem) {
+  .notice {
+    position: static;
+    margin: 0 var(--gutter) var(--space-4);
+  }
+}
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }

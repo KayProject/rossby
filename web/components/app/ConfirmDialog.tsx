@@ -20,9 +20,9 @@ export function ConfirmDialog({ open, title, children, confirm, onConfirm, onCan
     if (!open && ref.current?.open) ref.current.close()
   }, [open])
   return (
-    <dialog ref={ref} className={styles.dialog} aria-labelledby={id} onCancel={onCancel} onClose={() => open && onCancel()}>
+    <dialog ref={ref} className={styles.dialog} aria-labelledby={id} aria-describedby={`${id}-body`} onCancel={onCancel} onClose={() => open && !ref.current?.open && onCancel()}>
       <h2 id={id} className={`serif ${styles.dialogTitle}`}>{title}</h2>
-      <div className={styles.dialogBody}>{children}</div>
+      <div id={`${id}-body`} className={styles.dialogBody}>{children}</div>
       <div className={styles.dialogActions}>
         <PillButton variant="ghost" chip={false} onClick={onCancel} autoFocus>
           Cancel

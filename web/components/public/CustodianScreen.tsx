@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ActionRequest, Deposit, Overview } from '@/lib/types'
+import { useSay } from '@/components/app/Announcer'
 import { ShortId } from '@/components/app/ShortId'
+import { Spoken } from '@/components/app/Spoken'
 import { StatePill } from '@/components/app/StatePill'
 import { findHash } from './api'
 import { Field } from './Field'
@@ -53,15 +55,19 @@ function Found({ hash, demo, overview }: { hash: string; demo: boolean; overview
   const all = found.data?.deposits ?? []
   const d = all.length === 1 ? all[0] : all.find((x) => x.id === picked)
 
-  if (found.missing || (found.data && all.length === 0)) {
+  const missing = found.missing || (!!found.data && all.length === 0)
+  useSay(missing ? 'We haven’t received a payment with that hash.' : d ? `${money(d.amount, d.token)}. ${story(d, null).title}.` : all.length ? `This transaction has ${all.length} payments. Choose one.` : '')
+  useSay(found.error ?? '')
+
+  if (missing) {
     return (
       <section className={s.card}>
-        <p role="status">We haven’t received a payment with that hash. Check that it was sent on Stellar testnet. If it’s new, it appears here in a few seconds.</p>
+        <p>We haven’t received a payment with that hash. Check that it was sent on Stellar testnet. If it’s new, it appears here in a few seconds.</p>
       </section>
     )
   }
   if (!found.data) {
-    return <section className={s.card}><p role="status">{found.error ? `${found.error} Trying again.` : 'Looking for the payment.'}</p></section>
+    return <section className={s.card}><p>{found.error ? `${found.error} Trying again.` : 'Looking for the payment.'}</p></section>
   }
   return (
     <>
@@ -94,6 +100,9 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
   const id = number.trim()
   const preview = id ? addressWithNumber(d.sender, id) : null
 
+  // Waits for a pause in typing, and leaves the long address to be read where it is.
+  useSay(usePause(!id ? '' : preview ? 'The refund address is ready below.' : 'That number can’t be used in an address.'))
+
   const prepare = (): ActionRequest | null => {
     const bad = !id ? 'Enter the customer’s number.' : !isCustomerNumber(id) ? 'Use digits only. This has to be the number your system uses for the customer.' : null
     setError(bad)
@@ -105,17 +114,18 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
   return (
     <>
       {mismatch && <MismatchNotice />}
-      <section className={s.card} aria-labelledby="return-title">
+      <section className={s.card} aria-labelledby="return-title" data-focus-home>
         <div className={s.amountRow}>
           <h2 id="return-title" className={`serif ${s.amount}`}>{money(d.amount, d.token)}</h2>
           <StatePill state={d.state} />
         </div>
         {u?.can.vouch ? (
-          <div className={s.step}>
+          <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
             <p>Sent by <ShortId value={d.sender} /> and still here. Enter the number of the customer who made this payment.</p>
             <Field
               id="customer-number"
               label="Customer number at your exchange"
+              aria-required
               hint="The number you put on this customer’s own deposits."
               inputMode="numeric"
               value={number}
@@ -124,7 +134,7 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
             />
             <div>
               <p className={s.previewLabel}>The refund goes to</p>
-              <div className={s.address} aria-live="polite">
+              <div className={s.address}>
                 {preview
                   ? <code>{preview}</code>
                   : <span className={s.hint}>{id ? 'That number can’t be used in an address.' : 'The full address appears here once you enter a number.'}</span>}
@@ -132,14 +142,14 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
               <p className={s.hint}>This is your sending account with the customer’s number built in, so it credits like their usual deposit.</p>
             </div>
             <SignAction prepare={prepare} verb="Confirm customer" demo={demo} onSent={refresh} />
-            <p className={s.hint}>Sign with the confirming key registered for {shortId(d.sender)}.</p>
-          </div>
+            <p className={s.hint}>Sign with the confirming key registered for <ShortId value={d.sender} />.</p>
+          </form>
         ) : (
           <div className={s.step}>
-            <p role="status">
+            <p>
               {d.state === 'refunded' ? <><strong>The refund was sent.</strong> It went to {u?.refundTo ? 'the customer’s own address' : 'the account that paid'}.</>
                 : d.state === 'parked' && !u?.needsId ? 'This payment didn’t come from a listed exchange, so its sender can claim it directly.'
-                : <><strong>{told.title}.</strong> {told.body}</>}
+                : <><strong>{told.title}.</strong> <Spoken seen={told.body} heard={story(d, now, true).body} /></>}
             </p>
             {u?.refundTo && <div><p className={s.previewLabel}>{d.state === 'refunded' ? 'The refund went to' : 'The refund goes to'}</p><div className={s.address}><code>{u.refundTo}</code></div></div>}
             {(u?.can.settle || u?.can.expire) && (
@@ -152,6 +162,15 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
       <PaymentFacts deposit={d} overview={overview} onMismatch={setMismatch} />
     </>
   )
+}
+
+function usePause(text: string, ms = 800): string {
+  const [settled, setSettled] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(text), ms)
+    return () => clearTimeout(timer)
+  }, [text, ms])
+  return settled
 }
 
 function Register({ demo }: { demo: boolean }) {
@@ -170,7 +189,7 @@ function Register({ demo }: { demo: boolean }) {
   return (
     <section className={s.card} aria-labelledby="register-title">
       <h2 id="register-title" className={s.cardTitle}>First time here?</h2>
-      <div className={s.step}>
+      <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
         <p>
           Register a separate key for confirming customers. Your sending account signs once, and after that the
           confirming key handles refunds, so your main key can stay offline.
@@ -178,6 +197,7 @@ function Register({ demo }: { demo: boolean }) {
         <Field
           id="voucher-key"
           label="Confirming key"
+          aria-required={!demo}
           hint="Its public address, starting with G."
           value={key}
           onChange={(e) => setKey(e.target.value)}
@@ -186,7 +206,7 @@ function Register({ demo }: { demo: boolean }) {
         />
         <SignAction prepare={prepare} verb="Register key" demo={demo} sent="Sent. The key can confirm customers once the network confirms it." />
         <p className={s.hint}>Sign with the account your payments are sent from.{demo && ' The demo account registers its own confirming key, so you can leave the field empty.'}</p>
-      </div>
+      </form>
     </section>
   )
 }

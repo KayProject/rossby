@@ -1,4 +1,5 @@
 .bar {
+  container-type: inline-size;
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
@@ -19,6 +20,10 @@
   .solid { background: var(--bg); backdrop-filter: none; }
 }
 
+@media (max-height: 30rem) {
+  .bar { position: absolute; }
+}
+
 .inner {
   display: flex;
   align-items: center;
@@ -30,6 +35,7 @@
   padding: var(--space-2) var(--gutter);
 }
 .brand {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
@@ -56,12 +62,26 @@
 }
 .link:hover { background: color-mix(in srgb, var(--label) 6%, transparent); }
 
+/* The bar sits on the dark hero, so its focus ring is light. */
+.onDark { --focus: var(--hero-label); --pill-ring: var(--hero-label); }
 .onDark .link { color: var(--hero-label); }
 .onDark .link:hover { background: rgb(255 255 255 / 0.08); }
 .onDark :global(.pill) { --pill-bg: var(--hero-label); --pill-fg: var(--hero-bg); }
 
-@media (max-width: 52rem) {
+@container (max-width: 52rem) {
   .links { display: none; }
+}
+
+/* Zoomed in or very large text: the button gives up its arrow so its words fit. */
+@container (max-width: 25rem) {
+  .inner { gap: var(--space-2); }
+}
+@container (max-width: 23rem) {
+  .inner :global(.pill.pill.pill) { padding: 4px var(--space-4); }
+  .inner :global(.pill-chip) { display: none; }
+}
+@container (max-width: 21rem) {
+  .inner :global(.pill.pill.pill) { padding: 4px var(--space-2); }
 }
 
 /* Over the inset hero frame, the 16px side padding is measured from the frame, not the window. */

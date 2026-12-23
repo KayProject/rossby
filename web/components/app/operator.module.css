@@ -9,6 +9,7 @@
 .rows { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4) 0;
   border-top: 1px solid var(--separator);
@@ -60,7 +61,7 @@ a.amount:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
 .empty { margin-top: var(--space-4); max-width: 40rem; font-size: var(--text-callout); color: var(--label-2); }
 
 /* All payments */
-.list { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.list { container-type: inline-size; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .list li + li { border-top: 1px solid var(--separator); }
 .item {
   display: grid;
@@ -95,7 +96,7 @@ a.amount:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
   padding: var(--space-1) 0;
 }
 .facts dt { color: var(--label-2); }
-.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 /* Lines the copy mark up with the edge; its hit region stays 44px. */
 .facts dd button { margin-right: calc(-1 * var(--space-3)); }
 
@@ -167,13 +168,17 @@ a.amount:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
 .step:last-child::after { display: none; }
 @keyframes beat { to { opacity: 0.55; } }
 .stepTitle { font-size: var(--text-body); font-weight: 600; line-height: 1.5rem; }
-.stepMeta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--text-label); color: var(--label-2); }
+.stepMeta { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--text-label); color: var(--label-2); }
 
-@media (max-width: 64rem) {
+@container (max-width: 62rem) {
   .columns { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 44rem) {
+@container (max-width: 33rem) {
   .item { grid-template-columns: minmax(0, 1fr) auto; }
   .itemWho { grid-row: 2; font-size: var(--text-label); color: var(--label-2); }
   .itemWhen { grid-row: 2; justify-self: end; }
+}
+@container (max-width: 15rem) {
+  .item { grid-template-columns: minmax(0, 1fr); }
+  .item > * { grid-row: auto; justify-self: start; }
 }

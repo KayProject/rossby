@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PillButton } from '@/components/kit/PillButton'
 import type { Balance, Deposit, Overview } from '@/lib/types'
+import { useNews } from './Announcer'
 import { Countdown, useNow } from './Countdown'
 import { DemoPanel } from './DemoPanel'
 import { DepositActions } from './DepositActions'
-import { clock, creditText, duration, formatAmount, nextMoment, reasonText, toUnits } from './format'
+import { clock, creditText, duration, formatAmount, newsOf, nextMoment, reasonText, toUnits } from './format'
 import { Money } from './Money'
 import { Notice, Skeleton } from './Notice'
 import { ShortId } from './ShortId'
@@ -24,7 +25,7 @@ function UnclaimedRow({ deposit: d, overview, refresh }: { deposit: Deposit; ove
   const moment = nextMoment(d)
   const credit = creditText(d)
   return (
-    <li className={styles.row}>
+    <li className={styles.row} data-focus-home="link">
       <div className={styles.rowHead}>
         <Link href={depositHref(d)} className={`serif ${styles.amount}`}>
           <Money amount={d.amount} token={d.token} />
@@ -62,7 +63,7 @@ function UnclaimedRow({ deposit: d, overview, refresh }: { deposit: Deposit; ove
 function Unclaimed({ deposits, overview, refresh, error, loading }: { deposits?: Deposit[]; overview?: Overview; refresh: () => void; error?: string; loading: boolean }) {
   const waiting = deposits?.filter((d) => d.state === 'parked' || d.state === 'claimed' || d.state === 'challenged')
   return (
-    <section className={shared.card} aria-labelledby="unclaimed-title">
+    <section className={shared.card} aria-labelledby="unclaimed-title" data-focus-home>
       <h2 id="unclaimed-title" className={shared.cardTitle}>
         Unclaimed payments{waiting?.length ? ` (${waiting.length})` : ''}
       </h2>
@@ -76,7 +77,7 @@ function Unclaimed({ deposits, overview, refresh, error, loading }: { deposits?:
         </p>
       )}
       {!!waiting?.length && (
-        <ul className={styles.rows}>
+        <ul role="list" className={styles.rows}>
           {waiting.map((d) => (
             <UnclaimedRow key={d.id} deposit={d} overview={overview} refresh={refresh} />
           ))}
@@ -88,6 +89,12 @@ function Unclaimed({ deposits, overview, refresh, error, loading }: { deposits?:
 
 function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error?: string; loading: boolean }) {
   const [shown, setShown] = useState(PAGE)
+  const list = useRef<HTMLUListElement>(null)
+  const from = useRef(PAGE)
+  // After "Show more", focus moves to the first payment that was added.
+  useEffect(() => {
+    if (shown > PAGE) list.current?.querySelectorAll('a')[from.current]?.focus()
+  }, [shown])
   return (
     <section className={shared.card} aria-labelledby="all-title">
       <h2 id="all-title" className={shared.cardTitle}>
@@ -97,7 +104,7 @@ function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error
       {!deposits && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
       {deposits?.length === 0 && <p className={styles.empty}>No payments yet. The first one appears here a few seconds after it is sent.</p>}
       {!!deposits?.length && (
-        <ul className={styles.list}>
+        <ul ref={list} role="list" className={styles.list}>
           {deposits.slice(0, shown).map((d) => (
             <li key={d.id}>
               <Link href={depositHref(d)} className={styles.item}>
@@ -114,8 +121,8 @@ function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error
       )}
       {deposits && deposits.length > shown && (
         <div className={shared.cardFoot}>
-          <PillButton variant="ghost" chip={false} onClick={() => setShown((n) => n + 20)}>
-            Show more
+          <PillButton variant="ghost" chip={false} onClick={() => { from.current = shown; setShown(shown + 20) }}>
+            Show more<span className="visually-hidden"> payments</span>
           </PillButton>
         </div>
       )}
@@ -139,13 +146,13 @@ function BalanceCard({ balance: b }: { balance: Balance }) {
     <li className={styles.balance}>
       <div className={styles.rowHead}>
         <Money amount={b.balance} token={b.token} className={`serif ${styles.amount}`} />
-        <span className={`${shared.state} ${b.ok ? shared.done : shared.failed}`}>{b.ok ? 'Adds up' : 'Does not add up'}</span>
+        <span className={`${shared.state} ${b.ok ? shared.done : shared.failed}`}><span className="visually-hidden">Status: </span>{b.ok ? 'Adds up' : 'Does not add up'}</span>
       </div>
       <dl className={styles.facts}>
         {facts.map((f) => (
           <div key={f.name}>
             <dt>{f.name}</dt>
-            <dd>{formatUnits(f.value)}</dd>
+            <dd>{formatUnits(f.value)}<span className="visually-hidden"> {b.token}</span></dd>
           </div>
         ))}
       </dl>
@@ -174,7 +181,7 @@ function Watcher({ watcher }: { watcher: Overview['watcher'] }) {
         <h2 id="watcher-title" className={shared.cardTitle}>
           Payment watcher
         </h2>
-        <span className={`${shared.state} ${watcher.error || late ? shared.failed : shared.done}`}>{word}</span>
+        <span className={`${shared.state} ${watcher.error || late ? shared.failed : shared.done}`}><span className="visually-hidden">Status: </span>{word}</span>
       </div>
       <p className={shared.cardLead}>
         {age === null
@@ -197,6 +204,7 @@ export function OperatorScreen() {
     unclaimed.refresh()
     all.refresh()
   }
+  useNews(useMemo(() => all.data?.deposits.map(newsOf), [all.data]))
   const stale = (overview.error && o) || (unclaimed.error && unclaimed.data)
 
   return (
@@ -239,7 +247,7 @@ export function OperatorScreen() {
             {o && !o.balances.length ? (
               <p className={styles.empty}>Each token gets its own check here once the contract accepts it.</p>
             ) : o ? (
-              <ul className={styles.balances}>
+              <ul role="list" className={styles.balances}>
                 {o.balances.map((b) => (
                   <BalanceCard key={b.token} balance={b} />
                 ))}

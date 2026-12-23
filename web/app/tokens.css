@@ -118,6 +118,7 @@
   --pill-accent-fg: var(--on-accent);
   --pill-glow: color-mix(in srgb, var(--accent) 30%, transparent);
   --pill-line: var(--control-line);
+  --pill-ring: var(--accent);  /* focus ring, light on dark panels */
 
   /* Select menu */
   --sm-bg: var(--surface);

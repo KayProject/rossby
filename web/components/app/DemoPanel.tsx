@@ -5,6 +5,7 @@ import { PillButton } from '@/components/kit/PillButton'
 import { SelectMenu } from '@/components/kit/SelectMenu'
 import type { Invoice, Overview, PayKind } from '@/lib/types'
 import { postJson } from './ActionButton'
+import { announce } from './Announcer'
 import { ExplorerLink } from './Explorer'
 import { duration, formatAmount } from './format'
 import { usePoll } from './usePoll'
@@ -36,7 +37,12 @@ export function DemoPanel({ overview, onSent }: { overview: Overview; onSent: ()
   const send = async (e: React.FormEvent) => {
     e.preventDefault()
     setTouched(true)
-    if (bad || noInvoice) return
+    if (bad || noInvoice) {
+      document.getElementById(noInvoice ? 'demo-invoice' : 'demo-amount')?.focus()
+      announce(!noInvoice ? 'Use a number above zero, such as 12.5.' : payable.length ? 'Choose an invoice to pay.' : 'There is no invoice to pay yet.', true)
+      return
+    }
+    announce('Sending.')
     setState({ busy: true })
     try {
       const res = await postJson<{ hash?: string } | null>('/api/demo/pay', {
@@ -77,13 +83,14 @@ export function DemoPanel({ overview, onSent }: { overview: Overview; onSent: ()
                 value={invoice}
                 options={payable.map((i) => ({ value: i.id, label: i.note || i.id, hint: `${formatAmount(i.amount)} ${i.token}` }))}
                 onChange={setInvoice}
+                describedBy={touched && noInvoice ? 'demo-invoice-error' : undefined}
               />
             ) : (
               <p className={styles.fieldNote}>
                 {invoices.loading ? 'Loading invoices' : (invoices.error ?? 'There are no invoices yet. Create one on the Invoices screen.')}
               </p>
             )}
-            {touched && noInvoice && payable.length > 0 && <p className={styles.fieldError}>Choose an invoice to pay.</p>}
+            {touched && noInvoice && payable.length > 0 && <p id="demo-invoice-error" className={styles.fieldError}>Choose an invoice to pay.</p>}
           </div>
         )}
         <div className={styles.field}>
@@ -105,7 +112,7 @@ export function DemoPanel({ overview, onSent }: { overview: Overview; onSent: ()
             </p>
           )}
         </div>
-        <PillButton type="submit" disabled={state.busy || overview.paused}>
+        <PillButton type="submit" disabled={overview.paused} busy={state.busy}>
           {state.busy ? 'Sending' : 'Send payment'}
         </PillButton>
       </form>
@@ -116,8 +123,12 @@ export function DemoPanel({ overview, onSent }: { overview: Overview; onSent: ()
             {state.hash && <ExplorerLink tx={state.hash}>See the payment</ExplorerLink>}
           </>
         )}
-        {state.error && <span className={styles.fieldError}>{state.error}</span>}
       </div>
+      {state.error && (
+        <p role="alert" className={`${styles.sent} ${styles.fieldError}`}>
+          {state.error}
+        </p>
+      )}
     </section>
   )
 }

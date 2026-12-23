@@ -3,14 +3,16 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import type { Deposit, Invoice, Overview } from '@/lib/types'
+import { useSay } from '@/components/app/Announcer'
 import { CopyButton } from '@/components/app/CopyButton'
 import { PillButton } from '@/components/kit/PillButton'
 import { call, message } from './api'
 import { Field } from './Field'
 import { ExplorerLink } from '@/components/app/Explorer'
-import { day, shortId, toUnits } from '@/components/app/format'
+import { day, toUnits } from '@/components/app/format'
 import { amountProblem, decimal, money } from './format'
 import { InvoicePill } from './InvoicePill'
+import { ShortId } from '@/components/app/ShortId'
 import { QrCode } from './QrCode'
 import { useLive } from './useLive'
 import s from './public.module.css'
@@ -19,6 +21,7 @@ export function PayScreen({ id }: { id: string }) {
   const live = useLive<Invoice>(`/api/invoices/${encodeURIComponent(id)}`, 3000)
   const overview = useLive<Overview>('/api/overview', 30000)
   const v = live.data
+  useSay(live.missing ? 'We can’t find this invoice.' : (v && live.error) || '')
 
   if (live.missing) {
     return (
@@ -46,9 +49,9 @@ export function PayScreen({ id }: { id: string }) {
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>{v.note || `Invoice ${v.id}`}</h1>
       {v.note && <p className={s.subtitle}>Invoice {v.id}</p>}
-      {live.error && <p className={s.note} role="status">{live.error} Showing what we last read, and trying again.</p>}
+      {live.error && <p className={s.note}>{live.error} Showing what we last read, and trying again.</p>}
       <div className={s.columns}>
-        <section className={s.card} aria-labelledby="due-title">
+        <section className={s.card} aria-labelledby="due-title" data-focus-home>
           <div className={s.amountRow}>
             <div>
               <h2 id="due-title" className={s.previewLabel}>{payable ? 'Amount due' : 'Invoice amount'}</h2>
@@ -83,19 +86,19 @@ export function PayScreen({ id }: { id: string }) {
             <h2 id="received-title" className={s.cardTitle}>Payments received</h2>
             {received.length === 0
               ? <p className={s.lead}>None yet. Each payment shows up here with its transaction.</p>
-              : <ul className={s.payments}>{received.map((d) => <Received key={d.id} deposit={d} invoice={v} />)}</ul>}
+              : <ul role="list" className={s.payments}>{received.map((d) => <Received key={d.id} deposit={d} invoice={v} />)}</ul>}
           </section>
           {extra.length > 0 && (
             <section className={s.card} aria-labelledby="extra-title">
               <h2 id="extra-title" className={s.cardTitle}>Extra money</h2>
-              <ul className={s.payments}>
+              <ul role="list" className={s.payments}>
                 {extra.map((d) => (
                   <li key={d.id}>
                     <div className={s.pickMain}>
                       <strong>{money(d.amount, d.token)}</strong>
                       <span className={s.hint}>{d.state === 'refunded' ? 'Returned to its sender' : d.state === 'credited' ? 'Used for another number' : d.state === 'parked' ? 'Held for its sender' : 'Refund in progress'}</span>
                     </div>
-                    <Link className={s.textLink} href={`/claim/${d.id}`}>{d.state === 'parked' ? 'Get it back' : 'Follow it'}</Link>
+                    <Link className={s.textLink} href={`/claim/${d.id}`}>{d.state === 'parked' ? 'Get it back' : 'Follow it'}<span className="visually-hidden">: {money(d.amount, d.token)}</span></Link>
                   </li>
                 ))}
               </ul>
@@ -115,12 +118,12 @@ function Received({ deposit: d, invoice: v }: { deposit: Deposit; invoice: Invoi
       <div className={s.pickMain}>
         <strong>{money(d.amount, d.token)}</strong>
         <span className={s.hint} suppressHydrationWarning>
-          From {shortId(d.sender)}, {day(d.arrivedAt)}{credited && '. Sent without this number, then added by its sender'}{held && '. Not counted toward this invoice'}
+          From <ShortId value={d.sender} />, {day(d.arrivedAt)}{credited && '. Sent without this number, then added by its sender'}{held && '. Not counted toward this invoice'}
         </span>
       </div>
       {held
-        ? <Link className={s.textLink} href={`/claim/${d.id}`}>See why</Link>
-        : <ExplorerLink tx={d.originalTx}>View<span className="visually-hidden"> the transaction</span></ExplorerLink>}
+        ? <Link className={s.textLink} href={`/claim/${d.id}`}>See why<span className="visually-hidden"> {money(d.amount, d.token)} was not counted</span></Link>
+        : <ExplorerLink tx={d.originalTx}>View<span className="visually-hidden"> the transaction for {money(d.amount, d.token)}</span></ExplorerLink>}
     </li>
   )
 }
@@ -154,8 +157,8 @@ function DemoPay({ invoice: v, due, refresh }: { invoice: Invoice; due: bigint; 
   return (
     <form className={s.demo} onSubmit={pay} noValidate>
       <h3 className={s.cardTitle}>Try it without a wallet</h3>
-      <Field id="demo-amount" label={`Amount in ${v.token}`} hint="Send less or more to see how that’s handled." inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad} />
-      <div className={s.buttons}><PillButton type="submit" disabled={busy}>{busy ? 'Paying' : 'Pay from the demo account'}</PillButton></div>
+      <Field id="demo-amount" label={`Amount in ${v.token}`} aria-required hint="Send less or more to see how that’s handled." inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad} />
+      <div className={s.buttons}><PillButton type="submit" busy={busy}>{busy ? 'Paying' : 'Pay from the demo account'}</PillButton></div>
       <p role="status" className={s.sentNote}>{busy ? 'Sending a test payment. This takes a few seconds.' : sent ? 'Sent. It shows up here once the network confirms it.' : ''}</p>
       <p role="alert" className={s.error}>{error}</p>
     </form>

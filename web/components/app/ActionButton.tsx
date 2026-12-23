@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { PillButton, type PillVariant } from '@/components/kit/PillButton'
 import type { ActionRequest } from '@/lib/types'
+import { announce } from './Announcer'
 import { ConfirmDialog } from './ConfirmDialog'
 import styles from './app.module.css'
 
@@ -24,7 +25,7 @@ export function ActionButton<T = unknown>({ request, url = '/api/actions', idle,
   url?: string
   idle: string
   busy: string
-  /** Full accessible name when `idle` alone is not enough. */
+  /** Full accessible name when `idle` alone is not enough. Starts with `idle`. */
   label?: string
   variant?: PillVariant
   disabled?: boolean
@@ -38,6 +39,7 @@ export function ActionButton<T = unknown>({ request, url = '/api/actions', idle,
     setAsking(false)
     setWorking(true)
     setError(null)
+    announce(`${busy}.`)
     try {
       onDone?.(await postJson<T>(url, url === '/api/actions' ? { ...request, as: 'demo' } : request))
     } catch (e) {
@@ -48,7 +50,7 @@ export function ActionButton<T = unknown>({ request, url = '/api/actions', idle,
   }
   return (
     <span className={styles.actionWrap}>
-      <PillButton variant={variant} chip={false} disabled={disabled || working} aria-busy={working} aria-label={working ? undefined : label} onClick={() => (confirm ? setAsking(true) : run())}>
+      <PillButton variant={variant} chip={false} disabled={disabled} busy={working} aria-busy={working} aria-label={working ? undefined : label} onClick={() => (confirm ? setAsking(true) : run())}>
         {working ? busy : idle}
       </PillButton>
       {error && (

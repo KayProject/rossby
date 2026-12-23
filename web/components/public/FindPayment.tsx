@@ -29,6 +29,7 @@ export function FindPayment({ onFind, initial = '', verb = 'Find my payment' }: 
       <Field
         id="payment-hash"
         label="Transaction hash"
+        aria-required
         hint="Your wallet or exchange shows it in the payment’s details. A link from a Stellar explorer works too."
         value={text}
         onChange={(e) => setText(e.target.value)}

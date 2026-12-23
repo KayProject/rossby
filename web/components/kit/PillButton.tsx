@@ -34,6 +34,7 @@ export function PillLink({ children, variant = "solid", mark, chip = true, class
   return <a href={href} className={cls(variant, chip, className)} {...attrs}>{inner}</a>;
 }
 
-export function PillButton({ children, variant = "solid", mark, chip = true, className, type = "button", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: PillVariant; mark?: ReactNode; chip?: boolean }) {
-  return <button type={type} className={cls(variant, chip, className)} {...rest}><Inner mark={mark} chip={chip}>{children}</Inner></button>;
+export function PillButton({ children, variant = "solid", mark, chip = true, className, type = "button", busy, onClick, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean; variant?: PillVariant; mark?: ReactNode; chip?: boolean }) {
+  // A busy button stays focusable, so a keyboard user keeps their place while it works.
+  return <button type={type} className={cls(variant, chip, className)} aria-disabled={busy || undefined} onClick={busy ? (e) => e.preventDefault() : onClick} {...rest}><Inner mark={mark} chip={chip}>{children}</Inner></button>;
 }

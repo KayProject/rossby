@@ -1,5 +1,6 @@
 /* Public screens. Foundations live in app/tokens.css. */
 .main {
+  container-type: inline-size;
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
@@ -11,6 +12,7 @@
   line-height: 1.1;
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .subtitle {
   margin-top: var(--space-3);
@@ -20,12 +22,13 @@
 
 .columns, .columnsForm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
   margin-top: var(--space-8);
 }
-.stack { display: grid; gap: var(--space-6); min-width: 0; }
-@media (min-width: 60rem) {
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
+@container (min-width: 58rem) {
   .columns { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
   .columnsForm { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); }
 }
@@ -66,7 +69,7 @@
 .previewLabel + .amount { margin-top: var(--space-1); }
 .stack > [role='alert'] { margin-top: 0; }
 
-.step { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-6); }
 .step .step { margin-top: 0; }
 .sign { display: grid; gap: var(--space-3); }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -93,6 +96,8 @@
 .error:empty, .fieldError:empty, .sentNote:empty { position: absolute; }
 
 .options { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.option:has(> :nth-child(3)) { flex-wrap: wrap; }
+.option .pickMain { flex-basis: 5rem; }
 .options legend { margin-bottom: var(--space-3); padding: 0; font-weight: 600; }
 .option {
   display: flex;
@@ -142,16 +147,17 @@
 .facts > div:last-child { border-bottom: 0; }
 .facts > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   min-height: var(--target-min);
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--separator);
   font-size: var(--text-callout);
 }
 .facts dt { flex: none; color: var(--label-2); }
-.facts dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.facts dd { min-width: 0; margin: 0 0 0 auto; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .copyRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 
 .link { display: inline-flex; align-items: center; min-height: var(--target-min); text-underline-offset: 4px; }
@@ -236,18 +242,18 @@
 .invoices, .payments { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .invoices li { padding: var(--space-4) 0; border-top: 1px solid var(--separator); }
 .invoices li:last-child { padding-bottom: 0; }
-.invoiceHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-1); }
+.invoiceHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-1); }
 .invoiceHead .hint { overflow-wrap: anywhere; }
 .rowActions { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
 .confirm { display: grid; gap: var(--space-3); margin-top: var(--space-2); padding: var(--space-4); border-radius: var(--radius-control); background: var(--surface-sunk); font-size: var(--text-callout); }
 
-.payments li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--separator); }
+.payments li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--separator); }
 .payments li:last-child { padding-bottom: 0; }
 
 .payTo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); margin-top: var(--space-6); }
 .payToText { flex: 1 1 16rem; min-width: 0; }
 .payToText .address { margin-top: var(--space-2); }
-.qr { flex: none; width: 12rem; height: 12rem; border-radius: var(--radius-control); }
+.qr { flex: none; width: 12rem; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-control); }
 .demo { display: grid; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--separator); }
 
 .status {

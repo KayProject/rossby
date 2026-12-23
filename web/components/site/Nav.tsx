@@ -38,15 +38,17 @@ export function Nav({
         <Link href="/" className={styles.brand} aria-label="Rossby home">
           <Logo on={solid ? 'auto' : 'dark'} height={28} />
         </Link>
-        <ul className={styles.links}>
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} className={styles.link}>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        {links.length > 0 && (
+          <ul role="list" className={styles.links}>
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className={styles.link}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         <PillLink href={action.href}>{action.label}</PillLink>
       </nav>
     </header>

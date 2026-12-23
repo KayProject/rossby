@@ -47,6 +47,21 @@ export function timeLeft(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
+/** The same countdown in words, rounded up so it changes once a minute. */
+export function timeLeftWords(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000))
+  if (s >= 86400) return `${unit(Math.floor(s / 86400), 'day')} ${unit(Math.floor((s % 86400) / 3600), 'hour')}`
+  if (s >= 3600) return `${unit(Math.floor(s / 3600), 'hour')} ${unit(Math.floor((s % 3600) / 60), 'minute')}`
+  return s > 60 ? `about ${unit(Math.ceil(s / 60), 'minute')}` : 'less than a minute'
+}
+
+const spell = (part: string) => [...part].join(' ')
+/** The end of an address or code, letter by letter. */
+export const spokenEnd = (id: string, tail = 6) => spell(id.slice(-tail))
+/** A shortened address or code the way it should be heard. */
+export const spokenId = (id: string, head = 6, tail = 6) =>
+  id.length > head + tail + 3 ? `${/^[0-9a-f]{64}$/.test(id) ? 'code' : 'address'} starting ${spell(id.slice(0, head))}, ending ${spokenEnd(id, tail)}` : id
+
 const FIRST_INVOICE = 1_000_000_000n
 /** "invoice 1000000001" or "customer 1001", by the range the number falls in. */
 export function nameOfNumber(id: string): string {
@@ -63,6 +78,17 @@ export const stateWords: Record<DepositState, string> = {
   challenged: 'On hold',
   refunded: 'Sent back',
   credited: 'Credited',
+}
+
+/** What to say when a payment changes. Short steps on the way to the treasury stay quiet. */
+export function newsOf(d: Deposit): { id: string; name: string; word: string } {
+  const u = d.unclaimed
+  const word = d.state === 'seen' || d.state === 'receipted' || d.state === 'sweeping' ? ''
+    : u?.can.settle || u?.can.expire ? 'Ready to send back'
+    : u?.approved && d.state !== 'refunded' ? 'Refund approved'
+    : u?.creditTo && d.state === 'parked' ? 'The sender asked for credit'
+    : stateWords[d.state]
+  return { id: d.id, name: `${formatAmount(d.amount)} ${d.token}`, word }
 }
 
 /** Why a payment could not be matched, in one plain sentence. */

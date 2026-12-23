@@ -1,8 +1,10 @@
 /* App screens: header, cards, rows and the small shared parts. */
 
 .header {
+  container-type: inline-size;
   position: sticky;
-  top: 0;
+  /* Never sticks when very large text makes the bar tall for the window. */
+  top: min(0px, (100vw - 17rem) * 999);
   z-index: 40;
   flex: none;
   padding-top: env(safe-area-inset-top);
@@ -10,6 +12,9 @@
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--separator);
+}
+@media (max-height: 30rem) {
+  .header { position: relative; }
 }
 @supports not (backdrop-filter: blur(1px)) {
   .header { background: var(--bg); }
@@ -53,7 +58,7 @@
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .tab:hover { color: var(--label); }
-.tab[aria-current='page'] {
+.tab[aria-current] {
   background: var(--surface-active);
   color: var(--label);
   box-shadow: var(--elev-1);
@@ -65,6 +70,7 @@
 }
 
 .main {
+  container-type: inline-size;
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-12) var(--gutter) var(--space-24);
@@ -126,10 +132,13 @@
   margin-top: var(--space-3);
 }
 
-.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A long amount wraps, after the number first. */
+.money { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .token { color: var(--label-2); }
 .shortId {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-1);
   white-space: nowrap;
@@ -204,12 +213,30 @@
   color: var(--label);
   box-shadow: var(--elev-2);
 }
+@media (max-height: 20rem) {
+  .dialog { max-height: calc(100dvh - var(--space-4)); padding: var(--space-4); }
+}
 .dialog[open] { animation: open var(--dur-base) var(--ease-out); }
 .dialog::backdrop { background: var(--scrim); }
 @keyframes open { from { opacity: 0; transform: translateY(8px); } }
+.dialogTitle, .dialogBody { overflow-wrap: anywhere; }
 .dialogTitle { font-size: var(--text-title-3); line-height: var(--leading-title); letter-spacing: -0.03em; }
 .dialogBody { margin-top: var(--space-3); font-size: var(--text-callout); color: var(--label-2); white-space: normal; }
 .dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+
+/* In a very short window the buttons stay in view while the question scrolls. */
+@media (max-height: 20rem) {
+  .dialogActions {
+    position: sticky;
+    bottom: calc(-1 * var(--space-4));
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 calc(-1 * var(--space-4));
+    padding: var(--space-2) 0;
+    background: var(--surface);
+  }
+  .dialogActions :global(.pill.pill.pill) { padding: 4px var(--space-3); }
+}
 
 .skeleton { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
 .skeleton > span[aria-hidden] {
@@ -222,7 +249,7 @@
 
 .checks { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .checkRow { display: flex; gap: var(--space-3); font-size: var(--text-callout); line-height: 1.45; }
-.checkRow > span:last-child { min-width: 0; }
+.checkRow > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .checkRow strong { display: block; font-weight: 600; }
 .checkRow strong ~ span { display: block; color: var(--label-2); }
 .checkOk, .checkBad {
@@ -238,6 +265,14 @@
 @media (max-width: 44rem) {
   .main { padding-top: var(--space-8); padding-bottom: var(--space-16); }
   .card { padding: var(--space-4); }
-  .tabs { order: 3; width: 100%; }
+  .tabs { order: 3; flex-wrap: wrap; width: 100%; border-radius: calc(var(--target-min) / 2 + var(--space-1)); }
   .tab { flex: 1; padding: 0 var(--space-2); }
+}
+@media (max-width: 22rem) {
+  .tab { padding: 0 var(--space-1); }
+}
+/* Very large text on a phone: two tabs to a row. */
+@container (max-width: 17rem) {
+  .headerInner { column-gap: var(--space-2); }
+  .tab { padding: 0 var(--space-1); }
 }

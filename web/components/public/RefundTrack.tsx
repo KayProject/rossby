@@ -9,13 +9,13 @@ export function RefundTrack({ deposit: d }: { deposit: Deposit }) {
   return (
     <section className={s.card} aria-labelledby="track-title">
       <h2 id="track-title" className={s.cardTitle}>Progress</h2>
-      <ol className={s.track}>
+      <ol role="list" className={s.track}>
         {d.timeline.map((step, i) => (
           <li key={`${step.kind}-${i}`} data-done>
             <span>{stepWords[step.kind]}</span>
             <span className={s.trackMeta}>
               <time dateTime={step.at} suppressHydrationWarning>{day(step.at)}</time>
-              {step.tx && <ExplorerLink tx={step.tx}>View<span className="visually-hidden"> {stepWords[step.kind]}</span></ExplorerLink>}
+              {step.tx && <ExplorerLink tx={step.tx}>View<span className="visually-hidden"> the transaction: {stepWords[step.kind]}</span></ExplorerLink>}
             </span>
           </li>
         ))}

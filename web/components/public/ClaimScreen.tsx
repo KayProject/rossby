@@ -3,8 +3,11 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import type { Deposit, Overview } from '@/lib/types'
+import { useSay } from '@/components/app/Announcer'
+import { Spoken } from '@/components/app/Spoken'
 import { StatePill } from '@/components/app/StatePill'
 import { reasonText, shortId } from '@/components/app/format'
+import { usePageTitle } from '@/components/app/usePageTitle'
 import { money } from './format'
 import { NextStep } from './NextStep'
 import { MismatchNotice, PaymentFacts } from './PaymentFacts'
@@ -19,7 +22,14 @@ export function ClaimScreen({ id }: { id: string }) {
   const deposits = found.data?.deposits ?? []
   const demo = overview.data?.demo ?? false
 
-  if (found.missing || (found.data && deposits.length === 0)) return <NotFound id={id} />
+  const only = deposits.length === 1 ? deposits[0] : null
+  const missing = found.missing || (!!found.data && deposits.length === 0)
+  const title = only ? story(only, null).title : null
+  useSay(missing ? 'We haven’t received this payment.' : title ? `${title}.` : deposits.length ? `This transaction has ${deposits.length} payments.` : '')
+  useSay(found.data && found.error ? found.error : '')
+  usePageTitle(only ? `${title}, ${money(only.amount, only.token)}` : null)
+
+  if (missing) return <NotFound id={id} />
   if (!found.data) {
     return (
       <main id="main-content" className={s.main}>
@@ -57,7 +67,7 @@ function Pick({ deposits }: { deposits: Deposit[] }) {
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>This transaction has {deposits.length} payments</h1>
       <p className={s.subtitle}>Pick the one you’re looking for.</p>
-      <ul className={s.pick}>
+      <ul role="list" className={s.pick}>
         {deposits.map((d) => (
           <li key={d.id}>
             <Link href={`/claim/${d.id}`}>
@@ -77,22 +87,20 @@ function Pick({ deposits }: { deposits: Deposit[] }) {
 function One({ deposit: d, overview, demo, refresh, error }: { deposit: Deposit; overview?: Overview; demo: boolean; refresh: () => void; error?: string }) {
   const now = useNow(d.state === 'claimed' || d.state === 'challenged')
   const told = story(d, now)
-  const kind = story(d, null)
   const [mismatch, setMismatch] = useState(false)
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>{told.title}</h1>
-      <p className="visually-hidden" role="status">{`${kind.title}.`}</p>
       {mismatch && <MismatchNotice />}
       {error && <p className={s.note}>{error} Showing what we last read, and trying again.</p>}
       <div className={s.columns}>
         <div className={s.stack}>
-          <section className={s.card} aria-label="Where it stands">
+          <section className={s.card} aria-label="Where it stands" data-focus-home>
             <div className={s.amountRow}>
               <p className={`serif ${s.amount}`}>{money(d.amount, d.token)}</p>
               <StatePill state={d.state} />
             </div>
-            <p className={s.lead}>{told.body}</p>
+            <p className={s.lead}><Spoken seen={told.body} heard={story(d, now, true).body} /></p>
             {told.key === 'credit-refused' && d.error && <p className={s.error} role="alert">{d.error}</p>}
             <NextStep key={`${d.id}-${told.key}`} deposit={d} demo={demo} onSent={refresh} />
             {demo && overview && (told.key === 'claimed' || told.key === 'parked') && (
