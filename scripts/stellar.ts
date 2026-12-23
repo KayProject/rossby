@@ -10,7 +10,7 @@ export const ROOT = join(import.meta.dirname, '..')
 export const RPC_URL = process.env.STELLAR_RPC_URL ?? 'https://soroban-testnet.stellar.org'
 export const HORIZON_URL = process.env.STELLAR_HORIZON_URL ?? 'https://horizon-testnet.stellar.org'
 export const PASSPHRASE = Networks.TESTNET
-export const server = new rpc.Server(RPC_URL)
+export const server = new rpc.Server(RPC_URL, { allowHttp: RPC_URL.startsWith('http://') })
 
 export const ROLES = ['admin', 'operator', 'intake', 'treasury', 'exchange', 'issuer', 'payer', 'custodian', 'voucher'] as const
 export type Role = (typeof ROLES)[number]

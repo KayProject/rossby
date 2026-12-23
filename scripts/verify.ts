@@ -26,7 +26,10 @@ export function liveSources(d: Deployment): Sources {
   const cache = new Map<string, Promise<Operation[] | null>>()
   const fetchOperations = async (hash: string) => {
     for (let attempt = 1; ; attempt++) {
-      const res = await fetch(`${d.horizonUrl ?? HORIZON_URL}/transactions/${hash}/operations?limit=200`)
+      const horizon = d.horizonUrl ?? HORIZON_URL
+      const res = await fetch(`${horizon}/transactions/${hash}/operations?limit=200`).catch(() => {
+        throw new Error(`Could not reach Horizon at ${horizon}. Check your connection.`)
+      })
       if (res.ok) return ((await res.json()) as { _embedded: { records: Operation[] } })._embedded.records
       await res.text()
       if (res.status === 404 || res.status === 400) return null

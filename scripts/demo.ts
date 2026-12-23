@@ -14,7 +14,7 @@ const fail = (message: string): never => {
 }
 
 if (Number(process.versions.node.split('.')[0]) < 24) fail(`This needs Node 24 or newer. You have ${process.versions.node}.`)
-const { values: args } = parseArgs({
+const options = {
   options: {
     // Reusing the saved deployment is the default; --resume says so explicitly and fails if there is none.
     resume: { type: 'boolean', default: false },
@@ -22,7 +22,14 @@ const { values: args } = parseArgs({
     name: { type: 'string', default: 'local' },
     port: { type: 'string', default: '4320' },
   },
-})
+} as const
+const args = (() => {
+  try {
+    return parseArgs(options).values
+  } catch (e) {
+    return fail(`${(e as Error).message}\nUsage: npm run demo -- [--port 4350] [--fresh | --resume] [--name local]`)
+  }
+})()
 if (args.resume && args.fresh) fail('Choose --resume or --fresh, not both.')
 if (!/^[a-z0-9][a-z0-9-]*$/.test(args.name)) fail('A deployment name uses small letters, digits and dashes.')
 const PORT = Number(args.port)

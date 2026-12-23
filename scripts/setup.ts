@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { Address, Asset, contract, hash, nativeToScVal } from '@stellar/stellar-sdk'
 import {
-  HORIZON_URL, Operation, PASSPHRASE, ROLES, ROOT, RPC_URL, addr, budget, deployedAlready, deploymentPath, fund, i128, invoke, loadKeys, main, send,
+  HORIZON_URL, Operation, PASSPHRASE, ROLES, ROOT, RPC_URL, addr, budget, deployedAlready, deploymentPath, fund, i128, invoke, loadKeys, main, send, server,
   u64, uploadCode, writeDeployment, xlm, type Deployment, type Role, type Sent, type Transaction_,
 } from './stellar.ts'
 
@@ -51,6 +51,9 @@ await main(async () => {
     return r
   }
 
+  await server.getHealth().catch((e: Error) => {
+    throw new Error(`Could not reach Stellar RPC at ${RPC_URL} (${e.message}). Check your connection, or STELLAR_RPC_URL if you set it.`)
+  })
   await fund(Object.values(pub))
   console.log('accounts funded')
 

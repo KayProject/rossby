@@ -86,7 +86,7 @@ export class StellarChain implements Chain {
   private span = SPAN
 
   constructor(d: Deployment, db: Db) {
-    this.server = new rpc.Server(d.rpcUrl)
+    this.server = new rpc.Server(d.rpcUrl, { allowHttp: d.rpcUrl.startsWith('http://') })
     this.d = d
     this.db = db
   }

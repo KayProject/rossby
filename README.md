@@ -62,17 +62,19 @@ The operator also decides which accounts are treated as exchanges, and the admin
 You need Node 24 or later. The contract is already compiled in `contracts/wasm`, so Rust is only needed to change or test it.
 
 ```bash
+git clone https://github.com/KayProject/rossby
+cd rossby
 npm install
 npm run demo
 ```
 
-The first run creates testnet accounts, a test dollar and a contract, which takes about a minute. Later runs reuse them. When the terminal says Rossby is running, open http://127.0.0.1:4320. Press Ctrl+C to stop, and use `npm run demo -- --fresh` to start again with a new contract.
+The first run creates testnet accounts, a test dollar and a contract, which takes about a minute. Later runs reuse them. When the terminal says Rossby is running, open http://127.0.0.1:4320. Press Ctrl+C to stop, and use `npm run demo -- --fresh` to start again with a new contract. If port 4320 is taken, choose another with `npm run demo -- --port 4350`.
 
-### Two-minute walkthrough
+### Five-minute walkthrough
 
 1. Open http://127.0.0.1:4320/operator. Under Send a test payment, choose No number and send it.
 2. Open the payment when it appears in the unclaimed list. Its timeline links to the original transaction, and the page compares the record with that transaction on Stellar.
-3. Copy the original transaction hash, paste it at `/claim`, choose Send it back and sign with Use the demo account. The demo's waiting period is two minutes.
+3. Choose Open the sender's page, then Send it back and sign with Use the demo account. The demo's waiting period is two minutes.
 4. While that runs, create an invoice at `/invoices` and send another payment with no number, for the invoice's amount. Find it at `/claim`, choose Use it for my account or invoice and enter the invoice number. The invoice changes to paid.
 5. Return to the first payment. When its waiting period ends the watcher sends the refund by itself, and the timeline links to the refund transaction.
 
@@ -87,9 +89,11 @@ npm run typecheck -w web
 npm test -w web
 ```
 
+To rebuild the contract, install the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) and the Rust target `wasm32v1-none`, then run `npm run contract:build`. The result is written to `contracts/wasm`.
+
 ## Proof on testnet
 
-`npm run verify` checks a deployment's recorded transactions, contract records and refusals against the public ledger. It needs no keys and sends nothing.
+`npm run verify -- --name testnet` checks the recorded transactions, contract records and refusals below against the public ledger. It needs no keys and sends nothing. Without `--name`, it checks the contract your own demo created.
 
 <!-- proof:start -->
 Contract: [`CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2`](https://stellar.expert/explorer/testnet/contract/CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2)
