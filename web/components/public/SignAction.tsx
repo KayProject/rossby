@@ -50,8 +50,8 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
     <div className={s.sign}>
       <div className={s.buttons}>
         {!contractSender && (
-          <PillButton onClick={() => run('freighter')} disabled={off}>
-            {busy === 'freighter' ? 'Waiting for Freighter' : verb}
+          <PillButton onClick={() => run('wallet')} disabled={off}>
+            {busy === 'wallet' ? 'Waiting for Varial' : verb}
           </PillButton>
         )}
         {demo && !contractSender && (
@@ -62,8 +62,8 @@ export function SignAction({ prepare, required, verb, demo, onSent, sent = 'Sign
       </div>
       <p className={s.hint}>
         {contractSender
-          ? 'This payment came from a smart wallet, which Freighter can’t sign for. Sign with the app that manages that wallet.'
-          : `Freighter opens to sign on Stellar testnet.${demo ? ' The demo account signs here, with no wallet needed.' : ''}`}
+          ? 'This payment came from a smart wallet, which Varial can’t sign for. Sign with the app that manages that wallet.'
+          : `Varial (formerly Freighter) opens to sign on Stellar testnet.${demo ? ' The demo account signs here, with no wallet needed.' : ''}`}
       </p>
       <p role="status" className={s.sentNote}>{done ? sent : busy === 'demo' ? 'Signing with the demo account. This takes a few seconds.' : ''}</p>
       <p role="alert" className={s.error}>{error}</p>

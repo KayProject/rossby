@@ -11,7 +11,7 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of service" updated="23 December 2026">
       <p>
-        Rossby is operated by Namite Studio, which works remotely. These terms cover this website and its demo.
+        Rossby is operated by NAMITE Studios, which works remotely. These terms cover this website and its demo.
       </p>
 
       <h2>What the demo is</h2>
@@ -43,12 +43,20 @@ export default function Terms() {
 
       <h2>Code and names</h2>
       <p>
-        The code is available under the MIT license. Stellar, USDC and Freighter are names that belong to their owners,
+        The code is available under the MIT license. Stellar, USDC and Varial are names that belong to their owners,
         and their use here doesn&rsquo;t mean those owners endorse Rossby.
       </p>
 
+      <h2>Governing law</h2>
+      <p>These terms are governed by the laws of the Federal Republic of Nigeria.</p>
+
       <h2>Changes</h2>
       <p>When these terms change, the date at the top of this page changes too.</p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms go to NAMITE Studios at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
+      </p>
     </LegalPage>
   )
 }

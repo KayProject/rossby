@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy" updated="23 December 2026">
       <p>
-        Rossby is operated by Namite Studio, which works remotely. The site has no accounts, analytics, advertising or
+        Rossby is operated by NAMITE Studios, which works remotely. The site has no accounts, analytics, advertising or
         session recording. It stores the payment records the demo needs to work.
       </p>
 
@@ -38,7 +38,7 @@ export default function Privacy() {
 
       <h2>Your wallet</h2>
       <p>
-        If you connect Freighter, it shares your public address so the site can prepare a transaction for you to sign.
+        If you connect Varial (formerly Freighter), it shares your public address so the site can prepare a transaction for you to sign.
         Your secret key stays in the wallet.
       </p>
 
@@ -64,6 +64,11 @@ export default function Privacy() {
 
       <h2>Changes</h2>
       <p>When this policy changes, the date at the top of this page changes too.</p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about your data go to NAMITE Studios at <a href="mailto:hello@namite.xyz">hello@namite.xyz</a>.
+      </p>
     </LegalPage>
   )
 }
