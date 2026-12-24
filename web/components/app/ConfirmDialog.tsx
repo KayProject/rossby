@@ -5,12 +5,14 @@ import { PillButton } from '@/components/kit/PillButton'
 import styles from './app.module.css'
 
 // Asks before something that cannot be undone. Escape and Cancel both leave without doing it.
-export function ConfirmDialog({ open, title, children, confirm, onConfirm, onCancel }: {
+// Without `confirm` it is a notice with one button.
+export function ConfirmDialog({ open, title, children, cancel = 'Cancel', confirm, onConfirm, onCancel }: {
   open: boolean
   title: string
   children: ReactNode
-  confirm: string
-  onConfirm: () => void
+  cancel?: string
+  confirm?: string
+  onConfirm?: () => void
   onCancel: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -24,12 +26,14 @@ export function ConfirmDialog({ open, title, children, confirm, onConfirm, onCan
       <h2 id={id} className={`serif ${styles.dialogTitle}`}>{title}</h2>
       <div id={`${id}-body`} className={styles.dialogBody}>{children}</div>
       <div className={styles.dialogActions}>
-        <PillButton variant="ghost" chip={false} onClick={onCancel} autoFocus>
-          Cancel
+        <PillButton variant={confirm ? 'ghost' : 'solid'} chip={false} onClick={onCancel} autoFocus>
+          {cancel}
         </PillButton>
-        <PillButton chip={false} onClick={onConfirm}>
-          {confirm}
-        </PillButton>
+        {confirm && (
+          <PillButton chip={false} onClick={onConfirm}>
+            {confirm}
+          </PillButton>
+        )}
       </div>
     </dialog>
   )

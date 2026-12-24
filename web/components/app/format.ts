@@ -29,6 +29,9 @@ export const day = (iso: string) =>
 export const shortId = (id: string, head = 6, tail = 6) =>
   id.length > head + tail + 3 ? `${id.slice(0, head)}…${id.slice(-tail)}` : id
 
+/** The connected wallet in the bar: first six characters, three dots, last four. */
+export const walletId = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`
+
 const unit = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 /** Seconds as words: "2 minutes", "24 hours", "30 days". */
