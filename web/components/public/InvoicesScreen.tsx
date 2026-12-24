@@ -39,17 +39,13 @@ export function InvoicesScreen() {
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>Invoices</h1>
-      <p className={s.subtitle}>
-        Each invoice gets its own address. Whatever arrives there counts toward it, with nothing extra for your
-        customer to type.
-      </p>
       <div className={s.columnsForm}>
         <Create shared={!!overview.data?.shared} tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
         <section className={s.card} aria-labelledby="list-title">
           <h2 id="list-title" className={s.cardTitle}>{overview.data?.shared ? 'All invoices' : 'Your invoices'}</h2>
-          {list.error && <p className={s.note}>{list.error} Trying again every few seconds.</p>}
+          {list.error && <p className={s.note}>{list.error} Retrying.</p>}
           {list.loading && <p className={s.hint}>Loading invoices.</p>}
-          {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet. Create one and it appears here with a link to share.</p>}
+          {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet.</p>}
           {!!list.data?.invoices.length && (
             <ul role="list" className={s.invoices}>
               {list.data.invoices.map((v) => <Row key={v.id} invoice={v} cancelKey={keys[v.id]} mine={overview.data?.shared === false || !!keys[v.id]} refresh={list.refresh} />)}
@@ -104,12 +100,12 @@ function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens
         <div className={s.field}>
           <label htmlFor="invoice-token">Token</label>
           <SelectMenu id="invoice-token" label="Token" value={token} onChange={setPicked} options={tokens.map((t) => ({ value: t, label: t }))} placeholder={failed ? 'Not available' : 'Loading'} describedBy={failed ? 'invoice-token-note' : undefined} />
-          {failed && <p id="invoice-token-note" className={s.hint}>We couldn’t load the tokens. Trying again every 30 seconds.</p>}
+          {failed && <p id="invoice-token-note" className={s.hint}>Couldn’t load the tokens. Retrying.</p>}
         </div>
-        {!shared && <Field id="invoice-note" label="Note (optional)" hint="Shown on the payment page, for example an order number." maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} />}
+        {!shared && <Field id="invoice-note" label="Note (optional)" hint="Shown on the payment page." maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} />}
         <div className={s.buttons}><PillButton type="submit" disabled={!token} busy={busy}>{busy ? 'Creating' : 'Create invoice'}</PillButton></div>
         <p role="status" className={s.sentNote}>
-          {busy ? 'Recording the invoice on the network. This takes a few seconds.' : ''}
+          {busy ? 'This takes a few seconds.' : ''}
           {made && <>Invoice {made.id} is ready. <Link className={s.link} href={`/pay/${made.id}`}>Open its payment page</Link></>}
         </p>
         <p role="alert" className={s.error}>{error}</p>
@@ -165,7 +161,7 @@ function Row({ invoice: v, cancelKey, mine, refresh }: { invoice: Invoice; cance
       </div>
       {asking && v.status === 'open' && (
         <div className={s.confirm} onKeyDown={(e) => e.key === 'Escape' && !busy && setAsking(false)} role="group" aria-label={`Cancel invoice ${v.id}`}>
-          <p>Cancel this invoice? It can’t be reopened, and anything sent to it later is held for its sender.</p>
+          <p>Cancel this invoice? It can’t be reopened. Later payments are held for their sender.</p>
           <div className={s.buttons}>
             <PillButton chip={false} onClick={cancel} busy={busy}>{busy ? 'Cancelling' : 'Cancel invoice'}</PillButton>
             <PillButton chip={false} variant="ghost" onClick={() => setAsking(false)} busy={busy} autoFocus>Keep it</PillButton>

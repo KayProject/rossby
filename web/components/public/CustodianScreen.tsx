@@ -30,8 +30,7 @@ export function CustodianScreen({ payment }: { payment?: string }) {
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>Return a customer’s payment</h1>
       <p className={s.subtitle}>
-        For exchanges and wallets that send for many customers from one account. Find the payment, enter your customer’s
-        number, and the refund goes straight to them.
+        For exchanges and wallets that pay from one shared account.
       </p>
       <div className={s.columns}>
         <div className={s.stack}>
@@ -60,12 +59,12 @@ function Found({ hash, overview }: { hash: string; overview?: Overview }) {
   if (missing) {
     return (
       <section className={s.card}>
-        <p>We haven’t received a payment with that hash. Check that it was sent on Stellar testnet. If it’s new, it appears here in a few seconds.</p>
+        <p>We haven’t received this payment. Check that it was sent on Stellar testnet. New payments take a few seconds.</p>
       </section>
     )
   }
   if (!found.data) {
-    return <section className={s.card}><p>{found.error ? `${found.error} Trying again.` : 'Looking for the payment.'}</p></section>
+    return <section className={s.card}><p>{found.error ? `${found.error} Retrying.` : 'Looking for the payment.'}</p></section>
   }
   return (
     <>
@@ -102,7 +101,7 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
   useSay(usePause(!id ? '' : preview ? 'The refund address is ready below.' : 'That number can’t be used in an address.'))
 
   const prepare = (): ActionRequest | null => {
-    const bad = !id ? 'Enter the customer’s number.' : !isCustomerNumber(id) ? 'Use digits only. This has to be the number your system uses for the customer.' : null
+    const bad = !id ? 'Enter the customer’s number.' : !isCustomerNumber(id) ? 'Use digits only.' : null
     setError(bad)
     if (!bad) return { action: 'vouch', deposit: d.id, customerId: BigInt(id).toString() }
     document.getElementById('customer-number')?.focus()
@@ -119,12 +118,12 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
         </div>
         {u?.can.vouch ? (
           <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
-            <p>Sent by <ShortId value={d.sender} /> and still here. Enter the number of the customer who made this payment.</p>
+            <p>Sent by <ShortId value={d.sender} />. Enter the number of the customer who paid.</p>
             <Field
               id="customer-number"
               label="Customer number at your exchange"
               aria-required
-              hint="The number you put on this customer’s own deposits."
+              hint="The number on this customer’s own deposits."
               inputMode="numeric"
               value={number}
               onChange={(e) => setNumber(e.target.value)}
@@ -135,18 +134,18 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
               <div className={s.address}>
                 {preview
                   ? <code>{preview}</code>
-                  : <span className={s.hint}>{id ? 'That number can’t be used in an address.' : 'The full address appears here once you enter a number.'}</span>}
+                  : <span className={s.hint}>{id ? 'That number can’t be used in an address.' : 'Enter a number to see the address.'}</span>}
               </div>
-              <p className={s.hint}>This is your sending account with the customer’s number built in, so it credits like their usual deposit.</p>
+              <p className={s.hint}>Your sending account, with the customer’s number built in.</p>
             </div>
             <SignAction prepare={prepare} verb="Confirm customer" onSent={refresh} />
-            <p className={s.hint}>Sign with the confirming key registered for <ShortId value={d.sender} />.</p>
+            <p className={s.hint}>Sign with the confirming key for <ShortId value={d.sender} />.</p>
           </form>
         ) : (
           <div className={s.step}>
             <p>
               {d.state === 'refunded' ? <><strong>The refund was sent.</strong> It went to {u?.refundTo ? 'the customer’s own address' : 'the account that paid'}.</>
-                : d.state === 'parked' && !u?.needsId ? 'This payment didn’t come from a listed exchange, so its sender can claim it directly.'
+                : d.state === 'parked' && !u?.needsId ? 'This payment didn’t come from a listed exchange, so its sender can claim it.'
                 : <><strong>{told.title}.</strong> <Spoken seen={told.body} heard={story(d, now, true).body} /></>}
             </p>
             {u?.refundTo && <div><p className={s.previewLabel}>{d.state === 'refunded' ? 'The refund went to' : 'The refund goes to'}</p><div className={s.address}><code>{u.refundTo}</code></div></div>}
@@ -177,7 +176,7 @@ function Register() {
   const prepare = (): ActionRequest | null => {
     setError(null)
     const voucher = key.trim()
-    const bad = !voucher ? 'Enter the key’s public address.' : !isAccount(voucher) ? 'That isn’t a complete account address. It starts with G and has 56 characters.' : null
+    const bad = !voucher ? 'Enter the key’s public address.' : !isAccount(voucher) ? 'A full address starts with G and has 56 characters.' : null
     setError(bad)
     if (!bad) return { action: 'register_custodian', voucher }
     document.getElementById('voucher-key')?.focus()
@@ -185,11 +184,10 @@ function Register() {
   }
   return (
     <section className={s.card} aria-labelledby="register-title">
-      <h2 id="register-title" className={s.cardTitle}>First time here?</h2>
+      <h2 id="register-title" className={s.cardTitle}>Register a confirming key</h2>
       <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
         <p>
-          Register a separate key for confirming customers. Your sending account signs once, and after that the
-          confirming key handles refunds, so your main key can stay offline.
+          It confirms customers for you, so your main key can stay offline.
         </p>
         <Field
           id="voucher-key"
@@ -201,8 +199,8 @@ function Register() {
           error={error}
           code
         />
-        <SignAction prepare={prepare} verb="Register key" sent="Sent. The key can confirm customers once the network confirms it." />
-        <p className={s.hint}>Sign with the account your payments are sent from.</p>
+        <SignAction prepare={prepare} verb="Register key" sent="Sent. The key works once the network confirms it." />
+        <p className={s.hint}>Sign with the account you pay from.</p>
       </form>
     </section>
   )

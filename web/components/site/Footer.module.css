@@ -21,14 +21,6 @@
 .top + .bottom { margin-top: var(--space-16); }
 
 .lead { max-width: 27rem; }
-.tagline {
-  margin-top: var(--space-6);
-  font-size: var(--text-title-3);
-  line-height: var(--leading-title);
-  letter-spacing: -0.04em;
-  color: var(--label-2);
-}
-
 .columns {
   display: flex;
   flex-wrap: wrap;

@@ -10,7 +10,7 @@ const cut = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`
 async function withWallet(url: string, request: object, required?: string): Promise<string> {
   const account = await currentAccount()
   if (required && account !== required) {
-    throw new Error(`Varial is showing ${cut(account)}. Switch to ${cut(required)} and try again.`)
+    throw new Error(`Varial is on ${cut(account)}. Switch to ${cut(required)} and try again.`)
   }
   const build = async () => (await call<{ xdr: string }>(url, { ...request, account })).xdr
   const signed = walletVia() === 'phone' ? await signOnPhone(build) : await withExtension(await build(), account)

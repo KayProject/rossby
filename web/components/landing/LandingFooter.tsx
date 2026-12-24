@@ -25,7 +25,6 @@ export function LandingFooter() {
       <div className={styles.top}>
         <div className={styles.lead}>
           <Logo on="light" height={28} />
-          <p className={`serif ${styles.tagline}`}>Return or credit payments that arrive without a customer number.</p>
         </div>
         <nav className={styles.columns} aria-label="Footer">
           {columns.map((c) => (

@@ -6,7 +6,7 @@ import type { Deposit, Overview } from '@/lib/types'
 import { useSay } from '@/components/app/Announcer'
 import { Spoken } from '@/components/app/Spoken'
 import { StatePill } from '@/components/app/StatePill'
-import { duration, reasonText, shortId } from '@/components/app/format'
+import { reasonText, shortId } from '@/components/app/format'
 import { usePageTitle } from '@/components/app/usePageTitle'
 import { money } from './format'
 import { NextStep } from './NextStep'
@@ -33,7 +33,7 @@ export function ClaimScreen({ id }: { id: string }) {
     return (
       <main id="main-content" className={s.main}>
         <h1 className={`serif ${s.title}`}>Looking for your payment</h1>
-        <p className={s.subtitle} role="status">{found.error ? `${found.error} Trying again every few seconds.` : 'Checking the transactions we’ve received.'}</p>
+        <p className={s.subtitle} role="status">{found.error ? `${found.error} Retrying.` : ''}</p>
       </main>
     )
   }
@@ -46,16 +46,16 @@ function NotFound({ id }: { id: string }) {
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>We haven’t received this payment</h1>
       <p className={s.subtitle}>
-        If you sent it in the last minute, keep this page open. It appears here once the network confirms it.
+        If you just sent it, keep this page open.
       </p>
       <section className={s.card} aria-labelledby="check-title">
-        <h2 id="check-title" className={s.cardTitle}>Worth checking</h2>
+        <h2 id="check-title" className={s.cardTitle}>Check that</h2>
         <ul className={s.plain}>
           <li>The hash is complete: <code className={s.break}>{id}</code></li>
-          <li>The payment was sent on Stellar testnet, to an address this business gave you.</li>
-          <li>Your wallet or exchange shows it as sent, not pending.</li>
+          <li>You paid on Stellar testnet, to an address this business gave you.</li>
+          <li>Your wallet shows it as sent, not pending.</li>
         </ul>
-        <Link className={s.textLink} href="/claim">Try another transaction hash</Link>
+        <Link className={s.textLink} href="/claim">Try another hash</Link>
       </section>
     </main>
   )
@@ -65,7 +65,7 @@ function Pick({ deposits }: { deposits: Deposit[] }) {
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>This transaction has {deposits.length} payments</h1>
-      <p className={s.subtitle}>Pick the one you’re looking for.</p>
+      <p className={s.subtitle}>Pick yours.</p>
       <ul role="list" className={s.pick}>
         {deposits.map((d) => (
           <li key={d.id}>
@@ -91,7 +91,7 @@ function One({ deposit: d, overview, refresh, error }: { deposit: Deposit; overv
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>{told.title}</h1>
       {mismatch && <MismatchNotice />}
-      {error && <p className={s.note}>{error} Showing what we last read, and trying again.</p>}
+      {error && <p className={s.note}>{error} Showing what we last read. Retrying.</p>}
       <div className={s.columns}>
         <div className={s.stack}>
           <section className={s.card} aria-label="Where it stands" data-focus-home>
@@ -102,15 +102,12 @@ function One({ deposit: d, overview, refresh, error }: { deposit: Deposit; overv
             <p className={s.lead}><Spoken seen={told.body} heard={story(d, now, true).body} /></p>
             {told.key === 'credit-refused' && d.error && <p className={s.error} role="alert">{d.error}</p>}
             <NextStep key={`${d.id}-${told.key}`} deposit={d} onSent={refresh} />
-            {overview && (told.key === 'claimed' || told.key === 'parked') && (
-              <p className={s.hint}>On testnet the waiting time is {duration(overview.window)}. The usual setting is 24 hours.</p>
-            )}
           </section>
           <RefundTrack deposit={d} />
         </div>
         <PaymentFacts deposit={d} overview={overview} onMismatch={setMismatch} />
       </div>
-      <Link className={s.textLink} href="/claim">Look up another payment</Link>
+      <Link className={s.textLink} href="/claim">Find another payment</Link>
     </main>
   )
 }

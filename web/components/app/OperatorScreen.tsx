@@ -7,7 +7,7 @@ import type { Balance, Deposit, Overview } from '@/lib/types'
 import { useNews } from './Announcer'
 import { Countdown, useNow } from './Countdown'
 import { DepositActions } from './DepositActions'
-import { clock, creditText, duration, formatAmount, newsOf, nextMoment, reasonText, toUnits } from './format'
+import { clock, creditText, formatAmount, newsOf, nextMoment, reasonText, toUnits } from './format'
 import { Money } from './Money'
 import { Notice, Skeleton } from './Notice'
 import { ShortId } from './ShortId'
@@ -40,7 +40,7 @@ function UnclaimedRow({ deposit: d, overview, refresh }: { deposit: Deposit; ove
           <span>
             From <ShortId value={d.sender} copy="the sender address" />
           </span>
-          {u?.needsId && <span>{u.refundTo ? 'The exchange named its customer' : 'Sent by an exchange, which has to name its customer'}</span>}
+          {u?.needsId && <span>{u.refundTo ? 'The exchange named its customer' : 'The exchange has to name its customer'}</span>}
           {u?.approved ? <span>Refund approved</span> : u?.needsApproval && <span>Large amount, needs approval</span>}
         </p>
       </div>
@@ -67,13 +67,12 @@ function Unclaimed({ deposits, overview, refresh, live, error, loading }: { live
       <h2 id="unclaimed-title" className={shared.cardTitle}>
         Unclaimed payments{waiting?.length ? ` (${waiting.length})` : ''}
       </h2>
-      <p className={shared.cardLead}>Money that could not be matched. The contract holds each one until its sender decides.{live && overview?.shared && ' You can approve or hold a payment sent from the wallet you connect.'}</p>
+      {live && overview?.shared && !!waiting?.length && <p className={shared.cardLead}>To approve or hold a refund, connect the wallet that paid.</p>}
       {!waiting && loading && <Skeleton />}
-      {!waiting && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
+      {!waiting && error && <p className={styles.empty}>Couldn’t load the list. {error} Retrying.</p>}
       {waiting?.length === 0 && (
         <p className={styles.empty}>
-          Everything is matched. A payment without a number, or with one that is not on record, would wait here
-          {overview?.shared ? '. Make a payment without a number to see it.' : '.'}
+          Nothing is waiting.{overview?.shared && ' Pay without a number to see one here.'}
         </p>
       )}
       {!!waiting?.length && (
@@ -101,8 +100,8 @@ function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error
         All payments
       </h2>
       {!deposits && loading && <Skeleton />}
-      {!deposits && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
-      {deposits?.length === 0 && <p className={styles.empty}>No payments yet. The first one appears here a few seconds after it is sent.</p>}
+      {!deposits && error && <p className={styles.empty}>Couldn’t load the list. {error} Retrying.</p>}
+      {deposits?.length === 0 && <p className={styles.empty}>No payments yet.</p>}
       {!!deposits?.length && (
         <ul ref={list} role="list" className={styles.list}>
           {deposits.slice(0, shown).map((d) => (
@@ -158,7 +157,7 @@ function BalanceCard({ balance: b }: { balance: Balance }) {
       </dl>
       {!b.ok && (
         <p className={styles.fieldError}>
-          {b.problem ?? `The contract holds ${formatAmount(b.unmatched)} ${b.token} that no payment explains. Moving money to the treasury is stopped until it adds up.`}
+          {b.problem ?? `No payment explains ${formatAmount(b.unmatched)} ${b.token} in the contract. Nothing moves to the treasury until it adds up.`}
         </p>
       )}
     </li>
@@ -185,9 +184,9 @@ function Watcher({ watcher }: { watcher: Overview['watcher'] }) {
       </div>
       <p className={shared.cardLead}>
         {age === null
-          ? 'It has not run yet. New payments appear once it starts.'
-          : `Last looked ${age < 5 ? 'just now' : age < 120 ? `${age} seconds ago` : `at ${clock(watcher.lastRunAt!)}`}, up to ledger ${watcher.lastLedger.toLocaleString('en')}.`}
-        {late && age !== null && ' Payments sent since then are safe in the contract and are picked up when it runs again.'}
+          ? 'New payments appear once it starts.'
+          : `Last checked ${age < 5 ? 'just now' : age < 120 ? `${age} seconds ago` : `at ${clock(watcher.lastRunAt!)}`}.`}
+        {late && age !== null && ' Payments sent since then are safe and will be picked up.'}
       </p>
       {watcher.error && <p className={styles.fieldError}>{watcher.error}</p>}
     </section>
@@ -225,14 +224,10 @@ function Pay({ overview: o, onSent }: { overview: Overview; onSent: () => void }
   return (
     <section id="pay" className={shared.card} aria-labelledby="pay-title">
       <h2 id="pay-title" className={shared.cardTitle}>Make a payment</h2>
-      <p className={shared.cardLead}>
-        On testnet, refunds wait {duration(o.window)}, and unclaimed money can go back after {duration(o.expiry)}. The usual settings are 24 hours and 30 days.
-        {o.shared && ' Everyone using Rossby on testnet sees the same payments.'}
-      </p>
       <div className={styles.pay}>
         <MakePayment overview={o} onSent={onSent} />
         <details className={styles.payMore}>
-          <summary>Pay from the wallet itself</summary>
+          <summary>Pay by address</summary>
           <PayFromWallet intake={o.intake} />
         </details>
       </div>
@@ -249,25 +244,24 @@ export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewPro
     <>
       <h1 className={`serif ${shared.title}`}>Payments</h1>
       <p className={shared.subtitle}>
-        Matched payments go to the treasury. The rest wait here for their owner{o ? `, for up to ${duration(o.expiry)}` : ''}
-        {o?.shared ? ' on testnet.' : '.'}
+        Matched payments go to the treasury. The rest wait here for their sender.
       </p>
       {pay && <a href="#pay" className={styles.toPay}>Make a payment</a>}
 
       {o?.paused && (
         <Notice tone="warn" title="The contract is paused">
-          Nothing moves until it is started again. Money already received stays where it is, and you can still approve or hold a refund.
+          Nothing moves until it restarts. You can still approve or hold a refund.
         </Notice>
       )}
-      {stale && <Notice tone="warn">These figures may be old. {overview.error ?? unclaimed.error} Trying again every few seconds.</Notice>}
+      {stale && <Notice tone="warn">These figures may be old. {overview.error ?? unclaimed.error} Retrying.</Notice>}
       {!o && overview.error && (
-        <Notice tone="problem" title="The contract cannot be read right now" action={<PillButton variant="ghost" chip={false} onClick={refresh}>Try again</PillButton>}>
+        <Notice tone="problem" title="The contract can’t be read right now" action={<PillButton variant="ghost" chip={false} onClick={refresh}>Try again</PillButton>}>
           {overview.error}
         </Notice>
       )}
       {o && !o.balances.every((b) => b.ok) && (
-        <Notice tone="problem" title="A balance does not add up">
-          {o.balances.filter((b) => !b.ok).map((b) => b.token).join(' and ')} needs a look. See the balance check on this page.
+        <Notice tone="problem" title="A balance doesn’t add up">
+          See the balance check for {o.balances.filter((b) => !b.ok).map((b) => b.token).join(' and ')}.
         </Notice>
       )}
 
@@ -282,9 +276,9 @@ export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewPro
             <h2 id="balance-title" className={shared.cardTitle}>
               Balance check
             </h2>
-            <p className={shared.cardLead}>What the contract holds, against every payment on record.</p>
+            <p className={shared.cardLead}>The contract’s balance against recorded payments.</p>
             {o && !o.balances.length ? (
-              <p className={styles.empty}>Each token gets its own check here once the contract accepts it.</p>
+              <p className={styles.empty}>No tokens yet.</p>
             ) : o ? (
               <ul role="list" className={styles.balances}>
                 {o.balances.map((b) => (
@@ -294,7 +288,7 @@ export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewPro
             ) : overview.loading ? (
               <Skeleton rows={2} />
             ) : (
-              <p className={styles.empty}>Shown once the contract can be read.</p>
+              <p className={styles.empty}>Not available right now.</p>
             )}
           </section>
           {o && <Watcher watcher={o.watcher} />}

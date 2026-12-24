@@ -13,7 +13,7 @@ import { useWallet } from './wallet'
 import s from './public.module.css'
 
 // Signs one action with the person's wallet. `prepare` returns the request, or null when the form still needs fixing.
-export function SignAction({ prepare, required, verb, onSent, sent = 'Signed and sent. This page updates when the network confirms it.' }: {
+export function SignAction({ prepare, required, verb, onSent, sent = 'Sent. This page updates once it’s confirmed.' }: {
   prepare: () => ActionRequest | null
   /** The only account that may sign. Leave out when any account can. */
   required?: string
@@ -58,6 +58,11 @@ export function SignAction({ prepare, required, verb, onSent, sent = 'Signed and
   useEffect(() => setError(null), [wallet.address, wallet.testnet])
   const off = busy || connecting.busy !== null || resting
 
+  const hint = contractSender
+    ? 'This payment came from a smart wallet, which Varial can’t sign for. Sign with the app that manages it.'
+    : other ? `Varial is on ${shortId(wallet.address!)}. ${phone ? 'Disconnect it on the Claim page, then connect' : 'Switch to'} ${shortId(required!)}, the account that paid.`
+    : ''
+
   return (
     <div className={s.sign}>
       {!contractSender && !ready && <ConnectWallet {...connecting} off={off} />}
@@ -69,11 +74,7 @@ export function SignAction({ prepare, required, verb, onSent, sent = 'Signed and
         </div>
       )}
       {busy && phone && <PhoneAsk />}
-      <p className={s.hint}>
-        {contractSender
-          ? 'This payment came from a smart wallet, which Varial can’t sign for. Sign with the app that manages that wallet.'
-          : `${other ? `Varial is showing ${shortId(wallet.address!)}. ${phone ? 'Disconnect it on the Find a missing payment page, then connect' : 'Switch it to'} ${shortId(required!)}, the account that sent the payment.` : ready ? (phone ? 'Varial on your phone asks you to approve, on Stellar testnet.' : 'Varial opens to sign on Stellar testnet.') : `Connect Varial first, then choose “${verb}”.`}`}
-      </p>
+      {hint && <p className={s.hint}>{hint}</p>}
       <p role="status" className={s.sentNote}>{done ? sent : ''}</p>
       <p role="alert" className={s.error}>{error}</p>
     </div>

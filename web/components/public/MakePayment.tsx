@@ -13,6 +13,7 @@ import { message } from './api'
 import { ConnectWallet, useConnect } from './ConnectWallet'
 import { Field } from './Field'
 import { amountProblem, money } from './format'
+import { OTHER_NETWORK } from './phone'
 import { PhoneAsk } from './PhoneLink'
 import { pay } from './signer'
 import { isCustomerNumber } from './strkey'
@@ -61,7 +62,7 @@ export function MakePayment({ overview, invoice, onSent }: Props) {
     const most = held(token)
     const problem = amountProblem(value) ?? (most != null && toUnits(value) > toUnits(most) - (token === 'XLM' ? KEEP : 0n)
       ? `This wallet has ${money(most, token)}.${token === 'XLM' ? ' Leave 2 XLM for network fees.' : ''}` : null)
-    const wrong = to && (!isCustomerNumber(to) || BigInt(to) === 0n) ? 'Use the digits of the number only, or leave it empty.' : null
+    const wrong = to && (!isCustomerNumber(to) || BigInt(to) === 0n) ? 'Use digits only, or leave it empty.' : null
     setBad({ amount: problem, number: wrong })
     setError(null)
     setSent(null)
@@ -85,9 +86,9 @@ export function MakePayment({ overview, invoice, onSent }: Props) {
   return (
     <div className={s.pay}>
       {!ready && (wallet.address
-        ? <p className={s.lead} role="status">Varial is on another network. In Varial, open Settings, then Network, and choose Testnet.</p>
+        ? <p className={s.lead} role="status">{OTHER_NETWORK}</p>
         : <>
-            <p>{invoice ? 'Pay this invoice from your own wallet.' : 'Connect Varial, enter an amount and sign.'}</p>
+            <p>Connect Varial to pay</p>
             <ConnectWallet {...connecting} />
           </>)}
       {ready && (
@@ -95,24 +96,24 @@ export function MakePayment({ overview, invoice, onSent }: Props) {
       )}
       {empty && <GetXlm />}
       {lacks && !empty && (
-        <p className={s.hint}>This wallet has no {token} from this site’s test issuer, so it can’t pay this invoice. To pay from here, open an invoice in XLM.</p>
+        <p className={s.hint}>This wallet has no {token} from this site’s test issuer. Ask for an invoice in XLM.</p>
       )}
       {ready && !empty && !lacks && (
         <form className={s.form} onSubmit={send} noValidate>
-          <Field id={`${id}-amount`} label={usable.length > 1 && !invoice ? 'Amount' : `Amount in ${token}`} aria-required hint={invoice ? 'You can send less, or more. Anything extra is held for you to take back.' : undefined} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad.amount} />
+          <Field id={`${id}-amount`} label={usable.length > 1 && !invoice ? 'Amount' : `Amount in ${token}`} aria-required hint={invoice ? 'Anything extra is held for you to take back.' : undefined} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad.amount} />
           {!invoice && usable.length > 1 && (
             <div className={s.field}>
               <label htmlFor={`${id}-token`}>Token</label>
               <SelectMenu id={`${id}-token`} label="Token" value={token} onChange={setPicked} options={usable.map((t) => ({ value: t, label: t }))} />
             </div>
           )}
-          {!invoice && <Field id={`${id}-number`} label="Customer or invoice number (optional)" hint="Leave it empty to send a payment nobody can match, then get it back." inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} error={bad.number} />}
+          {!invoice && <Field id={`${id}-number`} label="Customer or invoice number (optional)" hint="Leave it empty to try a refund." inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} error={bad.number} />}
           <div className={s.buttons}><PillButton type="submit" disabled={overview.paused} busy={busy}>{busy ? (phone ? 'Waiting for your phone' : 'Waiting for Varial') : invoice ? 'Pay invoice' : 'Pay'}</PillButton></div>
           {busy && phone && <PhoneAsk />}
         </form>
       )}
       <p role="status" className={s.sentNote}>
-        {sent && <>Sent. It shows up here within a minute. <Link className={s.link} href={`/claim/${sent}`}>Follow this payment</Link></>}
+        {sent && <>Sent. <Link className={s.link} href={`/claim/${sent}`}>Follow this payment</Link></>}
       </p>
       <p role="alert" className={s.error}>{error}</p>
     </div>
@@ -137,7 +138,7 @@ export function GetXlm() {
   return (
     <div className={s.walletRow}>
       <PillButton onClick={fund} busy={busy}>{busy ? 'Adding test XLM' : 'Get free test XLM'}</PillButton>
-      <p className={s.hint}>This account is empty. Test XLM is free, only works on testnet and has no value.</p>
+      <p className={s.hint}>This account is empty. Test XLM has no value.</p>
       <p role="alert" className={s.error}>{error}</p>
     </div>
   )
@@ -147,7 +148,7 @@ export function GetXlm() {
 export function PayFromWallet({ intake }: { intake: string }) {
   return (
     <>
-      <p>To pay from the wallet itself, send a few XLM to this address on testnet. Leave the memo empty, or use a customer or invoice number as the memo.</p>
+      <p>Send XLM to this address on testnet. Put a customer or invoice number in the memo, or leave it empty.</p>
       <div className={s.address}>
         <code>{intake}</code>
         <CopyButton value={intake} label="Copy the payment address" />

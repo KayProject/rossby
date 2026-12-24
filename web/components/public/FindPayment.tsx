@@ -22,7 +22,7 @@ export function FindPayment({ onFind, initial = '', verb = 'Find my payment' }: 
           onFind(hash)
           return
         }
-        setError(text.trim() ? 'That isn’t a full transaction hash. It has 64 letters and digits.' : 'Paste the transaction hash first.')
+        setError(text.trim() ? 'A full transaction hash has 64 letters and digits.' : 'Paste the transaction hash.')
         document.getElementById('payment-hash')?.focus()
       }}
     >
@@ -30,7 +30,7 @@ export function FindPayment({ onFind, initial = '', verb = 'Find my payment' }: 
         id="payment-hash"
         label="Transaction hash"
         aria-required
-        hint="Your wallet or exchange shows it in the payment’s details. A link from a Stellar explorer works too."
+        hint="From your wallet or exchange. An explorer link works too."
         value={text}
         onChange={(e) => setText(e.target.value)}
         error={error}

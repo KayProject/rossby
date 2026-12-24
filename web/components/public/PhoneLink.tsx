@@ -22,7 +22,7 @@ export function PhoneLink({ link }: { link: string }) {
   return (
     <div ref={panel} tabIndex={-1} role="group" aria-label="Connect your phone" className={s.phone}>
       <p className={s.hint}>
-        First set Varial to Testnet: open Settings, then Network. Then {handheld ? 'open it from here' : 'scan this code with the scanner in Varial'} and approve the connection.
+        Set Varial to Testnet in its Settings, then {handheld ? 'open it here' : 'scan this code in the app'} and approve.
       </p>
       {handheld ? <PillLink href={appLink(link)}>Open Varial</PillLink> : code}
       <div className={s.buttons}>
@@ -31,7 +31,7 @@ export function PhoneLink({ link }: { link: string }) {
       </div>
       {handheld && (
         <details className={s.more}>
-          <summary>Varial is on another phone</summary>
+          <summary>Use another phone</summary>
           {code}
         </details>
       )}
@@ -44,7 +44,7 @@ export function PhoneAsk() {
   const handheld = useHandheld()
   return (
     <div className={s.phone}>
-      <p className={s.hint}>Open Varial on your phone, unlock it and approve the request. If nothing appears, check that it is on Testnet and showing the account you connected. The request waits for five minutes.</p>
+      <p className={s.hint}>Approve the request in Varial within five minutes. If nothing appears, check that it’s on Testnet and the account you connected.</p>
       <div className={s.buttons}>
         {handheld && <PillLink href={appLink()}>Open Varial</PillLink>}
         <PillButton variant="ghost" chip={false} onClick={stopWaiting}>Stop waiting</PillButton>

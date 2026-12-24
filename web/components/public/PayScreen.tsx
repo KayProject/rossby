@@ -24,7 +24,7 @@ export function PayScreen({ id }: { id: string }) {
     return (
       <main id="main-content" className={`${s.main} ${s.narrow}`}>
         <h1 className={`serif ${s.title}`}>We can’t find this invoice</h1>
-        <p className={s.subtitle}>There’s no invoice {id} here. Check the link, or ask whoever sent it for a new one. Don’t send any money until the link opens an invoice.</p>
+        <p className={s.subtitle}>Don’t send any money. Check the link, or ask for a new one.</p>
       </main>
     )
   }
@@ -32,7 +32,7 @@ export function PayScreen({ id }: { id: string }) {
     return (
       <main id="main-content" className={`${s.main} ${s.narrow}`}>
         <h1 className={`serif ${s.title}`}>Invoice {id}</h1>
-        <p className={s.subtitle} role="status">{live.error ? `${live.error} Trying again every few seconds.` : 'Loading the amount and address.'}</p>
+        <p className={s.subtitle} role="status">{live.error ? `${live.error} Retrying.` : 'Loading.'}</p>
       </main>
     )
   }
@@ -46,7 +46,7 @@ export function PayScreen({ id }: { id: string }) {
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>{v.note || `Invoice ${v.id}`}</h1>
       {v.note && <p className={s.subtitle}>Invoice {v.id}</p>}
-      {live.error && <p className={s.note}>{live.error} Showing what we last read, and trying again.</p>}
+      {live.error && <p className={s.note}>{live.error} Showing what we last read. Retrying.</p>}
       <div className={s.columns}>
         <section className={s.card} aria-labelledby="due-title" data-focus-home>
           <div className={s.amountRow}>
@@ -57,11 +57,11 @@ export function PayScreen({ id }: { id: string }) {
             <InvoicePill status={v.status} />
           </div>
           <p role="status" className={s.lead}>
-            {v.status === 'open' && 'Waiting for your payment. This page updates when it arrives.'}
+            {v.status === 'open' && 'Waiting for your payment.'}
             {v.status === 'part_paid' && `${money(v.paid, v.token)} of ${money(v.amount, v.token)} has arrived. Send the rest to the same address.`}
-            {v.status === 'paid' && 'Paid in full. Nothing more to send.'}
-            {v.status === 'overpaid' && `Paid in full, and ${money(v.excess, v.token)} extra arrived. The extra can go back to its sender.`}
-            {v.status === 'cancelled' && 'This invoice was cancelled. Please don’t send anything to it.'}
+            {v.status === 'paid' && 'Paid in full.'}
+            {v.status === 'overpaid' && `Paid in full. The extra ${money(v.excess, v.token)} can go back to its sender.`}
+            {v.status === 'cancelled' && 'This invoice was cancelled. Don’t pay it.'}
           </p>
           {payable && (
             <div className={s.payTo}>
@@ -72,7 +72,7 @@ export function PayScreen({ id }: { id: string }) {
                   <code>{v.payTo}</code>
                   <CopyButton value={v.payTo} label="Copy the payment address" />
                 </div>
-                <p className={s.hint}>The invoice number is built into the address, so you don’t need a memo.</p>
+                <p className={s.hint}>No memo needed.</p>
               </div>
             </div>
           )}
@@ -86,7 +86,7 @@ export function PayScreen({ id }: { id: string }) {
           <section className={s.card} aria-labelledby="received-title">
             <h2 id="received-title" className={s.cardTitle}>Payments received</h2>
             {received.length === 0
-              ? <p className={s.lead}>None yet. Each payment shows up here with its transaction.</p>
+              ? <p className={s.lead}>None yet.</p>
               : <ul role="list" className={s.payments}>{received.map((d) => <Received key={d.id} deposit={d} invoice={v} />)}</ul>}
           </section>
           {extra.length > 0 && (
@@ -119,7 +119,7 @@ function Received({ deposit: d, invoice: v }: { deposit: Deposit; invoice: Invoi
       <div className={s.pickMain}>
         <strong>{money(d.amount, d.token)}</strong>
         <span className={s.hint} suppressHydrationWarning>
-          From <ShortId value={d.sender} />, {day(d.arrivedAt)}{credited && '. Sent without this number, then added by its sender'}{held && '. Not counted toward this invoice'}
+          From <ShortId value={d.sender} />, {day(d.arrivedAt)}{credited && '. Number added later by its sender'}{held && '. Not counted toward this invoice'}
         </span>
       </div>
       {held

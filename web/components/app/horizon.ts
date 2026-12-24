@@ -98,7 +98,7 @@ export async function checkOriginalPayment(deposit: Deposit, overview: Overview,
     if (tx.successful !== true) return { result: 'mismatch', transfer: null, why: 'The original transaction failed, so no money moved.' }
     return compare(deposit, overview, transfersOf(rows(operations), rows(effects)), same?.deposits ?? [])
   } catch (e) {
-    if (e instanceof NotFound) return { result: 'unchecked', why: 'The public testnet record does not have this transaction. Testnet history is cleared from time to time.' }
-    return { result: 'unchecked', why: 'The public testnet record cannot be reached right now.' }
+    if (e instanceof NotFound) return { result: 'unchecked', why: 'Stellar testnet doesn’t have this transaction. Its history is cleared from time to time.' }
+    return { result: 'unchecked', why: 'Couldn’t reach the public Stellar record.' }
   }
 }

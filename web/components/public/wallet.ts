@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { connectPhone, disconnectPhone, onPhoneEnd, phoneReady, restorePhone } from './phone'
+import { connectPhone, disconnectPhone, onPhoneEnd, OTHER_NETWORK, phoneReady, restorePhone } from './phone'
 
 const TESTNET = 'Test SDF Network ; September 2015'
 const HORIZON = 'https://horizon-testnet.stellar.org'
@@ -48,7 +48,7 @@ export function refuse(error: WalletError, fallback: string): never {
   const text = typeof error === 'string' ? error : error?.message ?? ''
   const code = typeof error === 'string' ? undefined : error?.code
   if (code === -4 || /declin|reject|denied/i.test(text)) {
-    throw new Error('You closed the request in Varial, so nothing was sent. Try again when you’re ready.')
+    throw new Error('You closed the request in Varial. Nothing was sent.')
   }
   throw new Error(fallback)
 }
@@ -97,22 +97,22 @@ export async function connectExtension(): Promise<string> {
   const sdk = await import('@stellar/varial-sdk')
   const found = await sdk.isConnected()
   if (found.error || !found.isConnected) {
-    throw new Error('Varial isn’t installed in this browser. Add the extension from varialwallet.com, then reload this page.')
+    throw new Error('Varial isn’t installed in this browser. Add it from varialwallet.com, then reload.')
   }
   const access = await sdk.requestAccess()
   if (access.error || !access.address) refuse(access.error, 'Varial didn’t share an account. Unlock it and try again.')
   const network = await sdk.getNetworkDetails()
-  if (network.error) refuse(network.error, 'Varial didn’t say which network it is on. Try again.')
+  if (network.error) refuse(network.error, 'Varial didn’t say which network it’s on. Try again.')
   remember(null)
   show('extension', access.address, network.networkPassphrase)
   void follow()
-  if (network.networkPassphrase !== TESTNET) throw new Error('Varial is on another network. In Varial, open Settings, then Network, and choose Testnet.')
+  if (network.networkPassphrase !== TESTNET) throw new Error(OTHER_NETWORK)
   return access.address
 }
 
-/** Connects Varial on a phone. `onLink` gets the link to scan or open. */
-export async function connectOnPhone(onLink: (uri: string) => void) {
-  const address = await connectPhone(onLink)
+/** Connects Varial on a phone. `onLink` gets the link to scan or open, `onRetry` runs before each new try. */
+export async function connectOnPhone(onLink: (uri: string) => void, onRetry?: () => void) {
+  const address = await connectPhone(onLink, onRetry)
   unfollow()
   remember('phone')
   show('phone', address)
@@ -165,7 +165,7 @@ export async function fundWallet() {
   if (!now.address || !now.testnet) throw new Error('Connect Varial on Testnet first.')
   const res = await fetch(`${FRIENDBOT}?addr=${encodeURIComponent(now.address)}`).catch(() => null)
   await readBalance()
-  if (!res?.ok && !(Number(now.xlm) > 0)) throw new Error('The test money service didn’t answer. Wait a minute and try again.')
+  if (!res?.ok && !(Number(now.xlm) > 0)) throw new Error('The test money service didn’t answer. Try again in a minute.')
 }
 
 export function useWallet(): Wallet {

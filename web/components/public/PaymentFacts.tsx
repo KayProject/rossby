@@ -11,7 +11,7 @@ import s from './public.module.css'
 export function MismatchNotice() {
   return (
     <Notice tone="problem" title="This record doesn’t match the original payment">
-      Don’t sign anything until the business has explained why. What the public network shows is under the payment’s details.
+      Don’t sign anything until the business explains why. The differences are listed on this page.
     </Notice>
   )
 }

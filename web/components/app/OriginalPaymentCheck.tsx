@@ -63,12 +63,7 @@ export function OriginalPaymentCheck({ deposit, overview, onResult, level = 2 }:
   return (
     <section className={styles.card}>
       <Title className={`${styles.cardTitle} ${check?.result === 'mismatch' ? styles.failed : ''}`}>{heading}</Title>
-      <p className={styles.cardLead}>
-        {!check && 'Reading it from the public Stellar record.'}
-        {check?.result === 'unchecked' && check.why}
-        {check?.result === 'mismatch' && !check.transfer && check.why}
-        {check && 'sender' in check && 'Your browser read the payment straight from the public Stellar record.'}
-      </p>
+      {check && <p className={styles.cardLead}>{'why' in check ? check.why : 'Read from Stellar by your browser.'}</p>}
       {check && 'sender' in check && (
         <ul role="list" className={styles.checks}>
           <Row
@@ -82,7 +77,7 @@ export function OriginalPaymentCheck({ deposit, overview, onResult, level = 2 }:
             ok={check.amount}
             record={`${formatAmount(deposit.amount)} ${deposit.token}`}
             ledger={`${formatAmount(check.transfer.amount)} ${check.transfer.code}`}
-            note={check.part ? `This record is ${formatAmount(deposit.amount)} of it. The payment was split because it was more than the invoice asked for.` : undefined}
+            note={check.part ? `This record covers ${formatAmount(deposit.amount)} of it. The invoice asked for less, so the payment was split.` : undefined}
           />
           <Row
             name="Token"

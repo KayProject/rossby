@@ -58,7 +58,6 @@ export function Footer({ legal, project }: { legal?: FooterLink[]; project?: Foo
       <div className={styles.top}>
         <div className={styles.lead}>
           <Logo height={32} />
-          <p className={`serif ${styles.tagline}`}>Return or credit payments that arrive without a customer number.</p>
         </div>
         <nav className={styles.columns} aria-label="Footer">
           <Column title="Product" links={product} />

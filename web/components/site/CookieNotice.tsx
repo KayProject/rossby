@@ -40,7 +40,7 @@ export function CookieNotice() {
       aria-label="Cookie notice"
     >
       <p>
-        Rossby sets no tracking or advertising cookies. <Link href="/legal/cookies">Cookie policy</Link>
+        Rossby sets no cookies. <Link href="/legal/cookies">Cookie policy</Link>
       </p>
       <PillButton chip={false} onClick={close}>
         Got it

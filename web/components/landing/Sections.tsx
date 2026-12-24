@@ -15,8 +15,7 @@ export function Statement() {
   return (
     <section id="how" className={styles.statement}>
       <p>
-        Many customers can pay into one business address, so each payment carries a number that says who it&rsquo;s
-        from. Rossby reads the number and credits the customer. When the number is missing, the sender can claim the
+        Each payment needs a number that says who it&rsquo;s from. If the number is missing, the sender can claim the
         payment.
       </p>
     </section>
@@ -34,15 +33,11 @@ export function Claiming() {
     <section className={styles.wrap}>
       <div className={styles.duskPanel}>
         <div className={styles.panelCopy}>
-          <p className="eyebrow">Claiming a payment</p>
+          <p className="eyebrow">Claims</p>
           <div className={styles.panelBottom}>
             <h2 className={`serif ${styles.panelTitle} ${styles.duskInk}`}>
-              The sender signs, and the money goes where they choose
+              The sender chooses where the money goes, then signs
             </h2>
-            <p className={`${styles.panelLead} ${styles.duskInk2}`}>
-              A claim needs a signature from the account that sent the payment. The sender asks for the money back, or
-              gives the customer or invoice number they left out.
-            </p>
           </div>
         </div>
 
@@ -58,7 +53,6 @@ export function Claiming() {
               Example from <strong>GATV&hellip;RFOZ</strong>
             </p>
             <p className={`serif ${styles.traceAmount}`}>250 USDC</p>
-            <p className={styles.traceMeta}>Sent without a customer number</p>
             <ol role="list" className={styles.steps}>
               {steps.map(([name, detail]) => (
                 <li key={name}>
@@ -69,9 +63,7 @@ export function Claiming() {
             </ol>
           </div>
           <ul role="list" className={styles.badges}>
-            <li>Signed by the sender</li>
             <li>Same token and amount</li>
-            <li>Public record on Stellar</li>
             <li>Refunded only once</li>
           </ul>
         </div>
@@ -85,12 +77,12 @@ export function Cards() {
     {
       art: '/illustrations/addresses.svg',
       title: 'Send it back',
-      body: 'The payment returns to the account it came from, in the same token and the same amount.',
+      body: 'The same token and amount, to the account that paid.',
     },
     {
       art: '/illustrations/sweep.svg',
       title: 'Use it for my account or invoice',
-      body: 'The sender adds the missing number, and the payment counts toward that customer or invoice.',
+      body: 'The sender adds the missing number.',
     },
   ]
   return (
@@ -110,17 +102,17 @@ export function Cards() {
 
 export function Reasons() {
   const cards = [
-    { icon: PaperPlaneTilt, title: 'The sender pays as usual', body: 'They can use any Stellar wallet or exchange.' },
+    { icon: PaperPlaneTilt, title: 'The sender pays as usual', body: 'Any Stellar wallet or exchange works.' },
     {
       icon: ArrowsClockwise,
       title: 'Each payment counts once',
-      body: 'The contract refuses a second receipt or a second refund for the same payment.',
+      body: 'The contract refuses a second refund.',
     },
-    { icon: Vault, title: 'Refunds go to the sender', body: 'The contract accepts no other destination.' },
+    { icon: Vault, title: 'Refunds go to the sender', body: 'The contract allows no other destination.' },
     {
       icon: SealCheck,
       title: 'Large refunds wait for you',
-      body: 'During the claim period, they leave only after you approve them.',
+      body: 'During the claim period, they need your approval.',
     },
   ]
   return (
@@ -130,10 +122,7 @@ export function Reasons() {
         <h2 className={`serif ${styles.hallTitle}`}>
           Every payment <em>credited</em> or <em>returned</em>
         </h2>
-        <p className={styles.hallLead}>
-          Your team no longer has to work out who sent a payment, check their claim and return it by hand.
-        </p>
-        <Link href="/operator" className="btn btn-ink">
+        <Link href="/operator" className={`btn btn-ink ${styles.panelAction}`}>
           Open app
         </Link>
       </div>
@@ -181,8 +170,7 @@ export function Records() {
           <div className={styles.panelBottom}>
             <h2 className={`serif ${styles.panelTitle} ${styles.rustInk}`}>Check any payment against Stellar</h2>
             <p className={`${styles.panelLead} ${styles.rustInk2}`}>
-              Paste a transaction to see who sent it, what has happened to it and what comes next. The page compares the
-              record with the original payment.
+              Paste a transaction to see where the money is.
             </p>
             <Link href="/claim" className={`btn btn-ink ${styles.panelAction}`}>
               Find a payment
@@ -215,8 +203,7 @@ export function Invoices() {
       <p className="eyebrow">Invoices</p>
       <h2 className={`serif ${styles.precedentTitle}`}>Every invoice has its own payment address</h2>
       <p className={styles.precedentLead}>
-        When the money arrives, the invoice is marked paid. If someone sends too much, the invoice takes what it was
-        owed and the rest is set aside for the sender.
+        If someone sends too much, the extra is held for them.
       </p>
       <div className={styles.panelAction}>
         <Link href="/invoices" className="btn btn-ink">
@@ -240,30 +227,26 @@ export function Invoices() {
 export function Problems() {
   const problems = [
     {
-      text: 'A customer pays and leaves out their number, so nobody can tell whose payment it is.',
+      text: 'Nobody can tell whose payment it is.',
       name: 'Missing number',
-      where: 'The payment names no customer or invoice',
-      fix: 'The contract holds the payment. Its sender signs to get it back, or adds the number.',
+      fix: 'The sender signs to get it back, or adds the number.',
     },
     {
-      text: 'A customer pays from an exchange. The sending account belongs to the exchange, so it doesn’t say who paid.',
+      text: 'The sending account belongs to the exchange, so it doesn’t say who paid.',
       name: 'Payment from an exchange',
-      where: 'One account sends for many customers',
-      fix: 'The exchange confirms its customer, and the refund goes back with that customer’s number attached.',
+      fix: 'The exchange confirms its customer, and the refund carries that customer’s number.',
     },
     {
-      text: 'Someone pays an invoice that has already been paid.',
+      text: 'The number is right, but nothing is owed.',
       name: 'Invoice already paid',
-      where: 'The number is right, but nothing is owed',
-      fix: 'The payment is set aside, and its sender can ask for it back.',
+      fix: 'The payment is held, and its sender can take it back.',
     },
   ]
   return (
     <section className={styles.quotes}>
       <div className={styles.dashes} aria-hidden="true" />
       <p className="eyebrow">What it handles</p>
-      <h2 className={`serif ${styles.precedentTitle}`}>Three payment problems Rossby handles</h2>
-      <p className={styles.precedentLead}>Here is each one, and what happens to the money.</p>
+      <h2 className={`serif ${styles.precedentTitle}`}>Three payment problems</h2>
       <ul role="list" className={styles.quoteRow} tabIndex={0} aria-label="Payment problems">
         {problems.map((p) => (
           <li key={p.name} className={styles.quoteCard}>
@@ -271,10 +254,9 @@ export function Problems() {
             <div>
               <p className={styles.quoteWho}>
                 <strong>{p.name}</strong>
-                <span>{p.where}</span>
               </p>
               <p className={styles.quoteFix}>
-                <strong>With Rossby.</strong> {p.fix}
+                {p.fix}
               </p>
             </div>
           </li>
@@ -289,10 +271,10 @@ export function Audience() {
     {
       icon: ArrowsLeftRight,
       title: 'Exchanges',
-      body: 'Confirm which customer made a payment, so the refund arrives with their number attached.',
+      body: 'Confirm which customer made a payment.',
     },
     { icon: Wallet, title: 'Wallets', body: 'Help users recover payments sent without a number.' },
-    { icon: CreditCard, title: 'Payment companies', body: 'Match payments to customers and set aside the ones that don’t match.' },
+    { icon: CreditCard, title: 'Payment companies', body: 'Match payments to customers.' },
     { icon: Receipt, title: 'Businesses that invoice', body: 'See which invoices are paid, part paid or overpaid.' },
   ]
   return (
@@ -302,9 +284,6 @@ export function Audience() {
           <p className={`eyebrow ${styles.onDark}`}>Who it&rsquo;s for</p>
           <div>
             <h2 className={`serif ${styles.darkTitle}`}>Businesses that take payments on Stellar</h2>
-            <p className={styles.darkLead}>
-              Rossby credits the payments that carry a number, and holds the rest until their senders decide.
-            </p>
           </div>
         </div>
         <ul role="list" className={styles.blackGrid}>
@@ -327,25 +306,24 @@ export function Audience() {
 
 export function Questions() {
   const items = [
-    { q: 'Can someone else claim my payment?', a: 'No. The account that sent it has to sign the claim. An exchange can register a separate key to sign for its account.' },
+    { q: 'Can someone else claim my payment?', a: 'No. The account that sent it has to sign. An exchange can register a separate key for this.' },
     {
       q: 'What if nobody claims it?',
-      a: 'After the claim period, the payment can go back to its sender. If it came from an exchange that hasn’t named the customer, the business approves it first.',
+      a: 'After the claim period, it can go back to its sender. If it came from an exchange that hasn’t named the customer, the business approves it first.',
     },
     {
       q: 'What if I paid from an exchange?',
-      a: 'Send the exchange the payment link. Once it confirms your customer number, the refund goes back to the exchange with your number attached.',
+      a: 'Send your exchange the payment link. Once it confirms your customer number, the refund goes there with your number attached.',
     },
-    { q: 'Which wallet can I use?', a: 'Varial, as a browser extension or on your phone.' },
-    { q: 'Does this move real money?', a: 'Not yet. Rossby runs on Stellar testnet.' },
+    { q: 'Which wallet can I use?', a: 'Varial, in your browser or on your phone.' },
+    { q: 'Does this move real money?', a: 'No. Rossby runs on Stellar testnet.' },
   ]
   return (
     <section id="faq" className={styles.faq}>
       <div>
         <p className="eyebrow">FAQ</p>
         <h2 className={`serif ${styles.faqTitle}`}>Common questions</h2>
-        <p className={styles.faqLead}>Claims, exchanges, wallets and test money.</p>
-        <Link href="/operator" className="btn btn-ink btn-sm">
+        <Link href="/operator" className={`btn btn-ink btn-sm ${styles.panelAction}`}>
           Open app
         </Link>
       </div>
@@ -370,7 +348,7 @@ export function Closing() {
       <div className={styles.cta} style={{ backgroundImage: 'url(/textures/paper.jpg)' }}>
         <p className="eyebrow">Get started</p>
         <h2 className={`serif ${styles.ctaTitle}`}>Try it with your own wallet</h2>
-        <p className={styles.ctaLead}>Connect Varial, send test XLM without a number and get it back.</p>
+        <p className={styles.ctaLead}>Send test XLM without a number, then get it back.</p>
         <div className={styles.ctaActions}>
           <Link href="/operator" className="btn btn-accent">
             Open app

@@ -24,20 +24,20 @@ type Next = { title: string; detail: React.ReactNode }
 // What is still to come, so the line shows where the payment is heading as well as where it has been.
 function ahead(d: Deposit, o?: Overview): Next[] {
   const u = d.unclaimed
-  const treasury: Next = { title: 'Move to the treasury', detail: 'Happens by itself.' }
-  if (d.state === 'seen') return [{ title: 'Match it to its owner', detail: 'Usually takes a few seconds.' }]
+  const treasury: Next = { title: 'Move to the treasury', detail: null }
+  if (d.state === 'seen') return [{ title: 'Match it to its owner', detail: 'Takes a few seconds.' }]
   if (d.state === 'receipted' || d.state === 'sweeping' || (d.state === 'credited' && !d.timeline.some((s) => s.kind === 'swept'))) return [treasury]
   if (!u) return []
   const moment = nextMoment(d)
   const clock = moment && <Countdown to={moment.at} before={moment.before} after={moment.after} />
   if (d.state === 'parked') {
-    if (u.creditTo) return [{ title: `Credit ${nameOfNumber(u.creditTo)}`, detail: <>{d.error ?? 'Accepted as soon as the number is checked.'} {clock}</> }]
+    if (u.creditTo) return [{ title: `Credit ${nameOfNumber(u.creditTo)}`, detail: <>{d.error} {clock}</> }]
     return [
       {
-        title: u.needsId ? 'The exchange names its customer' : 'The sender asks for it back, or for credit',
+        title: u.needsId ? 'The exchange names its customer' : 'The sender claims it',
         detail: clock,
       },
-      { title: 'Send it back', detail: o ? `${duration(o.window)} after the request${o.shared ? ' on testnet' : ''}${u.needsApproval ? ', once approved' : ''}.` : null },
+      { title: 'Send it back', detail: o ? `${duration(o.window)} after the claim${u.needsApproval ? ', once approved' : ''}.` : null },
     ]
   }
   if (d.state === 'claimed') return [{ title: u.needsApproval && !u.approved ? 'Approve, then send it back' : 'Send it back', detail: clock }]
@@ -96,11 +96,11 @@ function Destination({ deposit: d, level }: { deposit: Deposit; level: Level }) 
       </Title>
       {waitsForName ? (
         <p className={shared.cardLead}>
-          It came from an exchange, where many customers share one address. The exchange names the customer first, so the refund reaches the right person.
+          It came from an exchange, which has to name the customer first.
         </p>
       ) : (
         <>
-          <p className={shared.cardLead}>{u.refundTo ? 'The customer account named by the exchange that sent it.' : `The address that sent it.${sent ? '' : ' It cannot be changed.'}`}</p>
+          <p className={shared.cardLead}>{u.refundTo ? 'The customer the exchange named.' : `The address that sent it.${sent ? '' : ' It can’t be changed.'}`}</p>
           <p className={styles.address}>
             <code>{address}</code>
           </p>
@@ -108,7 +108,7 @@ function Destination({ deposit: d, level }: { deposit: Deposit; level: Level }) 
       )}
       <div className={shared.cardFoot}>
         {/* A customer account at an exchange sits under the sender's own address. */}
-        <ExplorerLink {...(d.sender.startsWith('C') ? { contract: d.sender } : { account: d.sender })}>See the sending account</ExplorerLink>
+        <ExplorerLink {...(d.sender.startsWith('C') ? { contract: d.sender } : { account: d.sender })}>Sending account</ExplorerLink>
         {u.refundTx && <ExplorerLink tx={u.refundTx}>Refund transaction</ExplorerLink>}
       </div>
     </section>
@@ -192,10 +192,10 @@ export function DepositScreen({ id }: { id: string }) {
       </Link>
       {overview.data?.paused && (
         <Notice tone="warn" title="The contract is paused">
-          Nothing moves until it is started again. The money stays where it is.
+          Nothing moves until it restarts.
         </Notice>
       )}
-      {error && data && <Notice tone="warn">This may be old. {error} Trying again every few seconds.</Notice>}
+      {error && data && <Notice tone="warn">This may be old. {error} Retrying.</Notice>}
       {loading && (
         <>
           <h1 className={`serif ${shared.title}`}>Payment</h1>
@@ -206,7 +206,7 @@ export function DepositScreen({ id }: { id: string }) {
         <>
           <h1 className={`serif ${shared.title}`}>No payment found</h1>
           <p className={shared.subtitle}>
-            Nothing on record has this number. A new payment takes a few seconds to appear, and this page checks again by itself.
+            If it’s new, keep this page open.
           </p>
           <div className={styles.headActions}>
             <PillLink href="/operator" chip={false}>
@@ -218,14 +218,14 @@ export function DepositScreen({ id }: { id: string }) {
       {!missing && error && !data && (
         <>
           <h1 className={`serif ${shared.title}`}>Payment</h1>
-          <Notice tone="problem" title="This payment cannot be loaded right now" action={<PillButton variant="ghost" chip={false} onClick={reload}>Try again</PillButton>}>
+          <Notice tone="problem" title="This payment can’t be loaded" action={<PillButton variant="ghost" chip={false} onClick={reload}>Try again</PillButton>}>
             {error}
           </Notice>
         </>
       )}
       {deposits.length > 1 && <h1 className="visually-hidden">{deposits.length} payments from one transaction</h1>}
       {deposits.length > 1 && (
-        <Notice title="This payment was split in two">The invoice took what it asked for. The rest is on record as its own payment.</Notice>
+        <Notice title="This payment was split in two">The invoice took what it asked for. The rest is its own payment.</Notice>
       )}
       {deposits.map((d) => (
         <article key={d.id} data-focus-home="title" className={styles.deposit} aria-labelledby={`amount-${d.id}`}>

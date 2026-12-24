@@ -14,7 +14,7 @@ export function NetworkToggle() {
         <button type="button" aria-pressed={false} aria-haspopup="dialog" onClick={() => setAsked(true)}><span>Mainnet</span></button>
       </div>
       <ConfirmDialog open={asked} title="Mainnet is coming soon" cancel="Stay on testnet" onCancel={() => setAsked(false)}>
-        You’re on testnet, so no real money moves here.
+        No real money moves on testnet.
       </ConfirmDialog>
     </>
   )

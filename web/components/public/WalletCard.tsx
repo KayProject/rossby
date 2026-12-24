@@ -12,6 +12,7 @@ import { money } from './format'
 import { useLive } from './useLive'
 import { ConnectWallet, useConnect } from './ConnectWallet'
 import { GetXlm, PayFromWallet } from './MakePayment'
+import { OTHER_NETWORK } from './phone'
 import { usePhoneReady } from './PhoneLink'
 import { disconnectWallet, useWallet } from './wallet'
 import s from './public.module.css'
@@ -44,15 +45,13 @@ export function WalletCard() {
         <>
           <p className={s.lead} role="status">
             {wallet.address
-              ? 'Varial is on another network. In Varial, open Settings, then Network, and choose Testnet.'
-              : 'Connect the wallet you paid from, and we’ll look for its payments.'}
+              ? OTHER_NETWORK
+              : 'Connect the wallet you paid from.'}
           </p>
           {!wallet.address && (
             <div className={s.walletRow}>
               <ConnectWallet {...connecting} />
-              <p className={s.hint}>
-                {phoneReady ? 'Use the Varial extension in this browser, or the Varial app on your phone. Both on Stellar testnet.' : 'Uses the Varial extension in this browser, on Stellar testnet.'}
-              </p>
+              {!phoneReady && <p className={s.hint}>Uses the Varial browser extension.</p>}
             </div>
           )}
         </>
@@ -67,9 +66,9 @@ export function WalletCard() {
           <Sent sender={wallet.address!} />
           {overview.data && !empty && (
             <div className={s.payMore}>
-              <h3 className={s.cardTitle}>No payment to find yet?</h3>
+              <h3 className={s.cardTitle}>Make a test payment</h3>
               <PayFromWallet intake={overview.data.intake} />
-              <Link className={s.textLink} href="/operator#pay">Make a payment on this site</Link>
+              <Link className={s.textLink} href="/operator#pay">Pay on this site instead</Link>
             </div>
           )}
         </>
@@ -87,8 +86,8 @@ function Sent({ sender }: { sender: string }) {
   const mine = list.data?.deposits
   return (
     <div className={s.sent}>
-      <h3 className={s.cardTitle}>Payments from this wallet that need you</h3>
-      {list.error && <p className={s.hint}>{list.error} Trying again every few seconds.</p>}
+      <h3 className={s.cardTitle}>Open payments from this wallet</h3>
+      {list.error && <p className={s.hint}>{list.error} Retrying.</p>}
       {!mine && !list.error && <p className={s.hint}>Looking for payments.</p>}
       {mine?.length === 0 && <p className={s.hint}>None right now.</p>}
       {!!mine?.length && (

@@ -6,7 +6,7 @@ import { PhoneAsk } from '@/components/public/PhoneLink'
 import { sign } from '@/components/public/signer'
 import { useWallet } from '@/components/public/wallet'
 import { ActionButton } from './ActionButton'
-import { duration, formatAmount } from './format'
+import { formatAmount } from './format'
 
 // The operator's choices for one unclaimed payment, taken from what the contract allows now.
 export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit; overview: Overview; onDone: () => void }) {
@@ -52,11 +52,11 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
             body: (
               <p>
                 {u.refundTo
-                  ? 'It goes to the customer account the exchange named, and can be sent straight away.'
+                  ? 'It goes to the customer the exchange named.'
                   : u.needsId
                     ? 'It goes to the sending address without a customer number. An exchange may not know whose it is. '
                     : 'It goes to the address that sent it.'}{' '}
-                An approval cannot be taken back.
+                You can’t undo this.
               </p>
             ),
           }}
@@ -75,8 +75,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
             title: `Put the refund of ${sum} on hold?`,
             body: (
               <p>
-                It waits until you approve it, or until the claim time of {duration(overview.expiry)} is over. A hold can
-                delay a refund, never cancel it.
+                It waits for your approval, or until the claim time ends. A hold can’t cancel a refund.
               </p>
             ),
           }}

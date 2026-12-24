@@ -8,22 +8,27 @@ import { PhoneLink, useHandheld, usePhoneReady } from './PhoneLink'
 import { connectExtension, connectOnPhone, type Via } from './wallet'
 import s from './public.module.css'
 
-export type Connecting = { busy: Via | null; link: string | null; connect: (via: Via) => Promise<void> }
+export type Connecting = { busy: Via | null; again: boolean; link: string | null; connect: (via: Via) => Promise<void> }
 
 /** Connects a wallet and keeps the state its buttons need. `onError` gets null when a new try starts. */
 export function useConnect(done: string, onError: (text: string | null) => void): Connecting {
   const [busy, setBusy] = useState<Via | null>(null)
   const [link, setLink] = useState<string | null>(null)
+  const [again, setAgain] = useState(false)
   const connect = async (via: Via) => {
     setBusy(via)
+    setAgain(false)
     onError(null)
-    announce(via === 'phone' ? 'Preparing the connection.' : 'Waiting for Varial.')
+    announce(via === 'phone' ? 'Connecting.' : 'Waiting for Varial.')
     try {
       if (via === 'extension') await connectExtension()
       else
         await connectOnPhone((uri) => {
           setLink(uri)
-          announce('Ready. Connect with Varial on your phone.')
+          announce('Ready. Open Varial on your phone.')
+        }, () => {
+          setAgain(true)
+          announce('Still connecting.')
         })
       announce(done)
     } catch (e) {
@@ -33,11 +38,11 @@ export function useConnect(done: string, onError: (text: string | null) => void)
       setLink(null)
     }
   }
-  return { busy, link, connect }
+  return { busy, again, link, connect }
 }
 
 // The ways to connect, the likelier one first. Inside a form, Enter presses the first. `off` holds them while something else runs.
-export function ConnectWallet({ busy, link, connect, off = false }: Connecting & { off?: boolean }) {
+export function ConnectWallet({ busy, again, link, connect, off = false }: Connecting & { off?: boolean }) {
   const handheld = useHandheld()
   const phoneReady = usePhoneReady()
   const ways: { via: Via; label: string }[] = phoneReady
@@ -49,7 +54,7 @@ export function ConnectWallet({ busy, link, connect, off = false }: Connecting &
     <div className={s.buttons}>
       {ways.map(({ via, label }, i) => (
         <PillButton key={via} type={i ? 'button' : 'submit'} variant={i ? 'ghost' : 'solid'} chip={!i} onClick={() => connect(via)} busy={off || busy !== null}>
-          {busy === via ? (via === 'phone' ? 'Waiting for your phone' : 'Waiting for Varial') : label}
+          {busy === via ? (via !== 'phone' ? 'Waiting for Varial' : again ? 'Still connecting' : 'Connecting') : label}
         </PillButton>
       ))}
     </div>

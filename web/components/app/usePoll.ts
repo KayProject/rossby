@@ -28,7 +28,7 @@ export function usePoll<T>(url: string | null, ms = 3000): Poll<T> & { refresh: 
           if (!res.ok || body === null) throw new Error(body?.error ?? 'The server did not answer as expected.')
           if (alive && mine === run) setState({ data: body as T, status, loading: false })
         } catch (e) {
-          const error = e instanceof TypeError ? 'The server cannot be reached.' : (e as Error).message
+          const error = e instanceof TypeError ? 'Couldn’t reach the server.' : (e as Error).message
           if (alive && mine === run) setState((s) => ({ data: s.data, error, status, loading: false }))
         }
       }

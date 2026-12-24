@@ -23,7 +23,7 @@ export function NextStep({ deposit: d, onSent }: Props) {
     const action = u.can.settle ? 'settle' : 'expire'
     return (
       <div className={s.step}>
-        <p>Any account can send this step, and the money only goes {u.refundTo ? 'to your account at the exchange' : 'to the account that paid'}.</p>
+        <p>Any wallet can sign. The money only goes to {u.refundTo ? 'your account at the exchange' : 'the account that paid'}.</p>
         <SignAction key={action} prepare={act(action)} verb="Send the refund now" onSent={onSent} />
       </div>
     )
@@ -56,8 +56,8 @@ function Choose({ deposit: d, onSent }: Props) {
     <div className={s.step}>
       <fieldset className={s.options}>
         <legend>What should happen to it?</legend>
-        {option('refund', 'Send it back', u.needsId ? 'To your account at the exchange it came from.' : 'To the account that sent it.')}
-        {option('credit', 'Use it for my account or invoice', 'It counts as if you had sent it with the right number.')}
+        {option('refund', 'Send it back', u.needsId ? 'To your account at the exchange.' : 'To the account that paid.')}
+        {option('credit', 'Use it for my account or invoice', 'Give the right number.')}
       </fieldset>
       {choice === 'refund'
         ? <Refund deposit={d} onSent={onSent} />
@@ -74,10 +74,9 @@ function Refund({ deposit: d, onSent }: Props) {
     return (
       <div className={s.step}>
         <p>
-          This payment came from an exchange, which sends for many customers from one account. Your exchange needs to
-          confirm which customer you are, so the refund reaches you and nobody else.
+          This came from an exchange, which has to confirm you’re the customer. Send its support team this link and your
+          customer number there.
         </p>
-        <p>Send this link to your exchange’s support team, with your customer number there.</p>
         <div className={s.address}>
           <code suppressHydrationWarning>{link}</code>
           <CopyButton value={link} label="Copy the link for your exchange" />
@@ -88,7 +87,7 @@ function Refund({ deposit: d, onSent }: Props) {
   }
   return (
     <div className={s.step}>
-      <p>Sign with <ShortId value={d.sender} />, the account that sent it. The refund goes back to that same account.</p>
+      <p>Sign with <ShortId value={d.sender} />, the account that paid.</p>
       <SignAction prepare={() => ({ action: 'claim', deposit: d.id })} required={d.sender} verb="Send it back" onSent={onSent} />
     </div>
   )
@@ -99,7 +98,7 @@ function Credit({ deposit: d, onSent }: Props) {
   const [error, setError] = useState<string | null>(null)
   const prepare = (): ActionRequest | null => {
     const id = number.trim()
-    const bad = !id ? 'Enter your customer or invoice number.' : !isCustomerNumber(id) || BigInt(id) === 0n ? 'Use the digits of the number only.' : null
+    const bad = !id ? 'Enter your customer or invoice number.' : !isCustomerNumber(id) || BigInt(id) === 0n ? 'Use digits only.' : null
     setError(bad)
     if (!bad) return { action: 'credit', deposit: d.id, customerId: BigInt(id).toString() }
     document.getElementById('credit-number')?.focus()
@@ -111,17 +110,17 @@ function Credit({ deposit: d, onSent }: Props) {
         id="credit-number"
         label="Customer or invoice number"
         aria-required
-        hint="It’s on your account page or your invoice."
+        hint="On your account page or invoice."
         inputMode="numeric"
         value={number}
         onChange={(e) => setNumber(e.target.value)}
         error={error}
       />
       <p>
-        Sign with <ShortId value={d.sender} />, the account that sent it.
-        {d.unclaimed?.needsId && ' If you paid from an exchange, that account belongs to the exchange, so choose “Send it back” instead.'}
+        Sign with <ShortId value={d.sender} />, the account that paid.
+        {d.unclaimed?.needsId && ' If you paid from an exchange, choose “Send it back” instead.'}
       </p>
-      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" onSent={onSent} sent="Signed and sent. We’ll match the number next." />
+      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" onSent={onSent} sent="Sent. We’ll match the number next." />
     </form>
   )
 }

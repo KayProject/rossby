@@ -15,11 +15,10 @@ export function Hero() {
               For businesses paid on Stellar
             </p>
             <h1 id="hero-title" className={styles.title}>
-              Money without a name finds its way home
+              Return payments sent without a customer number
             </h1>
             <p className={styles.lead}>
-              Someone pays you and leaves out their customer number. Rossby holds the money in a contract and lets the
-              sender decide: take it back, or put it toward their account or invoice.
+              Rossby holds the money until the sender takes it back or adds the number.
             </p>
             <div className={styles.actions}>
               <Link href="/operator" className="btn btn-lg btn-light">
@@ -44,7 +43,6 @@ export function Hero() {
             </div>
             <Link href="/claim" className={styles.caption}>
               <span>Find a payment</span>
-              <span className={styles.captionMuted}>Sender&rsquo;s view</span>
               <ArrowUpRight size={18} weight="bold" aria-hidden="true" className={styles.captionIcon} />
             </Link>
           </aside>

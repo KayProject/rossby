@@ -139,10 +139,6 @@
   background: rgb(255 255 255 / 0.08);
 }
 
-.captionMuted {
-  color: var(--hero-label-2);
-}
-
 .captionIcon {
   margin-left: auto;
 }

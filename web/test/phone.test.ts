@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { accountOf, appLink, explain, phoneReady } from '../components/public/phone.ts'
+import { Stuck, accountOf, appLink, explain, phoneReady } from '../components/public/phone.ts'
 import { qr } from '../components/public/qr.ts'
 
 const G = 'GDQP2KPQGKIHYJGXNUIYOMHARUARCA7DJT5FO2FFOOKY3B2WSQHG4W37'
@@ -25,13 +25,22 @@ test('the app link carries the whole pairing link, and a code can be drawn of it
 test('failures become sentences a person can act on', () => {
   const cases: [unknown, RegExp][] = [
     [{ code: 5000, message: 'User rejected the request' }, /closed the request/],
-    [new Error('Please switch to Testnet in Varial Settings and try again'), /choose Testnet/],
+    [new Error('Please switch to Testnet in Varial Settings and try again'), /then Testnet/],
     [new Error('Request expired. Please try again.'), /five minutes/],
     [new Error('Proposal expired'), /five minutes/],
     [{ message: 'Connection not found. Please reconnect.' }, /another account/],
-    [new Error('Failed to publish payload, please try again.'), /reach WalletConnect/],
+    [new Error('Failed to publish payload, please try again.'), /send the request to your phone/],
     [{ code: 6000, message: 'User disconnected.' }, /closed the connection/],
+    [new Error('Socket stalled when trying to connect'), /Lost the connection/],
+    [new Error('No internet connection detected. Please restart your network and try again.'), /offline/],
     [undefined, /couldn’t finish/],
   ]
   for (const [error, expected] of cases) assert.match(explain(error), expected)
+})
+
+test('a failed setup names the step that failed', () => {
+  const said = (['offline', 'load', 'start', 'reach', 'refused', 'code'] as const).map((step) => explain(new Stuck(step)))
+  assert.equal(new Set(said).size, said.length)
+  assert.match(said[3], /^Couldn’t reach WalletConnect/)
+  assert.match(said[5], /pairing code/)
 })

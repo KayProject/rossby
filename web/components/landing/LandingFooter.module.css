@@ -22,14 +22,6 @@
   max-width: 27rem;
 }
 
-.tagline {
-  margin-top: var(--space-6);
-  font-size: 1.625rem;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  color: var(--label-2);
-}
-
 .columns {
   display: flex;
   flex-wrap: wrap;

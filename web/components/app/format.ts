@@ -99,15 +99,15 @@ export function reasonText(d: Deposit): string {
   const named = d.namedId ? nameOfNumber(d.namedId) : null
   switch (d.unclaimed?.reason) {
     case 'no_id':
-      return 'It came without a customer or invoice number.'
+      return 'No customer or invoice number.'
     case 'unknown_id':
       return named ? `It names ${named}, which is not on record.` : 'It names a number that is not on record.'
     case 'invoice_closed':
       return `It names ${named ?? 'an invoice'}, which is already paid or cancelled.`
     case 'wrong_token':
-      return `It was paid in ${d.token}, and ${named ?? 'the invoice'} asks for another token.`
+      return `Paid in ${d.token}, but ${named ?? 'the invoice'} asks for another token.`
     case 'excess':
-      return `It is the part paid above what ${named ?? 'the invoice'} asked for.`
+      return `The extra paid on ${named ?? 'the invoice'}.`
     default:
       return ''
   }
@@ -117,11 +117,11 @@ export function reasonText(d: Deposit): string {
 export function creditText(d: Deposit): string | null {
   const to = d.unclaimed?.creditTo
   if (!to) return null
-  if (d.state === 'credited' || d.timeline.some((s) => s.kind === 'credited')) return `Credited to ${nameOfNumber(to)}, as the sender asked.`
+  if (d.state === 'credited' || d.timeline.some((s) => s.kind === 'credited')) return `Credited to ${nameOfNumber(to)}.`
   if (d.state !== 'parked') return null
   return d.error
-    ? `The request to credit ${nameOfNumber(to)} is waiting. ${d.error}`
-    : `The sender asked to use it for ${nameOfNumber(to)}. It is accepted as soon as the number is checked.`
+    ? `Can’t credit ${nameOfNumber(to)} yet. ${d.error}`
+    : `The sender asked to use it for ${nameOfNumber(to)}.`
 }
 
 /** The next moment that matters for an unclaimed payment. */
@@ -136,13 +136,13 @@ export function nextMoment(d: Deposit): { at: string; before: string; after: str
 
 export const stepWords: Record<TimelineStep['kind'], string> = {
   arrived: 'Payment arrived',
-  receipted: 'Matched and receipted',
+  receipted: 'Matched',
   swept: 'Moved to the treasury',
-  parked: 'Set aside with an on-chain receipt',
+  parked: 'Set aside',
   claimed: 'Refund requested',
-  challenged: 'Put on hold for a check',
+  challenged: 'Put on hold',
   approved: 'Refund approved',
   refunded: 'Sent back',
-  credit_requested: 'Sender asked to use it here',
+  credit_requested: 'Credit requested',
   credited: 'Credited',
 }
