@@ -151,12 +151,23 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 | `ROSSBY_MAX_XLM` | `100` | Most test XLM one script run may spend. `--max-xlm` sets it for scripts that take the option |
 | `STELLAR_RPC_URL` | Stellar's public testnet RPC | RPC service used by the scripts and written to new deployment files |
 | `STELLAR_HORIZON_URL` | Stellar's public testnet Horizon | Horizon service used by the scripts and written to new deployment files |
+| `ROSSBY_SERVICE_URL` | none | Address of the hosted service. With it set when the site is built, the site passes every API request to that service |
+| `ROSSBY_SEED` | none | Hosted service only. At least 32 random characters, from which its testnet keys and its contract's address are made |
+| `ROSSBY_SITE_ISSUER`, `ROSSBY_SITE_AUDIENCE`, `ROSSBY_SITE_PROJECT` | none | Hosted service only. The Vercel project whose signed requests it answers |
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | none | WalletConnect project id, 32 letters and digits, that lets people connect Varial on a phone. The phone option is hidden without it, and on pages not served over https. Read when the site is built |
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:4320` | Public address used for canonical and share links |
 
 Demo keys are written to `.demo/keys.json`, which git ignores. Use them only on testnet.
 
 The waiting period and expiry are fixed when the contract is deployed. The demo uses 120 and 600 seconds. The intended settings are 24 hours and 30 days.
+
+## Hosting
+
+The live demo at [rossby.namite.xyz](https://rossby.namite.xyz) is two parts: the site on Vercel, and one service on Render that runs the watcher and the API (`web/worker/hosted.ts`, set up by `render.yaml`). Browsers only talk to the site, which passes API requests on, and the service refuses anyone else.
+
+The service keeps nothing it cannot lose. A restart makes the same keys from its seed, finds the same contract and rebuilds its records from contract events. Records older than the network's event history come from the service's own transactions. The contract refunds each payment at most once, so two copies running at the same time cannot pay twice.
+
+Visitors share the hosted demo. A payment can be approved, held, claimed or credited with the demo keys only from the browser that started it, and each visitor has an hourly limit.
 
 ## Layout
 

@@ -39,7 +39,7 @@ export function ClaimScreen({ id }: { id: string }) {
     )
   }
   if (deposits.length > 1) return <Pick deposits={deposits} />
-  return <One deposit={deposits[0]} overview={overview.data} demo={demo} refresh={found.refresh} error={found.error} />
+  return <One deposit={deposits[0]} overview={overview.data} demo={demo && !deposits[0].locked} refresh={found.refresh} error={found.error} />
 }
 
 function NotFound({ id }: { id: string }) {

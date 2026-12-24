@@ -3,14 +3,21 @@ import { LegalPage } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Cookie policy',
-  description: 'Rossby sets no cookies. It saves a few settings in your browser.',
+  description: 'Rossby sets one cookie, which keeps your demo payments yours, and saves a few settings in your browser.',
   alternates: { canonical: '/legal/cookies' },
 }
 
 export default function Cookies() {
   return (
-    <LegalPage title="Cookie policy" updated="23 December 2026">
-      <p>Rossby sets no cookies. It has no analytics, advertising or tracking.</p>
+    <LegalPage title="Cookie policy" updated="24 December 2026">
+      <p>Rossby has no analytics, advertising or tracking. The hosted demo sets one cookie that it needs to work.</p>
+
+      <h2>The cookie</h2>
+      <p>
+        <code>rossby-browser</code> holds a random number. It is set when you send a test payment, create an invoice or
+        sign something, so that other visitors can&rsquo;t approve, hold or use what you started. It says nothing about
+        who you are and lasts 30 days. A copy of Rossby running on your own computer doesn&rsquo;t set it.
+      </p>
 
       <h2>What is saved in your browser</h2>
       <p>

@@ -16,7 +16,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
   // Whether nothing can be sent back until someone approves it.
   const needed = u.needsApproval || deposit.state === 'challenged' || (u.needsId && !u.refundTo)
   // Before a claim, approval only matters for an exchange payment with no customer named.
-  const approvable = can.approve && (deposit.state !== 'parked' || (u.needsId && !u.refundTo))
+  const approvable = !deposit.locked && can.approve && (deposit.state !== 'parked' || (u.needsId && !u.refundTo))
   // The one move most likely to be wanted is solid, the rest are quiet.
   const main = pays && can.settle ? 'settle' : pays && can.expire ? 'expire' : approvable && needed ? 'approve' : null
   const look = (name: string) => (main === name ? 'solid' : 'ghost')
@@ -51,7 +51,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
           }}
         />
       )}
-      {can.challenge && (
+      {can.challenge && !deposit.locked && (
         <ActionButton
           {...shared}
           variant="ghost"

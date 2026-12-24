@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
   turbopack: { root: path.join(import.meta.dirname, '..') },
+  // With a hosted service set, this site's API is answered by it.
+  async rewrites() {
+    return { beforeFiles: process.env.ROSSBY_SERVICE_URL ? [{ source: '/api/:path*', destination: '/relay/:path*' }] : [], afterFiles: [], fallback: [] }
+  },
   async headers() {
     return [
       {

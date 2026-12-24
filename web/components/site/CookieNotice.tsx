@@ -7,7 +7,7 @@ import styles from './CookieNotice.module.css'
 
 const KEY = 'rossby-cookie-notice'
 
-// The site sets no cookies that need consent, so this is a notice. Closing it is remembered in this browser.
+// The site sets no cookie that needs consent, so this is a notice. Closing it is remembered in this browser.
 export function CookieNotice() {
   const [open, setOpen] = useState(false)
   const before = useRef<HTMLElement | null>(null)

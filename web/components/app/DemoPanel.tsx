@@ -66,6 +66,7 @@ export function DemoPanel({ overview, onSent }: { overview: Overview; onSent: ()
       <p className={shared.cardLead}>
         Real payments on Stellar testnet, from demo accounts. Demo settings: refunds wait {duration(overview.window)}, and unclaimed
         money can go back after {duration(overview.expiry)}. The usual settings are 24 hours and 30 days.
+        {overview.shared && ' Everyone who opens this demo sees the same lists. You can approve or hold the payments you started.'}
       </p>
       <form className={styles.form} onSubmit={send} noValidate>
         <div className={styles.field}>

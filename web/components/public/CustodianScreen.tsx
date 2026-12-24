@@ -85,7 +85,7 @@ function Found({ hash, demo, overview }: { hash: string; demo: boolean; overview
           </fieldset>
         </section>
       )}
-      {d && <Vouch key={d.id} deposit={d} demo={demo} overview={overview} refresh={found.refresh} />}
+      {d && <Vouch key={d.id} deposit={d} demo={demo && !d.locked} overview={overview} refresh={found.refresh} />}
     </>
   )
 }

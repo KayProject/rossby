@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy" updated="23 December 2026">
+    <LegalPage title="Privacy policy" updated="24 December 2026">
       <p>
         Rossby is operated by NAMITE STUDIOS, which works remotely. The site has no accounts, analytics, advertising or
         session recording. It stores the payment records the demo needs to work.
@@ -23,17 +23,16 @@ export default function Privacy() {
           transaction, and any customer or invoice number.
         </li>
         <li>What happened to each payment, such as a claim, a credit request or a refund.</li>
-        <li>Invoices created in the demo, including the amount and the note typed with them.</li>
+        <li>Invoices created in the demo, including the amount. The hosted demo doesn&rsquo;t keep notes.</li>
       </ul>
       <p>
-        The demo shows these records to anyone who can open it, so leave personal information out of invoice notes.
+        The demo shows these records to anyone who opens it.
       </p>
 
       <h2>What is public on Stellar</h2>
       <p>
         Payments, claims, customer numbers and refunds are also written to Stellar testnet. That network is public, and
-        neither you nor we can delete or change what it has recorded. Invoice notes stay in our database and are not
-        written to the network.
+        neither you nor we can delete or change what it has recorded.
       </p>
 
       <h2>Your wallet</h2>
@@ -58,15 +57,22 @@ export default function Privacy() {
       </p>
       <p>Fonts are served from this site, so loading a page doesn&rsquo;t send your IP address to a font company.</p>
 
+      <h2>Hosting and limits</h2>
+      <p>
+        The site runs on Vercel and its payment service on Render. Both receive your IP address when you use the demo.
+        The payment service also counts actions by IP address, in memory only, to stop anyone overusing the demo.
+        The counts cover one hour and are lost when the service restarts.
+      </p>
+
       <h2>In your browser</h2>
       <p>
-        The site sets no cookies. It saves a few settings in your browser, described in the{' '}
+        The hosted demo sets one cookie it needs to work, and saves a few settings in your browser. Both are described in the{' '}
         <Link href="/legal/cookies">cookie policy</Link>.
       </p>
 
       <h2>How long records are kept</h2>
       <p>
-        Records stay in the demo&rsquo;s database until the demo is reset. There is no automatic deletion. Records on
+        Records stay in the demo&rsquo;s database until its service restarts, and are then read back from Stellar. Records on
         Stellar testnet follow that network&rsquo;s own schedule.
       </p>
 

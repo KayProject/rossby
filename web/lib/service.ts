@@ -5,6 +5,7 @@ import { openDb, type Db, type DepositRow, type InvoiceRow } from './db.ts'
 import { ACTION_FN, Engine } from './engine.ts'
 import { customerIds, custodianAccounts, dbPath, deployment, isDemo, type Deployment } from './env.ts'
 import { ApiError } from './errors.ts'
+import { isShared, mayUse, own } from './guard.ts'
 import { fromUnits, toUnits } from './money.ts'
 import { StellarChain, isAccount, isContract, readSubmission } from './stellar.ts'
 import type { ActionRequest, Deposit, Invoice, Overview, PayKind } from './types.ts'
@@ -32,7 +33,7 @@ export function context(): Context {
 
 export const overview = (): Overview => {
   const { db, d } = context()
-  return overviewView(db, d, isDemo())
+  return { ...overviewView(db, d, isDemo()), ...(isShared() ? { shared: true as const } : {}) }
 }
 
 export function depositsFrom(sender: string): Deposit[] {
@@ -112,6 +113,25 @@ function callArgs(r: ActionRequest, account: string, voucher: string | undefined
   return [row.id]
 }
 
+// What one visitor sees: on a shared site, payments and invoices started elsewhere are marked.
+export const seenBy = (req: Request, d: Deposit): Deposit => (mayUse(d.originalTx, req, true) ? d : { ...d, locked: true })
+export const invoiceSeenBy = (req: Request, i: Invoice): Invoice =>
+  ({ ...i, deposits: i.deposits.map((d) => seenBy(req, d)), ...(mayUse(i.id, req, false) ? {} : { locked: true as const }) })
+
+/** On a shared site, stops a visitor from using the demo keys on something another visitor started. */
+export function checkOwn(r: ActionRequest, req: Request): void {
+  if (!isShared()) return
+  if (r.action === 'register_custodian') {
+    if (r.voucher && r.voucher !== context().d.voucher) throw new ApiError(403, 'The demo exchange keeps its own key here. Connect a wallet to register another.')
+    return
+  }
+  // Sending a refund that is due needs nobody's permission on the network either.
+  if (r.action === 'settle' || r.action === 'expire') return
+  if (!mayUse(known(r.deposit).original_tx, req, r.action !== 'challenge')) {
+    throw new ApiError(403, 'This payment was started in another browser. Send your own test payment to try this.')
+  }
+}
+
 // Runs one action with the demo keys.
 export async function act(r: ActionRequest): Promise<{ hash: string; deposit: Deposit | null }> {
   const { db, d, chain, engine } = context()
@@ -153,13 +173,20 @@ export async function build(r: ActionRequest, account: string): Promise<{ xdr: s
 
 const PUBLIC_FNS = new Set(Object.values(ACTION_FN).map((a) => a.fn))
 
-export async function submit(xdr: string): Promise<{ hash: string }> {
+export async function submit(xdr: string, req?: Request): Promise<{ hash: string }> {
   const { db, d, chain, engine } = context()
   const s = readSubmission(xdr, d.collector, PUBLIC_FNS)
   if (!s) throw new ApiError(400, 'Only one signed step on our own contract can be sent here.')
   const sent = await chain.submit(s.tx)
   if (s.fn === 'register_custodian') db.addCustodian(String(s.args[0]), String(s.args[1]))
-  else if (db.deposit(String(s.args[0]))) engine.noteCall(String(s.args[0]), s.fn, sent)
+  else {
+    const row = db.deposit(String(s.args[0]))
+    if (row) {
+      engine.noteCall(row.id, s.fn, sent)
+      // Whoever signs for a payment may then try the operator's side of it.
+      if (req) own(row.original_tx, req)
+    }
+  }
   return { hash: sent.hash }
 }
 

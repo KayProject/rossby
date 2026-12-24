@@ -60,6 +60,8 @@ export type Chain = {
   deposit(id: string): Promise<Read<DepositRecord>>
   invoice(id: string): Promise<Read<ChainInvoice | null>>
   paused(): Promise<boolean>
+  /** The key an exchange account registered, or null. */
+  custodian(account: string): Promise<string | null>
   /** Signs with a server key, sends one collector call and waits for its result. */
   call(role: Role, fn: string, args: unknown[]): Promise<Sent>
 }

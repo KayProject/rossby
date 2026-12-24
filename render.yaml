@@ -1,0 +1,26 @@
+# The hosted API and watcher. Every key is made from ROSSBY_SEED, which Render generates once and keeps.
+services:
+  - type: web
+    name: rossby-service
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node web/worker/hosted.ts
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ROSSBY_SEED
+        generateValue: true
+      - key: ROSSBY_ORIGIN
+        value: https://rossby.namite.xyz
+      # The site allowed to call this service, as Vercel names it in the tokens it signs.
+      - key: ROSSBY_SITE_ISSUER
+        value: https://oidc.vercel.com/jadonamites-projects
+      - key: ROSSBY_SITE_AUDIENCE
+        value: https://vercel.com/jadonamites-projects
+      - key: ROSSBY_SITE_PROJECT
+        value: prj_4drrRGofSXXHodephSGR7AyjBmYt

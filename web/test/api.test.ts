@@ -33,7 +33,7 @@ beforeEach(() => {
     exchange: G('old'), payer, custodian: exchange, voucher: G('voucher'), window: 120, expiry: 600,
     tokens: config.tokens.map((t) => ({ ...t, issuer: null, limit: '500' })),
   }
-  Object.assign(s.chain, { custodian: async () => G('voucher'), build: async (...a: unknown[]) => JSON.stringify(a, (_k, v) => (typeof v === 'bigint' ? String(v) : v)) })
+  Object.assign(s.chain, { custodian: async (a: string) => (a === exchange ? G('voucher') : null), build: async (...a: unknown[]) => JSON.stringify(a, (_k, v) => (typeof v === 'bigint' ? String(v) : v)) })
   service.useContext({ d, db: s.db, chain: s.chain as never, engine: s.engine })
 })
 after(() => service.useContext(undefined))

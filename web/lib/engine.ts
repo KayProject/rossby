@@ -267,10 +267,14 @@ export class Engine {
   private async refreshDirty(): Promise<void> {
     const deposits = this.db.all<{ id: string }>('SELECT id FROM deposits WHERE dirty > 0')
     const invoices = this.db.all<{ id: string }>('SELECT id FROM invoices WHERE dirty > 0')
-    await Promise.all([
-      ...deposits.map(async ({ id }) => this.applyDeposit(id, await this.chain.deposit(id))),
-      ...invoices.map(async ({ id }) => this.applyInvoice(id, await this.chain.invoice(id))),
-    ])
+    const jobs = [
+      ...invoices.map(({ id }) => async () => this.applyInvoice(id, await this.chain.invoice(id))),
+      ...deposits.map(({ id }) => async () => void this.applyDeposit(id, await this.chain.deposit(id))),
+    ]
+    // A rebuilt copy has every record to read, so only a few are read at a time.
+    await Promise.all(Array.from({ length: PARALLEL }, async () => {
+      for (let job = jobs.shift(); job; job = jobs.shift()) await job()
+    }))
   }
 
   // Copies the contract's record of one deposit. An older reading never replaces a newer one.
@@ -353,7 +357,8 @@ export class Engine {
       named: d.named, token: d.token, invoice: await this.invoiceFor(d.named),
       knownCustomer: d.named !== null && this.db.hasCustomer(d.named),
     })
-    const needsId = this.db.isCustodian(d.sender)
+    // The contract is asked too, because an old registration may be missing from this copy.
+    const needsId = this.db.isCustodian(d.sender) || (await this.chain.custodian(d.sender)) !== null
     const money = [d.token, BigInt(d.amount), d.sender, d.original_tx]
     const intake = d.route === 'intake'
     const role: Role = intake ? 'intake' : 'operator'

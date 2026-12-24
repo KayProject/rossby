@@ -110,6 +110,9 @@ export class FakeChain implements Chain {
   async invoice(id: string) {
     return { value: structuredClone(this.invoices.get(id) ?? null), ledger: this.ledger }
   }
+  async custodian(_account: string): Promise<string | null> {
+    return null
+  }
   async paused() {
     return this.isPaused
   }

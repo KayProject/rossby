@@ -4,6 +4,7 @@ import type { Chain, ChainEvent, ChainInvoice, DepositRecord, EventPage, Positio
 import type { Db } from './db.ts'
 import { inRoot, type Deployment } from './env.ts'
 import { ChainError, ContractError, redact } from './errors.ts'
+import { history } from './history.ts'
 import { inTurn } from './queue.ts'
 
 const PASSPHRASE = Networks.TESTNET
@@ -118,6 +119,7 @@ export class StellarChain implements Chain {
       { type: 'contract' as const, contractIds: [collector] },
     ]
     let missed: EventPage['missed'] = null
+    let older: ChainEvent[] = []
     // Mid-ledger positions continue by cursor. Whole ledgers are read by range, which keeps each request small.
     let start = 'start' in after ? after.start : cursorLedger(after.cursor) + 1
     let cursor = 'cursor' in after && !endsLedger(after.cursor) ? after.cursor : null
@@ -131,7 +133,7 @@ export class StellarChain implements Chain {
         // Events past `upTo` stay unread until the next call.
         const reached = last > upTo || (cursor !== null && !full && last >= upTo)
         const next = reached ? endOf(upTo) : r.cursor
-        return { events: events.flatMap((e) => this.event(e) ?? []), cursor: next, through: endsLedger(next) ? cursorLedger(next) : cursorLedger(next) - 1, missed }
+        return { events: [...older, ...events.flatMap((e) => this.event(e) ?? [])], cursor: next, through: endsLedger(next) ? cursorLedger(next) : cursorLedger(next) - 1, missed }
       } catch (e) {
         const { code, message = '' } = e as { code?: number; message?: string }
         const range = /within the ledger range: (\d+) - (\d+)/.exec(message)
@@ -141,6 +143,12 @@ export class StellarChain implements Chain {
           missed = { from: cursor ? cursorLedger(cursor) : start, to: oldest + 9 }
           start = oldest + 10
           cursor = null
+          const { from, to } = missed
+          older = await rpcCall(() => history({
+            horizonUrl: this.d.horizonUrl, collector, accounts: [this.d.operator, intake, this.d.admin, this.d.custodian].filter(Boolean), from, to, deposit: (id) => this.deposit(id),
+          }))
+          // The balance check still catches a payment that was never recorded.
+          missed = null
         } else if (code === -32001 && (cursor || this.span > MIN_SPAN)) {
           if (cursor) {
             // Reading the rest of that ledger again is harmless: known events are ignored.

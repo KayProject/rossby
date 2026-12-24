@@ -9,5 +9,7 @@ test_snapshots/
 .DS_Store
 workbench/
 deployments/local.json
+deployments/hosted.json
+.vercel/
 *.tsbuildinfo
 next-env.d.ts

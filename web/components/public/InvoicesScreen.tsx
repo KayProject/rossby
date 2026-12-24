@@ -27,9 +27,9 @@ export function InvoicesScreen() {
         customer to type.
       </p>
       <div className={s.columnsForm}>
-        <Create tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
+        <Create shared={!!overview.data?.shared} tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
         <section className={s.card} aria-labelledby="list-title">
-          <h2 id="list-title" className={s.cardTitle}>Your invoices</h2>
+          <h2 id="list-title" className={s.cardTitle}>{overview.data?.shared ? 'All invoices' : 'Your invoices'}</h2>
           {list.error && <p className={s.note}>{list.error} Trying again every few seconds.</p>}
           {list.loading && <p className={s.hint}>Loading invoices.</p>}
           {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet. Create one and it appears here with a link to share.</p>}
@@ -44,7 +44,7 @@ export function InvoicesScreen() {
   )
 }
 
-function Create({ tokens, failed, onCreated }: { tokens: string[]; failed: boolean; onCreated: () => void }) {
+function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens: string[]; failed: boolean; onCreated: () => void }) {
   const [amount, setAmount] = useState('')
   const [picked, setPicked] = useState('')
   const [note, setNote] = useState('')
@@ -87,7 +87,7 @@ function Create({ tokens, failed, onCreated }: { tokens: string[]; failed: boole
           <SelectMenu id="invoice-token" label="Token" value={token} onChange={setPicked} options={tokens.map((t) => ({ value: t, label: t }))} placeholder={failed ? 'Not available' : 'Loading'} describedBy={failed ? 'invoice-token-note' : undefined} />
           {failed && <p id="invoice-token-note" className={s.hint}>We couldn’t load the tokens. Trying again every 30 seconds.</p>}
         </div>
-        <Field id="invoice-note" label="Note (optional)" hint="Shown on the payment page, for example an order number." maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} />
+        {!shared && <Field id="invoice-note" label="Note (optional)" hint="Shown on the payment page, for example an order number." maxLength={80} value={note} onChange={(e) => setNote(e.target.value)} />}
         <div className={s.buttons}><PillButton type="submit" disabled={!token} busy={busy}>{busy ? 'Creating' : 'Create invoice'}</PillButton></div>
         <p role="status" className={s.sentNote}>
           {busy ? 'Recording the invoice on the network. This takes a few seconds.' : ''}
@@ -140,7 +140,7 @@ function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void })
       </p>
       <div className={s.rowActions}>
         <Link className={s.textLink} href={`/pay/${v.id}`}>Payment page<span className="visually-hidden"> for invoice {v.id}</span></Link>
-        {v.status === 'open' && !asking && (
+        {v.status === 'open' && !v.locked && !asking && (
           <button ref={opener} type="button" className={s.textButton} onClick={() => setAsking(true)}>Cancel invoice<span className="visually-hidden"> {v.id}</span></button>
         )}
       </div>

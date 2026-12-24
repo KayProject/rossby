@@ -25,6 +25,8 @@ export type Deposit = {
   state: DepositState
   arrivedAt: string
   timeline: TimelineStep[]
+  /** On a shared site: another visitor started this, so the demo buttons are not for you. */
+  locked?: true
   unclaimed: null | {
     reason: Reason
     needsId: boolean
@@ -55,6 +57,8 @@ export type Invoice = {
   payTo: string
   createdAt: string
   deposits: Deposit[]
+  /** On a shared site: this browser did not create it. */
+  locked?: true
 }
 
 export type Balance = {
@@ -70,6 +74,8 @@ export type Balance = {
 
 export type Overview = {
   network: 'testnet'
+  /** Set when many visitors use the same demo. */
+  shared?: true
   demo: boolean
   collector: string
   intake: string

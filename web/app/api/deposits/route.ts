@@ -13,8 +13,8 @@ export const GET = (req: Request) =>
     const sender = query.get('sender')
     if (sender !== null) {
       if (!/^[GC][A-Z2-7]{55}$/.test(sender)) throw new ApiError(400, 'The sender must be a Stellar address.')
-      return { deposits: isFixtures() ? fixtures.deposits('unclaimed').filter((d) => d.sender === sender) : service.depositsFrom(sender) }
+      return { deposits: isFixtures() ? fixtures.deposits('unclaimed').filter((d) => d.sender === sender) : service.depositsFrom(sender).map((d) => service.seenBy(req, d)) }
     }
     const view = oneOf(query.get('view') ?? 'all', ['unclaimed', 'all'] as const, 'The view')
-    return { deposits: isFixtures() ? fixtures.deposits(view) : service.deposits(view) }
+    return { deposits: isFixtures() ? fixtures.deposits(view) : service.deposits(view).map((d) => service.seenBy(req, d)) }
   })
