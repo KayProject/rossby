@@ -107,7 +107,7 @@ export function MakePayment({ overview, invoice, onSent }: Props) {
               <SelectMenu id={`${id}-token`} label="Token" value={token} onChange={setPicked} options={usable.map((t) => ({ value: t, label: t }))} />
             </div>
           )}
-          {!invoice && <Field id={`${id}-number`} label="Customer or invoice number (optional)" hint="Leave it empty to try a refund." inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} error={bad.number} />}
+          {!invoice && <Field id={`${id}-number`} label="Memo" hint="Optional. It travels inside the address. Leave it empty to try a refund." inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} error={bad.number} />}
           <div className={s.buttons}><PillButton type="submit" disabled={overview.paused} busy={busy}>{busy ? (phone ? 'Waiting for your phone' : 'Waiting for Varial') : invoice ? 'Pay invoice' : 'Pay'}</PillButton></div>
           {busy && phone && <PhoneAsk />}
         </form>
@@ -148,7 +148,7 @@ export function GetXlm() {
 export function PayFromWallet({ intake }: { intake: string }) {
   return (
     <>
-      <p>Send XLM to this address on testnet. Put a customer or invoice number in the memo, or leave it empty.</p>
+      <p>Send XLM to this address on testnet. Use your memo or an invoice number as the memo, or leave it empty.</p>
       <div className={s.address}>
         <code>{intake}</code>
         <CopyButton value={intake} label="Copy the payment address" />

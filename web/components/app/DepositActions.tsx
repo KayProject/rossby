@@ -54,7 +54,7 @@ export function DepositActions({ deposit, overview, onDone }: { deposit: Deposit
                 {u.refundTo
                   ? 'It goes to the customer the exchange named.'
                   : u.needsId
-                    ? 'It goes to the sending address without a customer number. An exchange may not know whose it is. '
+                    ? 'It goes to the sending address without a memo. An exchange may not know whose it is. '
                     : 'It goes to the address that sent it.'}{' '}
                 You can’t undo this.
               </p>

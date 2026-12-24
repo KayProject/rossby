@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Rossby',
     short_name: 'Rossby',
-    description: 'Return or credit payments that arrive without a customer number.',
+    description: 'Return or credit Stellar payments sent without a memo.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f4f4f1',

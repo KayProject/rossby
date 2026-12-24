@@ -98,10 +98,10 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
   const preview = id ? addressWithNumber(d.sender, id) : null
 
   // Waits for a pause in typing, and leaves the long address to be read where it is.
-  useSay(usePause(!id ? '' : preview ? 'The refund address is ready below.' : 'That number can’t be used in an address.'))
+  useSay(usePause(!id ? '' : preview ? 'The refund address is ready below.' : 'That memo can’t be used in an address.'))
 
   const prepare = (): ActionRequest | null => {
-    const bad = !id ? 'Enter the customer’s number.' : !isCustomerNumber(id) ? 'Use digits only.' : null
+    const bad = !id ? 'Enter the customer’s memo.' : !isCustomerNumber(id) ? 'Use digits only.' : null
     setError(bad)
     if (!bad) return { action: 'vouch', deposit: d.id, customerId: BigInt(id).toString() }
     document.getElementById('customer-number')?.focus()
@@ -118,12 +118,12 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
         </div>
         {u?.can.vouch ? (
           <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
-            <p>Sent by <ShortId value={d.sender} />. Enter the number of the customer who paid.</p>
+            <p>Sent by <ShortId value={d.sender} />. Enter the memo of the customer who paid.</p>
             <Field
               id="customer-number"
-              label="Customer number at your exchange"
+              label="Customer’s memo at your exchange"
               aria-required
-              hint="The number on this customer’s own deposits."
+              hint="The memo on this customer’s own deposits."
               inputMode="numeric"
               value={number}
               onChange={(e) => setNumber(e.target.value)}
@@ -134,9 +134,9 @@ function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?:
               <div className={s.address}>
                 {preview
                   ? <code>{preview}</code>
-                  : <span className={s.hint}>{id ? 'That number can’t be used in an address.' : 'Enter a number to see the address.'}</span>}
+                  : <span className={s.hint}>{id ? 'That memo can’t be used in an address.' : 'Enter a memo to see the address.'}</span>}
               </div>
-              <p className={s.hint}>Your sending account, with the customer’s number built in.</p>
+              <p className={s.hint}>Your sending account, with the customer’s memo built in.</p>
             </div>
             <SignAction prepare={prepare} verb="Confirm customer" onSent={refresh} />
             <p className={s.hint}>Sign with the confirming key for <ShortId value={d.sender} />.</p>

@@ -15,10 +15,10 @@ export function Hero() {
               For businesses paid on Stellar
             </p>
             <h1 id="hero-title" className={styles.title}>
-              Return payments sent without a customer number
+              Get back payments sent without a memo
             </h1>
             <p className={styles.lead}>
-              Rossby holds the money until the sender takes it back or adds the number.
+              Exchanges give many customers one Stellar address, and the memo tells them apart.
             </p>
             <div className={styles.actions}>
               <Link href="/operator" className="btn btn-lg btn-light">

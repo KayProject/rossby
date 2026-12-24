@@ -20,7 +20,7 @@ export default function Privacy() {
       <ul>
         <li>
           Payments sent to Rossby&rsquo;s addresses: the sender&rsquo;s Stellar address, amount, token, time,
-          transaction, and any customer or invoice number.
+          transaction, and any memo or invoice number, including one built into the address.
         </li>
         <li>What happened to each payment, such as a claim, a credit request or a refund.</li>
         <li>Invoices created here, including the amount.</li>
@@ -31,7 +31,7 @@ export default function Privacy() {
 
       <h2>What is public on Stellar</h2>
       <p>
-        Payments, claims, customer numbers and refunds are also written to Stellar testnet. That network is public, and
+        Payments, claims, memos, invoice numbers and refunds are also written to Stellar testnet. That network is public, and
         neither you nor we can delete or change what it has recorded.
       </p>
 

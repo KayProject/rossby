@@ -72,7 +72,7 @@ function Unclaimed({ deposits, overview, refresh, live, error, loading }: { live
       {!waiting && error && <p className={styles.empty}>Couldn’t load the list. {error} Retrying.</p>}
       {waiting?.length === 0 && (
         <p className={styles.empty}>
-          Nothing is waiting.{overview?.shared && ' Pay without a number to see one here.'}
+          Nothing is waiting.{overview?.shared && ' Pay without a memo to see one here.'}
         </p>
       )}
       {!!waiting?.length && (
@@ -131,7 +131,7 @@ function AllDeposits({ deposits, error, loading }: { deposits?: Deposit[]; error
 
 function whoFor(d: Deposit): string {
   const to = d.unclaimed?.creditTo ?? d.namedId
-  if (!to) return 'No number'
+  if (!to) return 'No valid memo'
   return BigInt(/^\d+$/.test(to) ? to : 0) >= 1_000_000_000n ? `Invoice ${to}` : `Customer ${to}`
 }
 

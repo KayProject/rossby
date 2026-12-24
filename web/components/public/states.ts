@@ -18,7 +18,7 @@ export function story(d: Deposit, now: number | null, spoken = false): Story {
 
   if (d.state === 'credited' || (u?.creditTo && ['receipted', 'sweeping', 'swept'].includes(d.state))) {
     return { key: 'credited', title: 'Your payment has been used',
-      body: `${total} now counts toward ${u?.creditTo ? named(u.creditTo) : 'the number you gave'}.${u?.creditTo && named(u.creditTo).startsWith('invoice') ? ' Any extra is listed as its own payment.' : ''}` }
+      body: `${total} now counts toward ${u?.creditTo ? named(u.creditTo) : 'the memo or invoice number you gave'}.${u?.creditTo && named(u.creditTo).startsWith('invoice') ? ' Any extra is listed as its own payment.' : ''}` }
   }
   if (d.state === 'seen') {
     return { key: 'seen', title: 'We can see your payment', body: `${total} has arrived. Recording it takes a few seconds.` }
@@ -52,8 +52,8 @@ export function story(d: Deposit, now: number | null, spoken = false): Story {
   }
   if (u.creditTo) {
     return d.error
-      ? { key: 'credit-refused', title: 'That number wasn’t recognised', body: `We couldn’t use this payment for ${named(u.creditTo)}. Try another number, or have the money sent back.` }
-      : { key: 'credit-waiting', title: 'We’re matching your payment', body: `It will count toward ${named(u.creditTo)} once the number is checked.` }
+      ? { key: 'credit-refused', title: `That ${named(u.creditTo).startsWith('invoice') ? 'invoice number' : 'memo'} wasn’t recognised`, body: `We couldn’t use this payment for ${named(u.creditTo)}. Try another one, or have the money sent back.` }
+      : { key: 'credit-waiting', title: 'We’re matching your payment', body: `It will count toward ${named(u.creditTo)} once that’s checked.` }
   }
   return { key: u.needsId ? 'exchange' : 'parked', title: 'We found your payment', body: reasonText(d) }
 }

@@ -469,6 +469,20 @@
   color: var(--accent);
 }
 
+.quoteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.quotePair {
+  justify-content: safe center;
+  margin-bottom: var(--space-16);
+}
+
 /* Dark builders panel */
 .darkPanel {
   display: grid;

@@ -57,7 +57,7 @@ function Choose({ deposit: d, onSent }: Props) {
       <fieldset className={s.options}>
         <legend>What should happen to it?</legend>
         {option('refund', 'Send it back', u.needsId ? 'To your account at the exchange.' : 'To the account that paid.')}
-        {option('credit', 'Use it for my account or invoice', 'Give the right number.')}
+        {option('credit', 'Use it for my account or invoice', 'Give the right memo or invoice number.')}
       </fieldset>
       {choice === 'refund'
         ? <Refund deposit={d} onSent={onSent} />
@@ -74,8 +74,8 @@ function Refund({ deposit: d, onSent }: Props) {
     return (
       <div className={s.step}>
         <p>
-          This came from an exchange, which has to confirm you’re the customer. Send its support team this link and your
-          customer number there.
+          This came from an exchange, which has to confirm you’re the customer. Send its support team this link and the
+          memo it gave you for deposits.
         </p>
         <div className={s.address}>
           <code suppressHydrationWarning>{link}</code>
@@ -98,7 +98,7 @@ function Credit({ deposit: d, onSent }: Props) {
   const [error, setError] = useState<string | null>(null)
   const prepare = (): ActionRequest | null => {
     const id = number.trim()
-    const bad = !id ? 'Enter your customer or invoice number.' : !isCustomerNumber(id) || BigInt(id) === 0n ? 'Use digits only.' : null
+    const bad = !id ? 'Enter your memo or invoice number.' : !isCustomerNumber(id) || BigInt(id) === 0n ? 'Use digits only.' : null
     setError(bad)
     if (!bad) return { action: 'credit', deposit: d.id, customerId: BigInt(id).toString() }
     document.getElementById('credit-number')?.focus()
@@ -108,7 +108,7 @@ function Credit({ deposit: d, onSent }: Props) {
     <form className={s.step} noValidate onSubmit={(e) => e.preventDefault()}>
       <Field
         id="credit-number"
-        label="Customer or invoice number"
+        label="Memo or invoice number"
         aria-required
         hint="On your account page or invoice."
         inputMode="numeric"
@@ -120,7 +120,7 @@ function Credit({ deposit: d, onSent }: Props) {
         Sign with <ShortId value={d.sender} />, the account that paid.
         {d.unclaimed?.needsId && ' If you paid from an exchange, choose “Send it back” instead.'}
       </p>
-      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" onSent={onSent} sent="Sent. We’ll match the number next." />
+      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" onSent={onSent} sent="Sent. We’ll match it next." />
     </form>
   )
 }

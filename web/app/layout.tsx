@@ -9,7 +9,7 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', style: ['normal', 'italic'] })
 
-const description = 'Rossby returns or credits Stellar payments that arrive without a customer number.'
+const description = 'Rossby returns or credits Stellar payments sent without a memo.'
 const share = { url: '/og.png', width: 1200, height: 630, alt: 'Rossby' }
 
 export const metadata: Metadata = {

@@ -97,7 +97,7 @@ export function PayScreen({ id }: { id: string }) {
                   <li key={d.id}>
                     <div className={s.pickMain}>
                       <strong>{money(d.amount, d.token)}</strong>
-                      <span className={s.hint}>{d.state === 'refunded' ? 'Returned to its sender' : d.state === 'credited' ? 'Used for another number' : d.state === 'parked' ? 'Held for its sender' : 'Refund in progress'}</span>
+                      <span className={s.hint}>{d.state === 'refunded' ? 'Returned to its sender' : d.state === 'credited' ? 'Used for another memo or invoice' : d.state === 'parked' ? 'Held for its sender' : 'Refund in progress'}</span>
                     </div>
                     <Link className={s.textLink} href={`/claim/${d.id}`}>{d.state === 'parked' ? 'Get it back' : 'Follow it'}<span className="visually-hidden">: {money(d.amount, d.token)}</span></Link>
                   </li>
@@ -119,7 +119,7 @@ function Received({ deposit: d, invoice: v }: { deposit: Deposit; invoice: Invoi
       <div className={s.pickMain}>
         <strong>{money(d.amount, d.token)}</strong>
         <span className={s.hint} suppressHydrationWarning>
-          From <ShortId value={d.sender} />, {day(d.arrivedAt)}{credited && '. Number added later by its sender'}{held && '. Not counted toward this invoice'}
+          From <ShortId value={d.sender} />, {day(d.arrivedAt)}{credited && '. Invoice number added later by its sender'}{held && '. Not counted toward this invoice'}
         </span>
       </div>
       {held

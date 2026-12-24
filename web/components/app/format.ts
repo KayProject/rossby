@@ -99,9 +99,9 @@ export function reasonText(d: Deposit): string {
   const named = d.namedId ? nameOfNumber(d.namedId) : null
   switch (d.unclaimed?.reason) {
     case 'no_id':
-      return 'No customer or invoice number.'
+      return 'No valid memo.'
     case 'unknown_id':
-      return named ? `It names ${named}, which is not on record.` : 'It names a number that is not on record.'
+      return named ? `It names ${named}, which is not on record.` : 'Its memo or invoice number is not on record.'
     case 'invoice_closed':
       return `It names ${named ?? 'an invoice'}, which is already paid or cancelled.`
     case 'wrong_token':
