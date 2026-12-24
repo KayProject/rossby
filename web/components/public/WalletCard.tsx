@@ -82,7 +82,7 @@ export function WalletCard() {
 }
 
 function Sent({ sender }: { sender: string }) {
-  const list = useLive<{ deposits: Deposit[] }>(`/api/deposits?sender=${sender}`, 4000)
+  const list = useLive<{ deposits: Deposit[] }>(`/api/deposits?view=unclaimed&sender=${sender}`, 4000)
   const mine = list.data?.deposits
   return (
     <div className={s.sent}>

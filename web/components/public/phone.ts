@@ -34,7 +34,7 @@ const STEPS = {
   offline: 'You’re offline. Reconnect and try again.',
   load: 'Couldn’t load the phone connection. Check your internet and try again.',
   start: 'This browser couldn’t start the phone connection. Reload the page and try again.',
-  reach: 'Couldn’t reach WalletConnect, which links this page to your phone. Try another network, or turn off any VPN or ad blocker.',
+  reach: 'Couldn’t reach WalletConnect, the only way Varial’s phone app connects to a site. Switch between Wi-Fi and mobile data, or turn off any VPN or ad blocker. On a computer, you can use the Varial extension instead.',
   refused: 'WalletConnect refused the connection. If this device’s date and time are right, the problem is on our side.',
   code: 'WalletConnect didn’t return a pairing code. Try again.',
 }

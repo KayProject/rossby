@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto'
 import { encodeMuxedAccount, encodeMuxedAccountToAddress, encodeMuxedContractAddress } from '@stellar/stellar-sdk'
 import type { ChainInvoice } from './chain.ts'
 import { openDb, type Db, type DepositRow, type InvoiceRow } from './db.ts'
@@ -7,7 +6,7 @@ import { customerIds, custodianAccounts, dbPath, deployment, type Deployment } f
 import { ApiError } from './errors.ts'
 import { isShared } from './guard.ts'
 import { toUnits } from './money.ts'
-import { cancelKey, isCancelKey, makeProof, readProof } from './proof.ts'
+import { cancelKey, invoiceNumber, isCancelKey, makeProof, readProof } from './proof.ts'
 import { StellarChain, isAccount, isContract, readPayment, readSubmission } from './stellar.ts'
 import type { ActionRequest, Deposit, Invoice, Overview } from './types.ts'
 import { depositView, invoiceView, overviewView } from './views.ts'
@@ -32,20 +31,16 @@ export function context(): Context {
   return current
 }
 
-export const overview = (): Overview => {
+export const overview = (wallet: string | null): Overview => {
   const { db, d } = context()
-  return overviewView(db, d, isShared())
+  return overviewView(db, d, isShared(), wallet)
 }
 
-export function depositsFrom(sender: string): Deposit[] {
+export function deposits(view: 'unclaimed' | 'all', sender: string | null): Deposit[] {
+  if (!sender && isShared()) return []
   const { db, d } = context()
-  return db.all<DepositRow>("SELECT * FROM deposits WHERE sender = ? AND state IN ('parked','claimed','challenged') ORDER BY arrived_at DESC, id LIMIT 50", sender).map((r) => depositView(db, d, r))
-}
-
-export function deposits(view: 'unclaimed' | 'all'): Deposit[] {
-  const { db, d } = context()
-  const where = view === 'unclaimed' ? "WHERE state IN ('parked','claimed','challenged')" : ''
-  return db.all<DepositRow>(`SELECT * FROM deposits ${where} ORDER BY arrived_at DESC, parent IS NOT NULL LIMIT 500`).map((r) => depositView(db, d, r))
+  const where = [...(view === 'unclaimed' ? ["state IN ('parked','claimed','challenged')"] : []), ...(sender ? ['sender = ?'] : [])].join(' AND ') || '1'
+  return db.all<DepositRow>(`SELECT * FROM deposits WHERE ${where} ORDER BY arrived_at DESC, parent IS NOT NULL LIMIT 500`, ...(sender ? [sender] : [])).map((r) => depositView(db, d, r))
 }
 
 export function depositsBy(id: string): Deposit[] {
@@ -55,8 +50,25 @@ export function depositsBy(id: string): Deposit[] {
   return rows.map((r) => depositView(db, d, r))
 }
 
-export function invoices(): Invoice[] {
+// Failed creations leave holes in an account's row of numbers. More than this many in a row means the row has ended.
+const HOLES = 20
+
+/** The invoice rows an account made. Its numbers are worked out again, so this survives a cleared disk. */
+function madeBy(wallet: string): InvoiceRow[] {
+  const { db, chain } = context()
+  const out: InvoiceRow[] = []
+  for (let n = 0, holes = 0; holes < HOLES; n++) {
+    const row = db.invoice(invoiceNumber(chain.key('operator'), wallet, n))
+    if (row) out.push(row)
+    holes = row ? 0 : holes + 1
+  }
+  return out
+}
+
+export function invoices(wallet: string | null): Invoice[] {
   const { db, d } = context()
+  if (wallet) return madeBy(wallet).filter((i) => i.confirmed).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 500).map((i) => invoiceView(db, d, i))
+  if (isShared()) return []
   return db.all<InvoiceRow>('SELECT * FROM invoices WHERE confirmed = 1 ORDER BY created_at DESC LIMIT 500').map((i) => invoiceView(db, d, i))
 }
 
@@ -71,12 +83,16 @@ export function invoice(id: string): Invoice {
   return invoiceView(db, d, confirmedInvoice(id))
 }
 
-export async function createInvoice(code: string, amount: string, note: string): Promise<Invoice> {
+/** `wallet` is the account that will see this invoice in its list. */
+export async function createInvoice(code: string, amount: string, note: string, wallet: string | null): Promise<Invoice> {
   const { db, d, chain, engine } = context()
   const token = d.tokens.find((t) => t.code === code)
   if (!token) throw new ApiError(400, `The token must be one of: ${d.tokens.map((t) => t.code).join(', ')}.`)
+  if (wallet === null && isShared()) throw new ApiError(400, 'Connect your wallet to create an invoice.')
+  if (wallet !== null && !isAccount(wallet)) throw new ApiError(400, 'The wallet must be a G address.')
   let id: string
-  do id = String(randomInt(1_000_000_000, 10_000_000_000))
+  let n = 0
+  do id = invoiceNumber(chain.key('operator'), wallet ?? '', n++)
   while (db.invoice(id))
   // The note is saved first, so it is still there if the reply is lost and the watcher finds the invoice.
   db.run('INSERT INTO invoices (id, note, token, amount, created_at) VALUES (?, ?, ?, ?, ?)', id, note, token.contract, String(toUnits(amount)), new Date().toISOString())
@@ -101,7 +117,7 @@ function known(id: string | undefined): DepositRow {
   return row
 }
 
-// The sender's own address with a customer number added.
+// The sender's own address with a memo added.
 export const withNumber = (address: string, id: string) =>
   isContract(address) ? encodeMuxedContractAddress(address, id) : encodeMuxedAccountToAddress(encodeMuxedAccount(address, id))
 

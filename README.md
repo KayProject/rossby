@@ -145,7 +145,7 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 |---|---|---|
 | `ROSSBY_DEPLOYMENT` | `deployments/local.json` | Contract addresses and network endpoints |
 | `ROSSBY_DB` | `.rossby/rossby.db` | SQLite file used by the watcher and the site |
-| `ROSSBY_PRIVATE` | off | `1` lets everyone who can open the site approve and hold any refund and cancel any invoice, with no hourly limits. `npm run local` sets it. The hosted service ignores it |
+| `ROSSBY_PRIVATE` | off | `1` lets everyone who can open the site see every payment and invoice, approve and hold any refund and cancel any invoice, with no hourly limits. `npm run local` sets it. The hosted service ignores it |
 | `ROSSBY_CUSTOMERS` | `1001,1002,1003` | Customer memos the business recognises |
 | `ROSSBY_CUSTODIANS` | none | Accounts to treat as exchanges, separated by commas |
 | `ROSSBY_ORIGIN` | none | Extra site addresses allowed to send requests to the API |
@@ -169,7 +169,7 @@ The live site at [rossby.namite.xyz](https://rossby.namite.xyz) is two parts: th
 
 The service keeps nothing it cannot lose. A restart makes the same keys from its seed, finds the same contract and rebuilds its records from contract events. Records older than the network's event history come from the service's own transactions. The contract refunds each payment at most once, so two copies running at the same time cannot pay twice.
 
-Everyone using the live site sees the same payments. Paying, claiming, crediting and confirming a customer are all signed in the visitor's own wallet. A refund can be approved or held only by the wallet that sent the payment: it signs a transaction that carries sequence number 0, which Stellar can never run, and the service checks the signature before it acts. An invoice can be cancelled only from the browser that created it. Each visitor has an hourly limit.
+The live site lists nothing until a wallet connects, then only the payments that wallet sent and the invoices it made. The API filters the lists by the address it is given. An address is public, so this keeps lists apart and does not hide them, and a direct link to a payment or invoice opens for anyone. Paying, claiming, crediting and confirming a customer are all signed in the visitor's own wallet. A refund can be approved or held only by the wallet that sent the payment: it signs a transaction that carries sequence number 0, which Stellar can never run, and the service checks the signature before it acts. An invoice can be cancelled only from the browser that created it. Each visitor has an hourly limit.
 
 ## Layout
 

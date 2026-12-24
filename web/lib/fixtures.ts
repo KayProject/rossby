@@ -119,8 +119,8 @@ function build(s: Spec): Deposit {
 
 const all = () => SPECS.map(build).sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt))
 
-export const deposits = (view: 'unclaimed' | 'all') =>
-  all().filter((d) => view === 'all' || ['parked', 'claimed', 'challenged'].includes(d.state))
+export const deposits = (view: 'unclaimed' | 'all', sender: string | null = null) =>
+  all().filter((d) => (!sender || d.sender === sender) && (view === 'all' || ['parked', 'claimed', 'challenged'].includes(d.state)))
 
 export function depositsBy(id: string): Deposit[] {
   const found = all().filter((d) => d.id === id || d.originalTx === id)
@@ -164,9 +164,9 @@ export function cancelInvoice(id: string): Invoice {
 
 const sum = (ds: Deposit[]) => fromUnits(ds.reduce((n, d) => n + toUnits(d.amount), 0n))
 
-export function overview(shared: boolean): Overview {
+export function overview(shared: boolean, wallet: string | null): Overview {
   const ds = all()
-  const count = (...states: DepositState[]) => ds.filter((d) => states.includes(d.state)).length
+  const count = (...states: DepositState[]) => ds.filter((d) => (!wallet || d.sender === wallet) && states.includes(d.state)).length
   return {
     network: 'testnet', shared, collector: COLLECTOR, intake: account('intake'), treasury: account('treasury'),
     window: WINDOW, expiry: EXPIRY, tokens: TOKENS,

@@ -14,6 +14,7 @@ import { ShortId } from './ShortId'
 import { StatePill } from './StatePill'
 import { usePoll } from './usePoll'
 import { MakePayment, PayFromWallet } from '@/components/public/MakePayment'
+import { useAccount } from '@/components/public/wallet'
 import shared from './app.module.css'
 import styles from './operator.module.css'
 
@@ -67,7 +68,6 @@ function Unclaimed({ deposits, overview, refresh, live, error, loading }: { live
       <h2 id="unclaimed-title" className={shared.cardTitle}>
         Unclaimed payments{waiting?.length ? ` (${waiting.length})` : ''}
       </h2>
-      {live && overview?.shared && !!waiting?.length && <p className={shared.cardLead}>To approve or hold a refund, connect the wallet that paid.</p>}
       {!waiting && loading && <Skeleton />}
       {!waiting && error && <p className={styles.empty}>Couldn’t load the list. {error} Retrying.</p>}
       {waiting?.length === 0 && (
@@ -201,23 +201,35 @@ type ViewProps = {
   refresh: () => void
   /** The payment form. Left out where the screen is only shown, and then the buttons are too. */
   pay?: ReactNode
+  /** No wallet is connected yet, so there are no payments to show. */
+  closed?: boolean
 }
 
 export function OperatorScreen() {
-  const overview = usePoll<Overview>('/api/overview')
-  const unclaimed = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=unclaimed')
-  const all = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=all')
+  const account = useAccount()
+  const overview = usePoll<Overview>(`/api/overview${account ? `?wallet=${account}` : ''}`, 3000, true)
+  // On a shared site the lists wait for a wallet, and hold only what it sent.
+  const isShared = overview.data?.shared
+  const list = (view: string) => (isShared === undefined ? null : !isShared ? `/api/deposits?view=${view}` : account && `/api/deposits?view=${view}&sender=${account}`)
+  const unclaimed = usePoll<{ deposits: Deposit[] }>(list('unclaimed'))
+  const all = usePoll<{ deposits: Deposit[] }>(list('all'))
   const refresh = () => {
     overview.refresh()
     unclaimed.refresh()
     all.refresh()
   }
-  useNews(useMemo(() => all.data?.deposits.map(newsOf), [all.data]))
   return (
     <main id="main-content" className={shared.main}>
-      <OperatorView overview={overview} unclaimed={unclaimed} all={all} refresh={refresh} pay={overview.data && <Pay overview={overview.data} onSent={refresh} />} />
+      <News key={`news ${account}`} deposits={all.data?.deposits} />
+      <OperatorView key={account} overview={overview} unclaimed={unclaimed} all={all} refresh={refresh} closed={isShared && !account} pay={overview.data && <Pay overview={overview.data} onSent={refresh} />} />
     </main>
   )
+}
+
+// Says what changed. A new account starts over, so its whole list is not read out as news.
+function News({ deposits }: { deposits?: Deposit[] }) {
+  useNews(useMemo(() => deposits?.map(newsOf), [deposits]))
+  return null
 }
 
 function Pay({ overview: o, onSent }: { overview: Overview; onSent: () => void }) {
@@ -236,7 +248,7 @@ function Pay({ overview: o, onSent }: { overview: Overview; onSent: () => void }
 }
 
 // The screen itself, from data it is given.
-export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewProps) {
+export function OperatorView({ overview, unclaimed, all, refresh, pay, closed }: ViewProps) {
   const o = overview.data
   const stale = (overview.error && o) || (unclaimed.error && unclaimed.data)
 
@@ -267,12 +279,21 @@ export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewPro
 
       <div className={styles.columns}>
         <div>
-          <Unclaimed deposits={unclaimed.data?.deposits} error={unclaimed.error} loading={unclaimed.loading} overview={o} refresh={refresh} live={!!pay} />
-          <AllDeposits deposits={all.data?.deposits} error={all.error} loading={all.loading} />
+          {closed ? (
+            <section className={shared.card} aria-labelledby="closed-title">
+              <h2 id="closed-title" className={shared.cardTitle}>Your payments</h2>
+              <p className={styles.empty}>Connect your wallet to see the payments it sent.</p>
+            </section>
+          ) : (
+            <>
+              <Unclaimed deposits={unclaimed.data?.deposits} error={unclaimed.error} loading={unclaimed.loading} overview={o} refresh={refresh} live={!!pay} />
+              <AllDeposits deposits={all.data?.deposits} error={all.error} loading={all.loading} />
+            </>
+          )}
         </div>
         <div>
           {pay}
-          <section className={shared.card} aria-labelledby="balance-title">
+          {!closed && <section className={shared.card} aria-labelledby="balance-title">
             <h2 id="balance-title" className={shared.cardTitle}>
               Balance check
             </h2>
@@ -290,8 +311,8 @@ export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewPro
             ) : (
               <p className={styles.empty}>Not available right now.</p>
             )}
-          </section>
-          {o && <Watcher watcher={o.watcher} />}
+          </section>}
+          {o && !closed && <Watcher watcher={o.watcher} />}
         </div>
       </div>
     </>

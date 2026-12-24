@@ -81,7 +81,9 @@ export type Overview = {
   window: number
   expiry: number
   tokens: Token[]
+  /** The whole contract's, and empty on a shared site until a wallet is named. */
   balances: Balance[]
+  /** Of the named wallet's payments. */
   counts: { unclaimed: number; claimed: number; refunded: number; swept: number }
   watcher: { lastLedger: number; lastRunAt: string | null; error: string | null }
   paused: boolean
@@ -91,7 +93,7 @@ export type Action = 'claim' | 'credit' | 'register_custodian' | 'vouch' | 'chal
 export type ActionRequest = {
   action: Action
   deposit?: string
-  /** For vouch: the customer number at the custodian. For credit: the customer or invoice number here. */
+  /** For vouch: the customer's memo at the custodian. For credit: the memo or invoice number here. */
   customerId?: string
   /** Voucher key, for register_custodian. */
   voucher?: string

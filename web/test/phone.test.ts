@@ -41,6 +41,6 @@ test('failures become sentences a person can act on', () => {
 test('a failed setup names the step that failed', () => {
   const said = (['offline', 'load', 'start', 'reach', 'refused', 'code'] as const).map((step) => explain(new Stuck(step)))
   assert.equal(new Set(said).size, said.length)
-  assert.match(said[3], /^Couldn’t reach WalletConnect/)
+  assert.match(said[3], /^Couldn’t reach WalletConnect, the only way Varial’s phone app connects/)
   assert.match(said[5], /pairing code/)
 })

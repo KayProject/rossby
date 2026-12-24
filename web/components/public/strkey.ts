@@ -1,4 +1,4 @@
-// Builds the address that carries a customer number: M for an account (G), W for a contract (C).
+// Builds the address that carries a memo: M for an account (G), W for a contract (C).
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 const U64_MAX = 2n ** 64n - 1n
 const VERSION = { G: 6 << 3, C: 2 << 3, M: 12 << 3, W: 22 << 3 }

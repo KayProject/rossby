@@ -39,6 +39,10 @@ export function readProof(xdr: string, server: Keypair, now = Date.now() / 1000)
   }
 }
 
+/** The number of the `n`th invoice an account makes. Only the server's key can work it out, and it always comes out the same. */
+export const invoiceNumber = (server: Keypair, wallet: string, n: number) =>
+  String(1_000_000_000 + createHmac('sha256', server.rawSecretKey()).update(`invoice ${n} of ${wallet}`).digest().readUIntBE(0, 6) % 9_000_000_000)
+
 /** The key that lets whoever created an invoice cancel it. */
 export const cancelKey = (server: Keypair, invoice: string) => createHmac('sha256', server.rawSecretKey()).update(`cancel invoice ${invoice}`).digest('hex')
 

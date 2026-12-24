@@ -3,9 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from '@/components/brand/Logo'
-import { useWallet } from '@/components/public/wallet'
-import { spokenId, walletId } from './format'
 import { NetworkToggle } from './NetworkToggle'
+import { WalletMenu } from './WalletMenu'
 import styles from './app.module.css'
 
 const tabs = [
@@ -19,7 +18,6 @@ const tabs = [
 export function AppHeader({ simple = false, current }: { simple?: boolean; current?: string }) {
   const here = usePathname() ?? ''
   const path = current ?? here
-  const { address } = useWallet()
   const at = (href: string) => (path === href ? 'page' : undefined)
   const under = (href?: string) => !!href && (path === href || path.startsWith(`${href}/`))
   return (
@@ -41,12 +39,7 @@ export function AppHeader({ simple = false, current }: { simple?: boolean; curre
           </nav>
         )}
         <div className={styles.account}>
-          {address && (
-            <Link href="/claim" className={styles.wallet} title={address}>
-              <span aria-hidden="true">{walletId(address)}</span>
-              <span className="visually-hidden">Your wallet, {spokenId(address, 6, 4)}</span>
-            </Link>
-          )}
+          <WalletMenu />
           <NetworkToggle />
         </div>
       </div>

@@ -26,7 +26,7 @@ export default function Privacy() {
         <li>Invoices created here, including the amount.</li>
       </ul>
       <p>
-        Everyone using Rossby on testnet sees these records.
+        The lists on this site show a connected wallet its own payments and invoices. Anyone with the link to a payment or an invoice can open it, and the lists go by public address, so treat these records as public.
       </p>
 
       <h2>What is public on Stellar</h2>

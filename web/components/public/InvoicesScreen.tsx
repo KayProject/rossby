@@ -11,7 +11,10 @@ import { Field } from './Field'
 import { day, toUnits } from '@/components/app/format'
 import { amountProblem, money } from './format'
 import { InvoicePill, invoiceWords } from './InvoicePill'
+import { ConnectWallet, useConnect } from './ConnectWallet'
+import { OTHER_NETWORK } from './phone'
 import { useLive } from './useLive'
+import { useAccount, useWallet } from './wallet'
 import s from './public.module.css'
 
 // On a shared site, this browser keeps the keys that cancel the invoices it created.
@@ -30,19 +33,49 @@ function saveKey(id: string, key: string) {
 }
 
 export function InvoicesScreen() {
-  const list = useLive<{ invoices: Invoice[] }>('/api/invoices', 4000)
+  const account = useAccount()
+  // A new account starts from an empty screen.
+  return <Screen key={account} account={account} />
+}
+
+function Connect() {
+  const wallet = useWallet()
+  const [error, setError] = useState<string | null>(null)
+  const connecting = useConnect('Wallet connected.', setError)
+  return (
+    <section className={s.card} aria-labelledby="connect-title">
+      <h2 id="connect-title" className={s.cardTitle}>Your invoices</h2>
+      <p className={s.lead} role="status">{wallet.address ? OTHER_NETWORK : 'Connect your wallet to create invoices and see the ones you made.'}</p>
+      {!wallet.address && <div className={s.walletRow}><ConnectWallet {...connecting} /></div>}
+      <p role="alert" className={s.error}>{wallet.address ? '' : error}</p>
+    </section>
+  )
+}
+
+function Screen({ account }: { account: string | null }) {
   const overview = useLive<Overview>('/api/overview', 30000)
+  // On a shared site the list waits for a wallet, and holds only what it made.
+  const shared = overview.data?.shared
+  const list = useLive<{ invoices: Invoice[] }>(shared === undefined ? null : !shared ? '/api/invoices' : account && `/api/invoices?wallet=${account}`, 4000)
   useNews(useMemo(() => list.data?.invoices.map((v) => ({ id: v.id, name: `Invoice ${v.id}`, word: invoiceWords[v.status] })), [list.data]), false)
   useSay(list.error ?? '')
   // Read again whenever the list changes, which includes a new invoice.
   const keys = useMemo(() => (list.data ? savedKeys() : {}), [list.data])
+  if (shared !== false && !account) {
+    return (
+      <main id="main-content" className={`${s.main} ${s.narrow}`}>
+        <h1 className={`serif ${s.title}`}>Invoices</h1>
+        <Connect />
+      </main>
+    )
+  }
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>Invoices</h1>
       <div className={s.columnsForm}>
-        <Create shared={!!overview.data?.shared} tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
+        <Create account={account} shared={!!overview.data?.shared} tokens={overview.data?.tokens.map((t) => t.code) ?? []} failed={!!overview.error && !overview.data} onCreated={list.refresh} />
         <section className={s.card} aria-labelledby="list-title">
-          <h2 id="list-title" className={s.cardTitle}>{overview.data?.shared ? 'All invoices' : 'Your invoices'}</h2>
+          <h2 id="list-title" className={s.cardTitle}>Your invoices</h2>
           {list.error && <p className={s.note}>{list.error} Retrying.</p>}
           {list.loading && <p className={s.hint}>Loading invoices.</p>}
           {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet.</p>}
@@ -57,7 +90,7 @@ export function InvoicesScreen() {
   )
 }
 
-function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens: string[]; failed: boolean; onCreated: () => void }) {
+function Create({ account, shared, tokens, failed, onCreated }: { account: string | null; shared: boolean; tokens: string[]; failed: boolean; onCreated: () => void }) {
   const [amount, setAmount] = useState('')
   const [picked, setPicked] = useState('')
   const [note, setNote] = useState('')
@@ -79,7 +112,7 @@ function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens
     }
     setBusy(true)
     try {
-      const v = await call<Invoice>('/api/invoices', { amount: amount.trim(), token, note: note.trim() })
+      const v = await call<Invoice>('/api/invoices', { amount: amount.trim(), token, note: note.trim(), ...(shared && account && { wallet: account }) })
       if (v.cancelKey) saveKey(v.id, v.cancelKey)
       setMade(v)
       setAmount('')

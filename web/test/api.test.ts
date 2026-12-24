@@ -181,11 +181,49 @@ test('a private copy approves without a signature, and still signs nothing for a
 test('payments are listed for their sender', async () => {
   const d = await parked(payer, 12.5)
   assert.deepEqual([d.state, d.amount, d.token, d.unclaimed.reason, d.unclaimed.creditTo], ['parked', '12.5', 'USDC', 'no_id', null])
-  assert.equal((await get(routes.deposits, '?view=unclaimed')).body.deposits.length, 1)
-  assert.deepEqual((await get(routes.deposits, `?sender=${d.sender}`)).body.deposits.map((x: { id: string }) => x.id), [d.id])
-  assert.deepEqual((await get(routes.deposits, `?sender=G${'A'.repeat(55)}`)).body.deposits, [])
+  const other = await parked(sender.publicKey(), 3)
+  const ids = async (query: string) => (await get(routes.deposits, query)).body.deposits.map((x: { id: string }) => x.id)
+  for (const view of ['', '&view=unclaimed', '&view=all']) {
+    assert.deepEqual(await ids(`?sender=${d.sender}${view}`), [d.id])
+    assert.deepEqual(await ids(`?sender=${other.sender}${view}`), [other.id])
+  }
+  assert.deepEqual(await ids(`?sender=G${'A'.repeat(55)}`), [])
   assert.equal((await get(routes.deposits, '?sender=nobody')).status, 400)
-  assert.deepEqual((await get(routes.overview)).body.counts, { unclaimed: 1, claimed: 0, refunded: 0, swept: 0 })
+  assert.equal((await get(routes.overview, '?wallet=nobody')).status, 400)
+  assert.deepEqual((await get(routes.overview, `?wallet=${d.sender}`)).body.counts, { unclaimed: 1, claimed: 0, refunded: 0, swept: 0 })
+})
+
+test('a shared site lists nothing until a wallet is named, and a direct link still opens', async () => {
+  const d = await parked()
+  const made = (await post(routes.invoices, { token: 'XLM', amount: '4', wallet: payer })).body
+  for (const query of ['', '?view=unclaimed', '?view=all']) assert.deepEqual((await get(routes.deposits, query)).body.deposits, [])
+  assert.deepEqual((await get(routes.invoices)).body.invoices, [])
+  const { counts, balances, intake } = (await get(routes.overview)).body
+  assert.deepEqual([counts, balances, intake], [{ unclaimed: 0, claimed: 0, refunded: 0, swept: 0 }, [], addresses.intake])
+  assert.equal((await get(routes.deposit, '', d.id)).body.deposits[0].id, d.id)
+  assert.equal((await get(routes.deposit, '', d.originalTx)).body.deposits[0].id, d.id)
+  assert.equal((await get(routes.invoice, '', made.id)).body.id, made.id)
+  await privately(async () => {
+    assert.equal((await get(routes.deposits)).body.deposits.length, 1)
+    assert.equal((await get(routes.invoices)).body.invoices.length, 1)
+    assert.equal((await get(routes.overview)).body.counts.unclaimed, 1)
+  })
+})
+
+test('an invoice is listed only for the account that made it, also after the disk is cleared', async () => {
+  const make = async (wallet?: string) => post(routes.invoices, { token: 'XLM', amount: '1', wallet })
+  const mine = async (wallet: string) => (await get(routes.invoices, `?wallet=${wallet}`)).body.invoices.map((i: any) => i.id).sort()
+  assert.equal((await make()).status, 400)
+  assert.equal((await make('nobody')).status, 400)
+  const a = [(await make(payer)).body.id, (await make(payer)).body.id].sort()
+  const b = [(await make(exchange)).body.id]
+  assert.equal(new Set([...a, ...b]).size, 3)
+  assert.deepEqual([await mine(payer), await mine(exchange), await mine(G('stranger'))], [a, b, []])
+  const rows = s.db.all<any>('SELECT id, token, amount, created_at, confirmed FROM invoices')
+  s.db.run('DELETE FROM invoices')
+  assert.deepEqual(await mine(payer), [])
+  for (const i of rows) s.db.run('INSERT INTO invoices (id, token, amount, created_at, confirmed) VALUES (?, ?, ?, ?, ?)', i.id, i.token, i.amount, i.created_at, i.confirmed)
+  assert.deepEqual([await mine(payer), await mine(exchange)], [a, b])
 })
 
 test('a payment is prepared to the intake account, with its number in the address', async () => {
@@ -195,9 +233,9 @@ test('a payment is prepared to the intake account, with its number in the addres
 })
 
 test('a shared site cancels an invoice only for the browser that created it, and keeps no notes', async () => {
-  const [mine, other] = [await post(routes.invoices, { token: 'XLM', amount: '1', note: 'private' }), await post(routes.invoices, { token: 'XLM', amount: '2' })]
+  const [mine, other] = [await post(routes.invoices, { token: 'XLM', amount: '1', note: 'private', wallet: payer }), await post(routes.invoices, { token: 'XLM', amount: '2', wallet: payer })]
   assert.equal(mine.body.note, '')
-  assert.equal((await get(routes.invoices)).body.invoices.some((i: any) => 'cancelKey' in i), false)
+  assert.deepEqual((await get(routes.invoices, `?wallet=${payer}`)).body.invoices.map((i: any) => 'cancelKey' in i), [false, false])
   assert.equal((await post(routes.cancel, {}, {}, mine.body.id)).status, 400)
   assert.equal((await post(routes.cancel, { key: other.body.cancelKey }, {}, mine.body.id)).status, 403)
   assert.equal((await post(routes.cancel, { key: mine.body.cancelKey }, {}, mine.body.id)).body.status, 'cancelled')
@@ -288,7 +326,7 @@ test('only one signed, allowed call to our own contract can be submitted', async
 test('sample answers cover every state and reason, and match the live shape', async () => {
   s.chain.pay()
   await s.settleDown()
-  const live = (await get(routes.deposits)).body.deposits[0]
+  const live = (await get(routes.deposits, `?sender=${payer}`)).body.deposits[0]
   const liveOverview = (await get(routes.overview)).body
   process.env.ROSSBY_FIXTURES = '1'
   try {

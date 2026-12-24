@@ -69,18 +69,49 @@
   gap: var(--space-3);
   margin-left: auto;
 }
+.walletMenu { position: relative; }
 .wallet {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
   font-size: var(--text-label);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--label);
-  text-decoration: none;
 }
 .wallet:hover { text-decoration: underline; text-underline-offset: 4px; }
+.walletPanel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  padding: var(--space-1);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--elev-2);
+}
+.walletPanel button {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--label);
+  cursor: pointer;
+}
+.walletPanel button:hover { background: var(--surface-sunk); }
 
 /* A small track inside full-size press areas. */
 .network {

@@ -62,6 +62,13 @@ export function amount(value: unknown): string {
   return value
 }
 
+/** The account a request asks about, or null when it names none. */
+export function accountIn(req: Request, name: string): string | null {
+  const value = new URL(req.url).searchParams.get(name)
+  if (value !== null && !/^[GC][A-Z2-7]{55}$/.test(value)) throw new ApiError(400, `The ${name} must be a Stellar address.`)
+  return value
+}
+
 export function text(value: unknown, what: string, max: number): string {
   if (typeof value !== 'string' || value.length > max) throw new ApiError(400, `${what} must be text of at most ${max} characters.`)
   return value.trim()
@@ -80,6 +87,6 @@ export function actionRequest(b: Record<string, unknown>): ActionRequest {
     return out
   }
   out.deposit = hex64(b.deposit, 'The deposit number')
-  if (action === 'credit' || action === 'vouch') out.customerId = numericId(b.customerId, 'The customer number')
+  if (action === 'credit' || action === 'vouch') out.customerId = numericId(b.customerId, 'The memo')
   return out
 }

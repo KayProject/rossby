@@ -6,7 +6,7 @@ export type Live<T> = { data?: T; error?: string; missing: boolean; loading: boo
 
 // Reads JSON now and every `ms` after. Keeps the last good answer through a failed read, and tells a 404 apart.
 export function useLive<T>(url: string | null, ms = 3000): Live<T> {
-  const [state, setState] = useState<Omit<Live<T>, 'refresh'>>({ loading: true, missing: false })
+  const [saved, setState] = useState<Omit<Live<T>, 'refresh'> & { of: string | null }>({ loading: true, missing: false, of: url })
   const now = useRef(() => {})
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export function useLive<T>(url: string | null, ms = 3000): Live<T> {
     let alive = true
     let timer: ReturnType<typeof setTimeout>
     let turn = 0
-    setState({ loading: true, missing: false })
+    setState({ loading: true, missing: false, of: url })
     const read = async () => {
       const mine = ++turn
       clearTimeout(timer)
@@ -22,8 +22,8 @@ export function useLive<T>(url: string | null, ms = 3000): Live<T> {
         const res = await fetch(url, { cache: 'no-store' })
         const body = await res.json().catch(() => null)
         if (!alive || mine !== turn) return
-        if (res.ok && body) setState({ data: body, loading: false, missing: false })
-        else if (res.status === 404) setState({ loading: false, missing: true })
+        if (res.ok && body) setState({ data: body, loading: false, missing: false, of: url })
+        else if (res.status === 404) setState({ loading: false, missing: true, of: url })
         else setState((s) => ({ ...s, loading: false, error: body?.error ?? 'The server couldn’t answer.' }))
       } catch {
         if (alive && mine === turn) setState((s) => ({ ...s, loading: false, error: 'Couldn’t reach the server.' }))
@@ -38,6 +38,9 @@ export function useLive<T>(url: string | null, ms = 3000): Live<T> {
     }
   }, [url, ms])
 
+  // Nothing read for another url may stay on screen.
+  const { of, ...answer } = saved
+  const state = of === url ? answer : { loading: true, missing: false }
   return { ...state, refresh: useCallback(() => now.current(), []) }
 }
 

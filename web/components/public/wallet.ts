@@ -168,6 +168,12 @@ export async function fundWallet() {
   if (!res?.ok && !(Number(now.xlm) > 0)) throw new Error('The test money service didn’t answer. Try again in a minute.')
 }
 
+/** The connected testnet account, or null. */
+export const useAccount = () => {
+  const { address, testnet } = useWallet()
+  return testnet ? address : null
+}
+
 export function useWallet(): Wallet {
   return useSyncExternalStore(
     (f) => {
