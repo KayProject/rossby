@@ -194,21 +194,38 @@ function Watcher({ watcher }: { watcher: Overview['watcher'] }) {
   )
 }
 
+type Live<T> = { data?: T; error?: string; loading: boolean }
+type ViewProps = {
+  overview: Live<Overview>
+  unclaimed: Live<{ deposits: Deposit[] }>
+  all: Live<{ deposits: Deposit[] }>
+  refresh: () => void
+}
+
 export function OperatorScreen() {
   const overview = usePoll<Overview>('/api/overview')
   const unclaimed = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=unclaimed')
   const all = usePoll<{ deposits: Deposit[] }>('/api/deposits?view=all')
-  const o = overview.data
   const refresh = () => {
     overview.refresh()
     unclaimed.refresh()
     all.refresh()
   }
   useNews(useMemo(() => all.data?.deposits.map(newsOf), [all.data]))
+  return (
+    <main id="main-content" className={shared.main}>
+      <OperatorView overview={overview} unclaimed={unclaimed} all={all} refresh={refresh} />
+    </main>
+  )
+}
+
+// The screen itself, from data it is given.
+export function OperatorView({ overview, unclaimed, all, refresh }: ViewProps) {
+  const o = overview.data
   const stale = (overview.error && o) || (unclaimed.error && unclaimed.data)
 
   return (
-    <main id="main-content" className={shared.main}>
+    <>
       <h1 className={`serif ${shared.title}`}>Payments</h1>
       <p className={shared.subtitle}>
         Matched payments go to the treasury. The rest wait here for their owner{o ? `, for up to ${duration(o.expiry)}` : ''}
@@ -261,6 +278,6 @@ export function OperatorScreen() {
           {o && <Watcher watcher={o.watcher} />}
         </div>
       </div>
-    </main>
+    </>
   )
 }

@@ -15,9 +15,10 @@ const tabs = [
   { href: '/invoices', label: 'Invoices' },
 ]
 
-// The bar on every app screen. `simple` drops the tabs for a page someone opens from a link.
-export function AppHeader({ simple = false }: { simple?: boolean }) {
-  const path = usePathname() ?? ''
+// The bar on every app screen. `simple` drops the tabs for a page someone opens from a link, and `current` names the screen to mark.
+export function AppHeader({ simple = false, current }: { simple?: boolean; current?: string }) {
+  const here = usePathname() ?? ''
+  const path = current ?? here
   const { address } = useWallet()
   const at = (href: string) => (path === href ? 'page' : undefined)
   const under = (href?: string) => !!href && (path === href || path.startsWith(`${href}/`))

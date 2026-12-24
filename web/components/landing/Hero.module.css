@@ -1,250 +1,230 @@
-/* A dark rounded frame 12px inside the viewport, in both themes. */
+/* The hero sits in a rounded frame 12px inside the viewport. */
 .frame {
-  container-type: inline-size;
-  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) 0;
+  padding: var(--frame-inset);
+  padding-top: calc(var(--frame-inset) + env(safe-area-inset-top));
 }
 
 .field {
   position: relative;
   overflow: hidden;
-  isolation: isolate;
+  min-height: max(40rem, calc(100svh - 2 * var(--frame-inset)));
   border-radius: var(--radius-card);
-  background: var(--hero-bg);
+  border: 1px solid rgb(0 0 0 / 0.1);
+  background-color: var(--hero-bg);
+  background-size: cover;
+  background-position: center 70%;
   color: var(--hero-label);
-  --focus: var(--hero-label);
-  --pill-ring: var(--hero-label);
-}
-
-/* The wave runs behind the card and carries the payment across the frame. */
-.wave {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-}
-.wave path {
-  fill: none;
-  stroke: #a63a24;
-  stroke-width: 72;
-  vector-effect: non-scaling-stroke;
+  isolation: isolate;
 }
 
 .grid {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-16);
-  max-width: calc(var(--content-max) + 2 * var(--space-8));
-  min-height: min(48rem, calc(100svh - 1.5rem));
-  margin: 0 auto;
-  padding: var(--space-24) var(--space-8) var(--space-16);
+  gap: var(--space-8);
+  min-height: inherit;
+  padding: var(--space-30) var(--space-8) var(--space-30);
+}
+
+/* Left column */
+.copy {
+  max-width: 30rem;
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-lead);
   line-height: var(--leading-ui);
+  color: var(--hero-label);
+}
+
+.ring {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  flex: none;
 }
 
 .title {
-  max-width: 11ch;
   margin-top: var(--space-6);
-  font-size: clamp(2.5rem, 1.25rem + 4.6vw, 5rem);
+  font-size: var(--text-hero);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .lead {
-  max-width: 31rem;
-  margin-top: var(--space-6);
+  max-width: 34rem;
+  margin-top: var(--space-8);
   font-size: var(--text-lead);
-  line-height: 1.45;
+  line-height: var(--leading-ui);
+  color: var(--hero-label-2);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-8);
+  margin-top: var(--space-16);
 }
-.actions > * {
-  --pill-fg: var(--hero-label);
+
+/* Centre: the circular window inside a thin ring */
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(16rem, 28vw, 24.5rem);
+  aspect-ratio: 1;
 }
-.actions .primary {
-  --pill-bg: var(--hero-label);
-  --pill-fg: var(--hero-bg);
+
+.ringLine {
+  position: absolute;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--hero-ring);
+}
+
+.window {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Right column */
+.side {
+  justify-self: end;
+  width: min(100%, 21rem);
 }
 
 .card {
-  margin: 0;
-  padding: var(--space-6);
-  border-radius: var(--radius-stack);
-  background: var(--surface);
-  color: var(--label);
-  /* Paper in both themes, so the payment stands out from the dark frame. */
-  --surface: #fbfbf9;
-  --label: #0b0b0c;
-  --label-2: #565b66;
-  --separator: #e3e3de;
-  --accent: #a63a24;
-  --state-done: #1e6b3a;
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+  aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.05);
 }
 
-.cardHead {
+.caption {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.cardLabel {
-  font-size: var(--text-label);
-  line-height: var(--leading-ui);
-  color: var(--label-2);
-}
-.amount {
-  margin-top: var(--space-2);
-  font-size: 2.5rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-.status {
-  white-space: nowrap;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-label);
-  font-weight: 600;
-  line-height: var(--leading-ui);
-  color: var(--state-done);
-}
-
-.steps {
-  margin: var(--space-6) 0;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  position: relative;
-  display: grid;
-  gap: var(--space-1);
-  padding: 0 0 var(--space-4) var(--space-8);
-  line-height: var(--leading-ui);
-}
-.steps li:last-child {
-  padding-bottom: 0;
-}
-.steps li::before {
-  content: '';
-  position: absolute;
-  top: 0.25rem;
-  left: 0;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.steps li:last-child::before {
-  background: var(--state-done);
-}
-.steps li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 1.25rem;
-  bottom: 0;
-  left: 0.3125rem;
-  width: 2px;
-  background: var(--separator);
-}
-.steps strong {
-  font-weight: 600;
-}
-.steps span {
-  font-size: var(--text-label);
-  color: var(--label-2);
-}
-
-.parties {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  align-items: center;
   gap: var(--space-4);
-  margin: 0;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--separator);
-  font-size: var(--text-label);
+  min-height: 3rem;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hero-line);
+  background: rgb(255 255 255 / 0.04);
+  color: var(--hero-label);
+  font-size: var(--text-lead);
   line-height: var(--leading-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.parties dt {
-  color: var(--label-2);
-}
-.parties dd {
-  margin: var(--space-1) 0 0;
-  font-weight: 600;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .steps li {
-    animation: arrive 600ms var(--ease-out) backwards;
-  }
-  .steps li:nth-child(1) { animation-delay: 200ms; }
-  .steps li:nth-child(2) { animation-delay: 700ms; }
-  .steps li:nth-child(3) { animation-delay: 1200ms; }
-  .steps li:nth-child(4) { animation-delay: 1700ms; }
-  @keyframes arrive {
-    from { opacity: 0; transform: translateY(8px); }
-  }
+.caption:hover {
+  border-color: var(--hero-label);
+  background: rgb(255 255 255 / 0.08);
 }
 
-@container (max-width: 58.5rem) {
-  .wave {
-    inset: auto 0 0;
-    height: 20rem;
-  }
+.captionMuted {
+  color: var(--hero-label-2);
+}
+
+.captionIcon {
+  margin-left: auto;
+}
+
+/* The name in giant letters, cut by the bottom of the frame */
+.giant {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--space-8);
+  font-size: var(--text-giant);
+  font-weight: 200;
+  line-height: 0.74;
+  letter-spacing: 0;
+  color: rgb(241 241 238 / 0.82);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 68rem) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
+    justify-items: start;
     gap: var(--space-12);
-    padding: var(--space-24) var(--space-6) var(--space-12);
+    padding: var(--space-30) var(--space-6) var(--space-24);
   }
-  .card {
+  .orbit {
+    justify-self: center;
+    width: min(70vw, 20rem);
+  }
+  .side {
+    justify-self: stretch;
     width: 100%;
-    max-width: 28rem;
-  }
-}
-
-/* Phones: a shorter card, so the payment is visible on the first screen. */
-@container (max-width: 42.5rem) {
-  .grid {
-    gap: var(--space-8);
-    padding: var(--space-24) var(--space-4) var(--space-12);
-  }
-  .title,
-  .lead {
-    margin-top: var(--space-4);
-  }
-  .lead {
-    font-size: var(--text-body);
-  }
-  .actions {
-    margin-top: var(--space-6);
+    max-width: 24rem;
   }
   .card {
-    max-width: none;
-    padding: var(--space-4);
-    border-radius: var(--radius-card);
+    display: none;
   }
 }
 
-/* Very large text on a phone. */
-@container (max-width: 17rem) {
-  .title {
-    font-size: 2rem;
+/* Phones: keep the hero to about one screen. Tighter spacing, a smaller circle, and no side caption
+   (the closing call to action links the customer view). */
+@media (max-width: 44rem) {
+  .grid {
+    align-content: center;
+    gap: var(--space-8);
+    padding: var(--space-24) var(--space-5) var(--space-20);
   }
-  .amount {
-    font-size: 1.75rem;
-    white-space: normal;
+  .lead {
+    margin-top: var(--space-5);
+  }
+  /* The two calls to action share one row, splitting it evenly. */
+  .actions {
+    flex-wrap: nowrap;
+    margin-top: var(--space-8);
+  }
+  .actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding-inline: var(--space-4);
+    white-space: nowrap;
+  }
+  .orbit {
+    width: min(48vw, 11rem);
+  }
+  .ringLine {
+    width: 122%;
+  }
+  .side {
+    display: none;
+  }
+}
+
+/* The smallest phones (320px): a smaller label keeps both calls to action on one row. */
+@media (max-width: 22.5rem) {
+  .actions > * {
+    padding-inline: var(--space-3);
+    font-size: var(--text-callout);
   }
 }

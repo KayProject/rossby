@@ -40,7 +40,7 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
   )
 }
 
-// App screens use the plain footer. The landing page passes `legal={legalLinks}` to add the link columns.
+// App screens use the plain footer. Legal pages pass `legal={legalLinks}` to add the link columns.
 export function Footer({ legal, project }: { legal?: FooterLink[]; project?: FooterLink[] }) {
   const copyright = (
     <p className={styles.copyright}>
@@ -58,7 +58,7 @@ export function Footer({ legal, project }: { legal?: FooterLink[]; project?: Foo
       <div className={styles.top}>
         <div className={styles.lead}>
           <Logo height={32} />
-          <p className={`serif ${styles.tagline}`}>Money that arrives without a name gets a safe way home.</p>
+          <p className={`serif ${styles.tagline}`}>Return or credit payments that arrive without a customer number.</p>
         </div>
         <nav className={styles.columns} aria-label="Footer">
           <Column title="Product" links={product} />

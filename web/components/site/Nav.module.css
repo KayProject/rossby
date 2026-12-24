@@ -62,12 +62,6 @@
 }
 .link:hover { background: color-mix(in srgb, var(--label) 6%, transparent); }
 
-/* The bar sits on the dark hero, so its focus ring is light. */
-.onDark { --focus: var(--hero-label); --pill-ring: var(--hero-label); }
-.onDark .link { color: var(--hero-label); }
-.onDark .link:hover { background: rgb(255 255 255 / 0.08); }
-.onDark :global(.pill) { --pill-bg: var(--hero-label); --pill-fg: var(--hero-bg); }
-
 @container (max-width: 52rem) {
   .links { display: none; }
 }
@@ -87,5 +81,4 @@
 /* Over the inset hero frame, the 16px side padding is measured from the frame, not the window. */
 @media (max-width: 78rem) {
   .inner { transition: padding var(--dur-base) var(--ease-out); }
-  .onDark .inner { padding-inline: calc(var(--frame-inset) + var(--gutter)); }
 }

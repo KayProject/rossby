@@ -1,6 +1,7 @@
 @import '../components/kit/pill-button.css';
 @import '../components/kit/select-menu.css';
 @import './tokens.css';
+@import './landing.css';
 
 * { box-sizing: border-box; }
 

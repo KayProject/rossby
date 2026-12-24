@@ -7,10 +7,10 @@ import './globals.css'
 
 // Downloaded at build time and served from our own domain.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap' })
+const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader', display: 'swap', style: ['normal', 'italic'] })
 
-const description = 'Money that arrives without a name gets a safe way home.'
-const share = { url: '/og.png', width: 1200, height: 630, alt: `Rossby. ${description}` }
+const description = 'Rossby returns or credits Stellar payments that arrive without a customer number.'
+const share = { url: '/og.png', width: 1200, height: 630, alt: 'Rossby' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://127.0.0.1:4320'),
