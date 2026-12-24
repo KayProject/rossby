@@ -195,7 +195,7 @@ The first command shows the cost without sending anything. The second extends ev
 
 ## Limits
 
-Rossby is a testnet project. USDC here is a test dollar issued by the setup script and has no value. The contract has not been audited.
+Rossby is a testnet project. USDC here is a test dollar issued by the setup script and has no value.
 
 ## License
 
