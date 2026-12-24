@@ -27,7 +27,7 @@ const args = (() => {
   try {
     return parseArgs(options).values
   } catch (e) {
-    return fail(`${(e as Error).message}\nUsage: npm run demo -- [--port 4350] [--fresh | --resume] [--name local]`)
+    return fail(`${(e as Error).message}\nUsage: npm run local -- [--port 4350] [--fresh | --resume] [--name local]`)
   }
 })()
 if (args.resume && args.fresh) fail('Choose --resume or --fresh, not both.')
@@ -37,7 +37,7 @@ if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) fail('--port must be
 const URL_ = `http://${HOST}:${PORT}`
 
 const run = (command: string, params: string[]) => {
-  if (spawnSync(command, params, { cwd: ROOT, stdio: 'inherit' }).status !== 0) fail(`${command} ${params.join(' ')} did not finish. Fix the problem above and run npm run demo again.`)
+  if (spawnSync(command, params, { cwd: ROOT, stdio: 'inherit' }).status !== 0) fail(`${command} ${params.join(' ')} did not finish. Fix the problem above and run npm run local again.`)
 }
 if (!existsSync(join(ROOT, 'node_modules/@stellar/stellar-sdk')) || !existsSync(join(ROOT, 'node_modules/next'))) {
   console.log('Installing packages')
@@ -50,7 +50,7 @@ await new Promise<void>((resolve) => {
 })
 
 const path = join(ROOT, 'deployments', `${args.name}.json`)
-const database = process.env.ROSSBY_DB ?? join(ROOT, '.demo/rossby.db')
+const database = process.env.ROSSBY_DB ?? join(ROOT, '.rossby/rossby.db')
 if (args.resume && !existsSync(path)) fail(`There is no deployment at ${path} to resume.`)
 if (args.fresh || !existsSync(path)) {
   console.log('Creating a testnet deployment. This takes about a minute and uses free test money.')
@@ -60,7 +60,7 @@ if (args.fresh || !existsSync(path)) {
   for (const suffix of ['', '-wal', '-shm']) if (existsSync(database + suffix)) renameSync(database + suffix, `${database}.${stamp}${suffix}`)
 } else {
   const d = JSON.parse(readFileSync(path, 'utf8'))
-  const fresh = 'Run npm run demo -- --fresh for a new one.'
+  const fresh = 'Run npm run local -- --fresh for a new one.'
   if (!d.window || !d.payer) fail(`${path} was made for an older contract. ${fresh}`)
   const { deployedAlready, loadKeys } = await import('./stellar.ts')
   if (loadKeys().operator.publicKey() !== d.operator) fail(`The keys on this computer do not belong to ${path}. ${fresh}`)
@@ -70,7 +70,7 @@ if (args.fresh || !existsSync(path)) {
 
 const { custodian } = JSON.parse(readFileSync(path, 'utf8')) as { custodian: string }
 const env = {
-  ...process.env, ROSSBY_DEMO: '1', ROSSBY_CUSTODIANS: process.env.ROSSBY_CUSTODIANS ?? custodian, ROSSBY_ORIGIN: [URL_, process.env.ROSSBY_ORIGIN].filter(Boolean).join(','), ROSSBY_DEPLOYMENT: path, ROSSBY_DB: database,
+  ...process.env, ROSSBY_PRIVATE: '1', ROSSBY_CUSTODIANS: process.env.ROSSBY_CUSTODIANS ?? custodian, ROSSBY_ORIGIN: [URL_, process.env.ROSSBY_ORIGIN].filter(Boolean).join(','), ROSSBY_DEPLOYMENT: path, ROSSBY_DB: database,
   NEXT_TELEMETRY_DISABLED: '1',
 }
 const children: ChildProcess[] = []

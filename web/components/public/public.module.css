@@ -254,7 +254,9 @@
 .payToText { flex: 1 1 16rem; min-width: 0; }
 .payToText .address { margin-top: var(--space-2); }
 .qr { flex: none; width: 12rem; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-control); }
-.demo { display: grid; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--separator); }
+.pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.pay > .form { margin-top: 0; }
+.payMore { display: grid; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--separator); }
 
 .status {
   display: inline-flex;

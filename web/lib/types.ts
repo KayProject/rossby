@@ -25,8 +25,6 @@ export type Deposit = {
   state: DepositState
   arrivedAt: string
   timeline: TimelineStep[]
-  /** On a shared site: another visitor started this, so the demo buttons are not for you. */
-  locked?: true
   unclaimed: null | {
     reason: Reason
     needsId: boolean
@@ -57,8 +55,8 @@ export type Invoice = {
   payTo: string
   createdAt: string
   deposits: Deposit[]
-  /** On a shared site: this browser did not create it. */
-  locked?: true
+  /** Only in the answer to creating it on a shared site: what its creator needs to cancel it. */
+  cancelKey?: string
 }
 
 export type Balance = {
@@ -74,9 +72,8 @@ export type Balance = {
 
 export type Overview = {
   network: 'testnet'
-  /** Set when many visitors use the same demo. */
-  shared?: true
-  demo: boolean
+  /** Many visitors use this copy, so each may approve or hold only what their own wallet sent. */
+  shared: boolean
   collector: string
   intake: string
   treasury: string
@@ -99,4 +96,3 @@ export type ActionRequest = {
   /** Voucher key, for register_custodian. */
   voucher?: string
 }
-export type PayKind = 'customer' | 'no_id' | 'unknown_id' | 'from_exchange' | 'invoice'

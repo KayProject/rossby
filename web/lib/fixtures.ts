@@ -11,7 +11,7 @@ const account = (name: string) => Keypair.fromRawEd25519Seed(sha(name)).publicKe
 const contract = (name: string) => StrKey.encodeContract(sha(name))
 
 const COLLECTOR = contract('collector')
-const [PAYER, EXCHANGE, WALLET] = [account('payer'), account('demo exchange'), contract('smart wallet')]
+const [PAYER, EXCHANGE, WALLET] = [account('payer'), account('exchange'), contract('smart wallet')]
 const WINDOW = 120
 const EXPIRY = 600
 const TOKENS: Token[] = [
@@ -164,11 +164,11 @@ export function cancelInvoice(id: string): Invoice {
 
 const sum = (ds: Deposit[]) => fromUnits(ds.reduce((n, d) => n + toUnits(d.amount), 0n))
 
-export function overview(demo: boolean): Overview {
+export function overview(shared: boolean): Overview {
   const ds = all()
   const count = (...states: DepositState[]) => ds.filter((d) => states.includes(d.state)).length
   return {
-    network: 'testnet', demo, collector: COLLECTOR, intake: account('intake'), treasury: account('treasury'),
+    network: 'testnet', shared, collector: COLLECTOR, intake: account('intake'), treasury: account('treasury'),
     window: WINDOW, expiry: EXPIRY, tokens: TOKENS,
     balances: TOKENS.map((t) => {
       const own = ds.filter((d) => d.token === t.code)

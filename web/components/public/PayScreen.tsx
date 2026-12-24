@@ -1,17 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 import type { Deposit, Invoice, Overview } from '@/lib/types'
 import { useSay } from '@/components/app/Announcer'
 import { CopyButton } from '@/components/app/CopyButton'
-import { PillButton } from '@/components/kit/PillButton'
-import { call, message } from './api'
-import { Field } from './Field'
 import { ExplorerLink } from '@/components/app/Explorer'
 import { day, toUnits } from '@/components/app/format'
-import { amountProblem, decimal, money } from './format'
+import { decimal, money } from './format'
 import { InvoicePill } from './InvoicePill'
+import { MakePayment } from './MakePayment'
 import { ShortId } from '@/components/app/ShortId'
 import { QrCode } from './QrCode'
 import { useLive } from './useLive'
@@ -79,7 +76,11 @@ export function PayScreen({ id }: { id: string }) {
               </div>
             </div>
           )}
-          {payable && overview.data?.demo && <DemoPay key={v.paid} invoice={v} due={due} refresh={live.refresh} />}
+          {payable && overview.data && (
+            <div className={s.payMore}>
+              <MakePayment key={v.paid} overview={overview.data} invoice={{ id: v.id, token: v.token, due: decimal(due) }} onSent={live.refresh} />
+            </div>
+          )}
         </section>
         <div className={s.stack}>
           <section className={s.card} aria-labelledby="received-title">
@@ -125,42 +126,5 @@ function Received({ deposit: d, invoice: v }: { deposit: Deposit; invoice: Invoi
         ? <Link className={s.textLink} href={`/claim/${d.id}`}>See why<span className="visually-hidden"> {money(d.amount, d.token)} was not counted</span></Link>
         : <ExplorerLink tx={d.originalTx}>View<span className="visually-hidden"> the transaction for {money(d.amount, d.token)}</span></ExplorerLink>}
     </li>
-  )
-}
-
-function DemoPay({ invoice: v, due, refresh }: { invoice: Invoice; due: bigint; refresh: () => void }) {
-  const [amount, setAmount] = useState(decimal(due))
-  const [bad, setBad] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const pay = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const problem = amountProblem(amount.trim())
-    setBad(problem)
-    setError(null)
-    if (problem) {
-      document.getElementById('demo-amount')?.focus()
-      return
-    }
-    setBusy(true)
-    try {
-      await call('/api/demo/pay', { kind: 'invoice', invoice: v.id, amount: amount.trim() })
-      setSent(true)
-      refresh()
-    } catch (e) {
-      setError(message(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <form className={s.demo} onSubmit={pay} noValidate>
-      <h3 className={s.cardTitle}>Try it without a wallet</h3>
-      <Field id="demo-amount" label={`Amount in ${v.token}`} aria-required hint="Send less or more to see how that’s handled." inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={bad} />
-      <div className={s.buttons}><PillButton type="submit" busy={busy}>{busy ? 'Paying' : 'Pay from the demo account'}</PillButton></div>
-      <p role="status" className={s.sentNote}>{busy ? 'Sending a test payment. This takes a few seconds.' : sent ? 'Sent. It shows up here once the network confirms it.' : ''}</p>
-      <p role="alert" className={s.error}>{error}</p>
-    </form>
   )
 }

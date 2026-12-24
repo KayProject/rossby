@@ -1,4 +1,4 @@
-export { ActionButton, postJson } from './ActionButton'
+export { ActionButton } from './ActionButton'
 export { AppHeader } from './AppHeader'
 export { ConfirmDialog } from './ConfirmDialog'
 export { CopyButton } from './CopyButton'

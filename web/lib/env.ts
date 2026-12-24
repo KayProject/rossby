@@ -31,9 +31,8 @@ export function root(): string {
 
 export const inRoot = (file: string) => (path.isAbsolute(file) ? file : path.join(/* turbopackIgnore: true */ root(), file))
 
-export const isDemo = () => process.env.ROSSBY_DEMO === '1'
 export const isFixtures = () => process.env.ROSSBY_FIXTURES === '1'
-export const dbPath = () => inRoot(process.env.ROSSBY_DB || '.demo/rossby.db')
+export const dbPath = () => inRoot(process.env.ROSSBY_DB || '.rossby/rossby.db')
 export const pollMs = () => Math.max(1000, Number(process.env.ROSSBY_POLL_MS) || 5000)
 
 const list = (value: string | undefined) => (value ?? '').split(',').map((s) => s.trim()).filter(Boolean)

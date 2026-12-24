@@ -2,17 +2,17 @@
 // Every key comes from ROSSBY_SEED, and the seed also fixes the contract's address, so a restart finds the same contract
 // and reads its records back from the network.
 import { spawn } from 'node:child_process'
-import { createHmac, randomBytes } from 'node:crypto'
+import { createHmac } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage } from 'node:http'
 import { registerHooks } from 'node:module'
 import path from 'node:path'
-import { Asset, Keypair, Operation } from '@stellar/stellar-sdk'
+import { Keypair, Operation } from '@stellar/stellar-sdk'
 import { ROLES, loadKeys, send, server, type Role } from '../../scripts/stellar.ts'
 import { isWebApp } from '../lib/caller.ts'
 import { pollMs } from '../lib/env.ts'
 import { plain, redact } from '../lib/errors.ts'
-import { BROWSER, VISITOR } from '../lib/guard.ts'
+import { VISITOR } from '../lib/guard.ts'
 import { context } from '../lib/service.ts'
 
 registerHooks({
@@ -24,7 +24,6 @@ const NAME = 'hosted'
 const PORT = Number(process.env.PORT || 4330)
 const MAX_BODY = 64 * 1024
 const DAY = 86_400_000
-const COOKIE = 'rossby-browser'
 const env = (name: string): string => {
   const value = process.env[name]
   if (!value) throw new Error(`${name} is not set`)
@@ -33,8 +32,7 @@ const env = (name: string): string => {
 const site = { issuer: env('ROSSBY_SITE_ISSUER'), audience: env('ROSSBY_SITE_AUDIENCE'), project: env('ROSSBY_SITE_PROJECT') }
 const seed = env('ROSSBY_SEED')
 if (seed.length < 32) throw new Error('ROSSBY_SEED must be at least 32 characters')
-process.env.ROSSBY_SHARED = '1'
-process.env.ROSSBY_DEMO = '1'
+delete process.env.ROSSBY_PRIVATE
 process.env.ROSSBY_DEPLOYMENT = path.join(ROOT, 'deployments', `${NAME}.json`)
 env('ROSSBY_ORIGIN')
 
@@ -50,7 +48,7 @@ let problem: string | null = 'starting'
 
 function writeKeys() {
   const keys = Object.fromEntries(ROLES.map((r) => [r, Keypair.fromRawEd25519Seed(derive(`key ${r}`)).secret()]))
-  const file = path.join(ROOT, '.demo/keys.json')
+  const file = path.join(ROOT, '.rossby/keys.json')
   const text = JSON.stringify(keys)
   // Keys made by anything else are never replaced.
   if (existsSync(file) && readFileSync(file, 'utf8') !== text) throw new Error(`${file} holds other keys. Run the hosted service from its own copy.`)
@@ -70,7 +68,7 @@ const script = (name: string, ...args: string[]) => new Promise<void>((done, fai
 
 type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
 type Route = Partial<Record<'GET' | 'POST', Handler>>
-const PATHS = ['overview', 'deposits', 'deposits/[id]', 'invoices', 'invoices/[id]', 'invoices/[id]/cancel', 'actions', 'demo/pay', 'tx/build', 'tx/submit']
+const PATHS = ['overview', 'deposits', 'deposits/[id]', 'invoices', 'invoices/[id]', 'invoices/[id]/cancel', 'actions', 'tx/build', 'tx/pay', 'tx/submit']
 const routes = await Promise.all(PATHS.map(async (p) => ({
   match: new RegExp(`^/api/${p.replace('[id]', '([^/]+)')}$`),
   route: (await import(`../app/api/${p}/route.ts`)) as Route,
@@ -106,13 +104,9 @@ async function answer(req: IncomingMessage): Promise<Response> {
     if (!found || !handler) continue
     const body = method === 'POST' ? await readBody(req) : undefined
     if (body === null) return say(413, { error: 'The request is too large.' })
-    const known = new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{32})(?:;|$)`).exec(req.headers.cookie ?? '')?.[1]
-    const browser = known ?? randomBytes(16).toString('hex')
-    const headers = new Headers({ [VISITOR]: String(req.headers['x-visitor'] ?? 'unknown').slice(0, 64), [BROWSER]: browser })
+    const headers = new Headers({ [VISITOR]: String(req.headers['x-visitor'] ?? 'unknown').slice(0, 64) })
     for (const name of ['origin', 'content-type'] as const) if (req.headers[name]) headers.set(name, req.headers[name]!)
-    const res = await handler(new Request(url, { method, headers, body }), { params: Promise.resolve({ id: decodeURIComponent(found[1] ?? '') }) })
-    if (method === 'POST' && !known) res.headers.append('set-cookie', `${COOKIE}=${browser}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`)
-    return res
+    return handler(new Request(url, { method, headers, body }), { params: Promise.resolve({ id: decodeURIComponent(found[1] ?? '') }) })
   }
   return say(404, { error: 'There is nothing here.' })
 }
@@ -132,21 +126,18 @@ createServer(async (req, res) => {
 // --- upkeep
 
 const XLM_LOW = 4000
-const USDC_LOW = 40_000
-const PAYS: Role[] = ['payer', 'exchange', 'custodian']
 let topUps = 0
 setInterval(() => (topUps = 0), DAY).unref()
 
-// Keeps the demo accounts in test money, from the public faucet and the demo's own test dollar.
+// Keeps the service's own accounts in test XLM for network fees, from the public faucet.
 async function topUp() {
-  const { horizonUrl, tokens } = context().d
+  const { horizonUrl } = context().d
   const keys = loadKeys()
-  const usdc = new Asset('USDC', tokens.find((t) => t.code === 'USDC')!.issuer!)
-  for (const role of ['operator', 'admin', 'intake', ...PAYS] as Role[]) {
+  for (const role of ['operator', 'admin', 'intake'] as Role[]) {
     const id = keys[role].publicKey()
     const res = await fetch(`${horizonUrl}/accounts/${id}`, { signal: AbortSignal.timeout(20_000) })
     if (!res.ok) throw new Error(`the ${role} account could not be read (${res.status})`)
-    const { balances } = (await res.json()) as { balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string }[] }
+    const { balances } = (await res.json()) as { balances: { asset_type: string; balance: string }[] }
     if (Number(balances.find((b) => b.asset_type === 'native')?.balance) < XLM_LOW && topUps < 20) {
       topUps++
       const extra = Keypair.random()
@@ -154,10 +145,6 @@ async function topUp() {
       if (!gift.ok) throw new Error(`the faucet refused (${gift.status})`)
       await send(extra, Operation.accountMerge({ destination: id }))
       log('added test XLM to the', role)
-    }
-    if (PAYS.includes(role) && Number(balances.find((b) => b.asset_code === 'USDC' && b.asset_issuer === usdc.getIssuer())?.balance ?? 0) < USDC_LOW) {
-      await send(keys.issuer, Operation.payment({ destination: id, asset: usdc, amount: '100000' }))
-      log('added test USDC to the', role)
     }
   }
 }

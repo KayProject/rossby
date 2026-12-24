@@ -32,4 +32,4 @@ for (const [label, p] of paid) {
   seen[label] = e?.id
   console.log(label.padEnd(14), p.hash, e ? scValToNative(e.value) : 'NO EVENT', e?.id ?? '')
 }
-writeFileSync('.demo/payments.json', JSON.stringify(seen, null, 2))
+writeFileSync('.rossby/payments.json', JSON.stringify(seen, null, 2))

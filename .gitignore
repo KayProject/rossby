@@ -1,7 +1,7 @@
 .env
 .env.*
 !.env.example
-.demo/
+.rossby/
 node_modules/
 .next/
 target/

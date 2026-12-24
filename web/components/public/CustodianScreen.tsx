@@ -14,7 +14,6 @@ import { money } from './format'
 import { MismatchNotice, PaymentFacts } from './PaymentFacts'
 import { RefundTrack } from './RefundTrack'
 import { SignAction } from './SignAction'
-import type { SignWith } from './signer'
 import { story } from './states'
 import { addressWithNumber, isAccount, isCustomerNumber } from './strkey'
 import { useLive, useNow } from './useLive'
@@ -23,7 +22,6 @@ import s from './public.module.css'
 export function CustodianScreen({ payment }: { payment?: string }) {
   const [hash, setHash] = useState(payment ? findHash(payment) : null)
   const overview = useLive<Overview>('/api/overview', 30000)
-  const demo = overview.data?.demo ?? false
   const find = (next: string) => {
     setHash(next)
     window.history.replaceState(null, '', `/custodian?payment=${next}`)
@@ -41,15 +39,15 @@ export function CustodianScreen({ payment }: { payment?: string }) {
             <h2 id="find-title" className={s.cardTitle}>Find the payment</h2>
             <FindPayment onFind={find} initial={hash ?? ''} verb="Find the payment" />
           </section>
-          {hash && <Found key={hash} hash={hash} demo={demo} overview={overview.data} />}
+          {hash && <Found key={hash} hash={hash} overview={overview.data} />}
         </div>
-        <Register demo={demo} />
+        <Register />
       </div>
     </main>
   )
 }
 
-function Found({ hash, demo, overview }: { hash: string; demo: boolean; overview?: Overview }) {
+function Found({ hash, overview }: { hash: string; overview?: Overview }) {
   const found = useLive<{ deposits: Deposit[] }>(`/api/deposits/${hash}`, 3000)
   const [picked, setPicked] = useState<string | null>(null)
   const all = found.data?.deposits ?? []
@@ -85,12 +83,12 @@ function Found({ hash, demo, overview }: { hash: string; demo: boolean; overview
           </fieldset>
         </section>
       )}
-      {d && <Vouch key={d.id} deposit={d} demo={demo && !d.locked} overview={overview} refresh={found.refresh} />}
+      {d && <Vouch key={d.id} deposit={d} overview={overview} refresh={found.refresh} />}
     </>
   )
 }
 
-function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo: boolean; overview?: Overview; refresh: () => void }) {
+function Vouch({ deposit: d, overview, refresh }: { deposit: Deposit; overview?: Overview; refresh: () => void }) {
   const [number, setNumber] = useState('')
   const [error, setError] = useState<string | null>(null)
   const now = useNow(d.state === 'claimed' || d.state === 'challenged')
@@ -141,7 +139,7 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
               </div>
               <p className={s.hint}>This is your sending account with the customer’s number built in, so it credits like their usual deposit.</p>
             </div>
-            <SignAction prepare={prepare} verb="Confirm customer" demo={demo} onSent={refresh} />
+            <SignAction prepare={prepare} verb="Confirm customer" onSent={refresh} />
             <p className={s.hint}>Sign with the confirming key registered for <ShortId value={d.sender} />.</p>
           </form>
         ) : (
@@ -153,7 +151,7 @@ function Vouch({ deposit: d, demo, overview, refresh }: { deposit: Deposit; demo
             </p>
             {u?.refundTo && <div><p className={s.previewLabel}>{d.state === 'refunded' ? 'The refund went to' : 'The refund goes to'}</p><div className={s.address}><code>{u.refundTo}</code></div></div>}
             {(u?.can.settle || u?.can.expire) && (
-              <SignAction prepare={() => ({ action: u.can.settle ? 'settle' : 'expire', deposit: d.id })} verb="Send the refund now" demo={demo} onSent={refresh} />
+              <SignAction prepare={() => ({ action: u.can.settle ? 'settle' : 'expire', deposit: d.id })} verb="Send the refund now" onSent={refresh} />
             )}
           </div>
         )}
@@ -173,12 +171,11 @@ function usePause(text: string, ms = 800): string {
   return settled
 }
 
-function Register({ demo }: { demo: boolean }) {
+function Register() {
   const [key, setKey] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const prepare = (using: SignWith): ActionRequest | null => {
+  const prepare = (): ActionRequest | null => {
     setError(null)
-    if (using === 'demo') return { action: 'register_custodian' }
     const voucher = key.trim()
     const bad = !voucher ? 'Enter the key’s public address.' : !isAccount(voucher) ? 'That isn’t a complete account address. It starts with G and has 56 characters.' : null
     setError(bad)
@@ -197,15 +194,15 @@ function Register({ demo }: { demo: boolean }) {
         <Field
           id="voucher-key"
           label="Confirming key"
-          aria-required={!demo}
+          aria-required
           hint="Its public address, starting with G."
           value={key}
           onChange={(e) => setKey(e.target.value)}
           error={error}
           code
         />
-        <SignAction prepare={prepare} verb="Register key" demo={demo} sent="Sent. The key can confirm customers once the network confirms it." />
-        <p className={s.hint}>Sign with the account your payments are sent from.{demo && ' The demo account registers its own confirming key, so you can leave the field empty.'}</p>
+        <SignAction prepare={prepare} verb="Register key" sent="Sent. The key can confirm customers once the network confirms it." />
+        <p className={s.hint}>Sign with the account your payments are sent from.</p>
       </form>
     </section>
   )

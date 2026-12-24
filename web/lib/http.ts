@@ -1,10 +1,9 @@
-import { allowedOrigins, isDemo } from './env.ts'
+import { allowedOrigins } from './env.ts'
 import { ApiError, ChainError, ContractError, plain, redact } from './errors.ts'
-import type { Action, ActionRequest, PayKind } from './types.ts'
+import type { Action, ActionRequest } from './types.ts'
 
 const MAX_BODY = 64 * 1024
 export const ACTIONS: Action[] = ['claim', 'credit', 'register_custodian', 'vouch', 'challenge', 'approve', 'settle', 'expire']
-export const PAY_KINDS: PayKind[] = ['customer', 'no_id', 'unknown_id', 'from_exchange', 'invoice']
 
 export const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
@@ -23,12 +22,6 @@ export async function answer(run: () => unknown): Promise<Response> {
 
 export function checkOrigin(req: Request): void {
   if (!allowedOrigins().includes(req.headers.get('origin') ?? '')) throw new ApiError(403, 'This request came from another site.')
-}
-
-// Routes that use the server's own keys.
-export function checkDemo(req: Request): void {
-  checkOrigin(req)
-  if (!isDemo()) throw new ApiError(403, 'This is only available in the demo.')
 }
 
 export async function body(req: Request): Promise<Record<string, unknown>> {

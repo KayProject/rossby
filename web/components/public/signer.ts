@@ -3,17 +3,16 @@ import { call } from './api'
 import { signOnPhone } from './phone'
 import { currentAccount, readBalance, refuse, walletVia } from './wallet'
 
-export type SignWith = 'wallet' | 'demo'
-
 const TESTNET = 'Test SDF Network ; September 2015'
 const cut = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`
 
-async function withWallet(request: ActionRequest, required?: string): Promise<string> {
+// Asks the server to prepare a transaction, the wallet to sign it, and the server to send it.
+async function withWallet(url: string, request: object, required?: string): Promise<string> {
   const account = await currentAccount()
   if (required && account !== required) {
     throw new Error(`Varial is showing ${cut(account)}. Switch to ${cut(required)} and try again.`)
   }
-  const build = async () => (await call<{ xdr: string }>('/api/tx/build', { ...request, account })).xdr
+  const build = async () => (await call<{ xdr: string }>(url, { ...request, account })).xdr
   const signed = walletVia() === 'phone' ? await signOnPhone(build) : await withExtension(await build(), account)
   const { hash } = await call<{ hash: string }>('/api/tx/submit', { xdr: signed })
   void readBalance()
@@ -30,8 +29,8 @@ async function withExtension(xdr: string, account: string): Promise<string> {
   return signed.signedTxXdr
 }
 
-/** Runs one collector action, signed by the person's wallet or by the demo account. */
-export async function sign(request: ActionRequest, using: SignWith, required?: string): Promise<void> {
-  if (using === 'demo') await call('/api/actions', { ...request, as: 'demo' })
-  else await withWallet(request, required)
-}
+/** Runs one step on a payment, signed by the person's wallet. */
+export const sign = (request: ActionRequest, required?: string) => withWallet('/api/tx/build', request, required)
+
+/** Pays from the person's wallet, and returns the transaction. */
+export const pay = (payment: { token: string; amount: string; number?: string }) => withWallet('/api/tx/pay', payment)

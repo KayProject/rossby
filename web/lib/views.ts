@@ -60,11 +60,11 @@ export function invoiceView(db: Db, d: Deployment, i: InvoiceRow): Invoice {
   }
 }
 
-export function overviewView(db: Db, d: Deployment, demo: boolean): Overview {
+export function overviewView(db: Db, d: Deployment, shared: boolean): Overview {
   const states = Object.fromEntries(db.all<{ state: DepositState; n: number }>('SELECT state, count(*) AS n FROM deposits GROUP BY state').map((r) => [r.state, r.n]))
   const saved = db.get<TokenBalance[]>('balances') ?? []
   return {
-    network: 'testnet', demo, collector: d.collector, intake: d.intake, treasury: d.treasury, window: d.window, expiry: d.expiry,
+    network: 'testnet', shared, collector: d.collector, intake: d.intake, treasury: d.treasury, window: d.window, expiry: d.expiry,
     tokens: d.tokens.map(({ code, contract, issuer, limit }) => ({ code, contract, issuer, limit })),
     balances: d.tokens.map((t) => saved.find((b) => b.token === t.code) ?? {
       token: t.code, balance: '0', held: '0', parked: '0', unmatched: '0', waiting: '0', ok: false, problem: 'The balance has not been checked yet.',

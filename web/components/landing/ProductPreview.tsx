@@ -31,7 +31,7 @@ function example(now: number): Example {
     overview: {
       loading: false,
       data: {
-        network: 'testnet', demo: false, collector: '', intake: '', treasury: '', window: 86_400, expiry: 2_592_000, tokens: [], paused: false,
+        network: 'testnet', shared: true, collector: '', intake: '', treasury: '', window: 86_400, expiry: 2_592_000, tokens: [], paused: false,
         balances: [
           { token: 'USDC', balance: '250', held: '250', parked: '250', unmatched: '0', waiting: '0', ok: true, problem: null },
           { token: 'XLM', balance: '80', held: '80', parked: '80', unmatched: '0', waiting: '0', ok: true, problem: null },

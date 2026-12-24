@@ -100,26 +100,30 @@ a.amount:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
 /* Lines the copy mark up with the edge; its hit region stays 44px. */
 .facts dd button { margin-right: calc(-1 * var(--space-3)); }
 
-/* Demo form */
-.form { display: grid; gap: var(--space-4); justify-items: start; margin-top: var(--space-4); }
-.field { display: grid; gap: var(--space-2); width: 100%; }
-.field label { font-size: var(--text-label); font-weight: 500; }
-.fieldNote { font-size: var(--text-label); color: var(--label-2); }
-.fieldError { font-size: var(--text-label); line-height: 1.45; color: var(--state-failed); }
-.input {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--label);
-  font: inherit;
+/* Payment form */
+.toPay {
+  display: none;
+  align-items: center;
+  min-height: var(--target-min);
+  margin-bottom: var(--space-3);
+  font-weight: 500;
+  color: var(--accent);
+  text-underline-offset: 4px;
 }
-.input::placeholder { color: var(--label-2); opacity: 1; }
-.input[aria-invalid='true'] { border-color: var(--state-failed); }
-.sent { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); font-size: var(--text-label); }
-.sent:not(:empty) { margin-top: var(--space-3); }
+@media (max-width: 60rem) { .toPay { display: inline-flex; } }
+.pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
+.payMore summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--target-min);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.payMore > :not(summary) { margin-top: var(--space-3); }
+.fieldError { font-size: var(--text-label); line-height: 1.45; color: var(--state-failed); }
 
 /* One payment */
 .back {

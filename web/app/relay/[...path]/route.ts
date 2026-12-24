@@ -3,7 +3,7 @@ import { json } from '@/lib/http'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
 
-const PASSED = ['content-type', 'origin', 'cookie']
+const PASSED = ['content-type', 'origin']
 
 // Hands an API request to the hosted service, so browsers only ever talk to this site.
 async function relay(req: Request, ctx: { params: Promise<{ path: string[] }> }): Promise<Response> {
@@ -19,8 +19,6 @@ async function relay(req: Request, ctx: { params: Promise<{ path: string[] }> })
       method: req.method, headers, body: req.method === 'POST' ? await req.text() : undefined, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(110_000),
     })
     const out = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' })
-    const cookie = res.headers.get('set-cookie')
-    if (cookie) out.set('set-cookie', cookie)
     // The host answers with its own page while the service restarts.
     if (!/json/.test(res.headers.get('content-type') ?? '')) return json({ error: 'Rossby is starting up. This can take a minute.' }, 503)
     return new Response(await res.text(), { status: res.status, headers: out })

@@ -4,39 +4,34 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { Deposit, Overview } from '@/lib/types'
 import { announce } from '@/components/app/Announcer'
-import { CopyButton } from '@/components/app/CopyButton'
 import { ShortId } from '@/components/app/ShortId'
 import { StatePill } from '@/components/app/StatePill'
 import { day, formatAmount } from '@/components/app/format'
-import { PillButton } from '@/components/kit/PillButton'
 import { message } from './api'
 import { money } from './format'
 import { useLive } from './useLive'
 import { ConnectWallet, useConnect } from './ConnectWallet'
+import { GetXlm, PayFromWallet } from './MakePayment'
 import { usePhoneReady } from './PhoneLink'
-import { disconnectWallet, fundWallet, useWallet } from './wallet'
+import { disconnectWallet, useWallet } from './wallet'
 import s from './public.module.css'
 
 // Connects a wallet, fills an empty test account, and lists the payments it sent that nobody could match.
 export function WalletCard() {
   const wallet = useWallet()
   const overview = useLive<Overview>('/api/overview', 30000)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // A change in the wallet settles whatever went wrong before it.
   useEffect(() => setError(null), [wallet.address, wallet.testnet])
   const phoneReady = usePhoneReady()
   const connecting = useConnect('Wallet connected.', setError)
   const run = async (work: () => Promise<unknown>, done: string) => {
-    setBusy(true)
     setError(null)
     try {
       await work()
       announce(done)
     } catch (e) {
       setError(message(e))
-    } finally {
-      setBusy(false)
     }
   }
   const ready = wallet.address && wallet.testnet
@@ -68,21 +63,13 @@ export function WalletCard() {
             {wallet.via === 'phone' ? 'Connected from your phone: ' : 'Connected: '}<ShortId value={wallet.address!} />
             {wallet.xlm !== null && !empty && `, with ${formatAmount(wallet.xlm)} test XLM`}
           </p>
-          {empty && (
-            <div className={s.walletRow}>
-              <PillButton onClick={() => run(fundWallet, 'Test XLM added.')} busy={busy}>{busy ? 'Adding test XLM' : 'Get free test XLM'}</PillButton>
-              <p className={s.hint}>This account is empty. Test XLM is free, only works on testnet and has no value.</p>
-            </div>
-          )}
+          {empty && <GetXlm />}
           <Sent sender={wallet.address!} />
-          {overview.data?.demo && !empty && (
-            <div className={s.demo}>
-              <h3 className={s.cardTitle}>Try it with this wallet</h3>
-              <p>In Varial, send a few XLM to this address and leave the memo empty. The payment shows up above in under a minute.</p>
-              <div className={s.address}>
-                <code>{overview.data.intake}</code>
-                <CopyButton value={overview.data.intake} label="Copy the test address" />
-              </div>
+          {overview.data && !empty && (
+            <div className={s.payMore}>
+              <h3 className={s.cardTitle}>No payment to find yet?</h3>
+              <PayFromWallet intake={overview.data.intake} />
+              <Link className={s.textLink} href="/operator#pay">Make a payment on this site</Link>
             </div>
           )}
         </>

@@ -1,12 +1,11 @@
 import { ApiError } from './errors.ts'
 
-// Rules for a site many people share: how much one visitor may do in an hour, and whose payment is whose.
-// Outside that setting (ROSSBY_SHARED=1) nothing here applies.
-export const isShared = () => process.env.ROSSBY_SHARED === '1'
+// Rules for a site many people share: what the operator's keys do for a visitor, and how much one visitor may do in an hour.
+// They hold unless ROSSBY_PRIVATE=1 says that everyone who can open this copy may act as the operator.
+export const isShared = () => process.env.ROSSBY_PRIVATE !== '1'
 
 /** Set by the hosted service itself, never taken from outside. */
 export const VISITOR = 'x-rossby-visitor'
-export const BROWSER = 'x-rossby-browser'
 
 const HOUR = 3_600_000
 const KEEP = 5000
@@ -33,7 +32,6 @@ export class Limit {
 
 // Per visitor, then for everyone together.
 const limits = {
-  pay: [new Limit(20), new Limit(200)],
   invoice: [new Limit(10), new Limit(100)],
   act: [new Limit(60), new Limit(600)],
   wallet: [new Limit(120), new Limit(1200)],
@@ -43,25 +41,8 @@ export function spend(kind: keyof typeof limits, req: Request): void {
   if (!isShared()) return
   const who = req.headers.get(VISITOR) ?? 'unknown'
   const [each, all] = limits[kind]
-  if (!each.has(who)) throw new ApiError(429, 'You’ve reached this demo’s hourly limit. Try again a little later.')
-  if (!all.has('all')) throw new ApiError(429, 'This demo is very busy right now. Try again a little later.')
+  if (!each.has(who)) throw new ApiError(429, 'You’ve reached the hourly limit. Try again later.')
+  if (!all.has('all')) throw new ApiError(429, 'Rossby is busy right now. Try again later.')
   each.add(who)
   all.add('all')
-}
-
-// Which browser started a payment (by its transaction) or an invoice (by its number). Forgotten on a restart.
-const owners = new Map<string, string>()
-
-export function own(key: string, req: Request): void {
-  const browser = req.headers.get(BROWSER)
-  if (!isShared() || !browser || owners.has(key)) return
-  owners.set(key, browser)
-  if (owners.size > KEEP) owners.delete(owners.keys().next().value!)
-}
-
-/** `unknown` is the answer for something with no known owner. */
-export function mayUse(key: string, req: Request, unknown: boolean): boolean {
-  if (!isShared()) return true
-  const owner = owners.get(key)
-  return owner === undefined ? unknown : owner === req.headers.get(BROWSER)
 }

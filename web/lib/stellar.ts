@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { Account, Address, BASE_FEE, Contract, Keypair, Networks, StrKey, Transaction, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from '@stellar/stellar-sdk'
+import { Account, Address, Asset, BASE_FEE, Contract, Keypair, Networks, Operation, StrKey, Transaction, TransactionBuilder, extractBaseAddress, nativeToScVal, rpc, scValToNative, xdr } from '@stellar/stellar-sdk'
 import type { Chain, ChainEvent, ChainInvoice, DepositRecord, EventPage, Position, Read, Receipt, Role, Sent, Unclaimed } from './chain.ts'
 import type { Db } from './db.ts'
-import { inRoot, type Deployment } from './env.ts'
-import { ChainError, ContractError, redact } from './errors.ts'
+import { inRoot, type Deployment, type DeploymentToken } from './env.ts'
+import { ApiError, ChainError, ContractError, redact } from './errors.ts'
 import { history } from './history.ts'
 import { inTurn } from './queue.ts'
 
@@ -70,7 +70,7 @@ async function rpcCall<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run()
   } catch (e) {
-    if (e instanceof ChainError || e instanceof ContractError) throw e
+    if (e instanceof ApiError || e instanceof ChainError || e instanceof ContractError) throw e
     const m = e as { code?: number; message?: string }
     throw new ChainError('The Stellar network did not answer. This will be tried again.', { cause: redact(`${m.code ?? ''} ${m.message ?? String(e)}`) })
   }
@@ -92,12 +92,12 @@ export class StellarChain implements Chain {
     this.db = db
   }
 
-  // Secret keys are read from .demo/ only when something has to be signed.
+  // Secret keys are read from .rossby/ only when something has to be signed.
   key(role: Role): Keypair {
     if (!this.keys) {
       let saved: Record<string, string>
       try {
-        saved = JSON.parse(readFileSync(/* turbopackIgnore: true */ inRoot('.demo/keys.json'), 'utf8'))
+        saved = JSON.parse(readFileSync(/* turbopackIgnore: true */ inRoot('.rossby/keys.json'), 'utf8'))
       } catch {
         throw new ChainError('The signing keys are not set up on this server.')
       }
@@ -215,18 +215,6 @@ export class StellarChain implements Chain {
     return this.sign(role, operation(this.d.collector, fn, args))
   }
 
-  // A payment from one of the demo accounts. `to` may carry a customer or invoice number.
-  async pay(role: Role, token: string, to: string, amount: bigint): Promise<Sent> {
-    const from = this.key(role).publicKey()
-    try {
-      return await this.sign(role, new Contract(token).call('transfer', encode('address', from), encode('address', to), encode('i128', amount)))
-    } catch (e) {
-      // The refusal comes from the token, so the collector's error words do not apply.
-      if (e instanceof ContractError) throw new ChainError('The demo account could not make this payment. It may not have enough of this token.')
-      throw e
-    }
-  }
-
   private sign(role: Role, op: xdr.Operation): Promise<Sent> {
     const key = this.key(role)
     return inTurn(this.db, key.publicKey(), () => rpcCall(async () => {
@@ -262,6 +250,17 @@ export class StellarChain implements Chain {
   build = (account: string, fn: string, args: unknown[]) =>
     rpcCall(async () => (await this.prepare(account, operation(this.d.collector, fn, args), 300)).toXDR())
 
+  // An ordinary Stellar payment, ready to sign.
+  buildPayment = (account: string, to: string, token: DeploymentToken, amount: string) =>
+    rpcCall(async () => {
+      const source = await this.server.getAccount(account).catch((e: Error) => {
+        if (/not found/i.test(e.message)) throw new ApiError(409, 'This account is empty. Get free test XLM first.')
+        throw e
+      })
+      return new TransactionBuilder(source, { fee: FEE, networkPassphrase: PASSPHRASE })
+        .addOperation(Operation.payment({ destination: to, asset: assetOf(token), amount })).setTimeout(300).build().toXDR()
+    })
+
   async submit(tx: Transaction): Promise<Sent> {
     return rpcCall(async () => {
       const sent = await this.server.sendTransaction(tx)
@@ -286,6 +285,21 @@ export class StellarChain implements Chain {
 }
 
 const endOf = (ledger: number) => `${((BigInt(ledger) << 32n) + 0xffffffffn).toString().padStart(19, '0')}-4294967295`
+
+const assetOf = (t: DeploymentToken) => (t.issuer ? new Asset(t.code, t.issuer) : Asset.native())
+
+// Accepts a signed transaction only when it is exactly one payment to `to`, in a token we take.
+export function readPayment(text: string, to: string, tokens: DeploymentToken[]): Transaction | null {
+  try {
+    const tx = TransactionBuilder.fromXDR(text, PASSPHRASE)
+    if (!(tx instanceof Transaction) || tx.operations.length !== 1 || tx.signatures.length === 0) return null
+    const [op] = tx.operations
+    if (op.type !== 'payment' || !tokens.some((t) => assetOf(t).equals(op.asset))) return null
+    return (op.destination.startsWith('M') ? extractBaseAddress(op.destination) : op.destination) === to ? tx : null
+  } catch {
+    return null
+  }
+}
 
 // Accepts a signed transaction only when it is exactly one allowed call to the collector.
 export function readSubmission(text: string, collector: string, allowed: Set<string>): { tx: Transaction; fn: string; args: unknown[] } | null {

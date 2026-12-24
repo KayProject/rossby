@@ -11,10 +11,10 @@ import { isCustomerNumber } from './strkey'
 import s from './public.module.css'
 
 type Choice = 'refund' | 'credit'
-type Props = { deposit: Deposit; demo: boolean; onSent: () => void }
+type Props = { deposit: Deposit; onSent: () => void }
 
 /** The one thing to do now, or nothing when there is only waiting. */
-export function NextStep({ deposit: d, demo, onSent }: Props) {
+export function NextStep({ deposit: d, onSent }: Props) {
   const u = d.unclaimed
   if (!u) return null
   const act = (action: ActionRequest['action']) => () => ({ action, deposit: d.id })
@@ -24,7 +24,7 @@ export function NextStep({ deposit: d, demo, onSent }: Props) {
     return (
       <div className={s.step}>
         <p>Any account can send this step, and the money only goes {u.refundTo ? 'to your account at the exchange' : 'to the account that paid'}.</p>
-        <SignAction key={action} prepare={act(action)} verb="Send the refund now" demo={demo} onSent={onSent} />
+        <SignAction key={action} prepare={act(action)} verb="Send the refund now" onSent={onSent} />
       </div>
     )
   }
@@ -33,18 +33,18 @@ export function NextStep({ deposit: d, demo, onSent }: Props) {
     return (
       <details className={s.more}>
         <summary>Change this request</summary>
-        <Choose deposit={d} demo={demo} onSent={onSent} />
+        <Choose deposit={d} onSent={onSent} />
       </details>
     )
   }
-  return <Choose deposit={d} demo={demo} onSent={onSent} />
+  return <Choose deposit={d} onSent={onSent} />
 }
 
-function Choose({ deposit: d, demo, onSent }: Props) {
+function Choose({ deposit: d, onSent }: Props) {
   const u = d.unclaimed!
   const [choice, setChoice] = useState<Choice>(u.creditTo ? 'credit' : 'refund')
   const canRefund = u.can.claim || u.needsId
-  if (!u.can.credit) return canRefund ? <Refund deposit={d} demo={demo} onSent={onSent} /> : null
+  if (!u.can.credit) return canRefund ? <Refund deposit={d} onSent={onSent} /> : null
 
   const option = (value: Choice, title: string, note: string) => (
     <label className={s.option}>
@@ -60,13 +60,13 @@ function Choose({ deposit: d, demo, onSent }: Props) {
         {option('credit', 'Use it for my account or invoice', 'It counts as if you had sent it with the right number.')}
       </fieldset>
       {choice === 'refund'
-        ? <Refund deposit={d} demo={demo} onSent={onSent} />
-        : <Credit deposit={d} demo={demo} onSent={onSent} />}
+        ? <Refund deposit={d} onSent={onSent} />
+        : <Credit deposit={d} onSent={onSent} />}
     </div>
   )
 }
 
-function Refund({ deposit: d, demo, onSent }: Props) {
+function Refund({ deposit: d, onSent }: Props) {
   const u = d.unclaimed!
   if (u.needsId) {
     const path = `/custodian?payment=${d.originalTx}`
@@ -89,12 +89,12 @@ function Refund({ deposit: d, demo, onSent }: Props) {
   return (
     <div className={s.step}>
       <p>Sign with <ShortId value={d.sender} />, the account that sent it. The refund goes back to that same account.</p>
-      <SignAction prepare={() => ({ action: 'claim', deposit: d.id })} required={d.sender} verb="Send it back" demo={demo} onSent={onSent} />
+      <SignAction prepare={() => ({ action: 'claim', deposit: d.id })} required={d.sender} verb="Send it back" onSent={onSent} />
     </div>
   )
 }
 
-function Credit({ deposit: d, demo, onSent }: Props) {
+function Credit({ deposit: d, onSent }: Props) {
   const [number, setNumber] = useState(d.unclaimed?.creditTo ?? '')
   const [error, setError] = useState<string | null>(null)
   const prepare = (): ActionRequest | null => {
@@ -121,7 +121,7 @@ function Credit({ deposit: d, demo, onSent }: Props) {
         Sign with <ShortId value={d.sender} />, the account that sent it.
         {d.unclaimed?.needsId && ' If you paid from an exchange, that account belongs to the exchange, so choose “Send it back” instead.'}
       </p>
-      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" demo={demo} onSent={onSent} sent="Signed and sent. We’ll match the number next." />
+      <SignAction prepare={prepare} required={d.sender} verb="Use my payment" onSent={onSent} sent="Signed and sent. We’ll match the number next." />
     </form>
   )
 }

@@ -11,7 +11,7 @@ import {
 const { values: args } = parseArgs({
   options: {
     name: { type: 'string', default: 'local' },
-    // Demo settings. A live service would use a day and thirty days.
+    // Short times for trying it out. A live service would use a day and thirty days.
     window: { type: 'string', default: '120' },
     expiry: { type: 'string', default: '600' },
     // Refunds at or above these amounts need approval.
@@ -128,8 +128,8 @@ await main(async () => {
     transactions,
   }
   if (existsSync(path)) {
-    const kept = join(ROOT, '.demo', `${args.name}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`)
-    mkdirSync(join(ROOT, '.demo'), { recursive: true })
+    const kept = join(ROOT, '.rossby', `${args.name}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`)
+    mkdirSync(join(ROOT, '.rossby'), { recursive: true })
     copyFileSync(path, kept)
     console.log('previous deployment file kept at', kept)
   }

@@ -6,7 +6,7 @@ import type { Deposit, Overview } from '@/lib/types'
 import { useSay } from '@/components/app/Announcer'
 import { Spoken } from '@/components/app/Spoken'
 import { StatePill } from '@/components/app/StatePill'
-import { reasonText, shortId } from '@/components/app/format'
+import { duration, reasonText, shortId } from '@/components/app/format'
 import { usePageTitle } from '@/components/app/usePageTitle'
 import { money } from './format'
 import { NextStep } from './NextStep'
@@ -20,7 +20,6 @@ export function ClaimScreen({ id }: { id: string }) {
   const found = useLive<{ deposits: Deposit[] }>(`/api/deposits/${encodeURIComponent(id)}`, 3000)
   const overview = useLive<Overview>('/api/overview', 30000)
   const deposits = found.data?.deposits ?? []
-  const demo = overview.data?.demo ?? false
 
   const only = deposits.length === 1 ? deposits[0] : null
   const missing = found.missing || (!!found.data && deposits.length === 0)
@@ -39,7 +38,7 @@ export function ClaimScreen({ id }: { id: string }) {
     )
   }
   if (deposits.length > 1) return <Pick deposits={deposits} />
-  return <One deposit={deposits[0]} overview={overview.data} demo={demo && !deposits[0].locked} refresh={found.refresh} error={found.error} />
+  return <One deposit={deposits[0]} overview={overview.data} refresh={found.refresh} error={found.error} />
 }
 
 function NotFound({ id }: { id: string }) {
@@ -84,7 +83,7 @@ function Pick({ deposits }: { deposits: Deposit[] }) {
   )
 }
 
-function One({ deposit: d, overview, demo, refresh, error }: { deposit: Deposit; overview?: Overview; demo: boolean; refresh: () => void; error?: string }) {
+function One({ deposit: d, overview, refresh, error }: { deposit: Deposit; overview?: Overview; refresh: () => void; error?: string }) {
   const now = useNow(d.state === 'claimed' || d.state === 'challenged')
   const told = story(d, now)
   const [mismatch, setMismatch] = useState(false)
@@ -102,9 +101,9 @@ function One({ deposit: d, overview, demo, refresh, error }: { deposit: Deposit;
             </div>
             <p className={s.lead}><Spoken seen={told.body} heard={story(d, now, true).body} /></p>
             {told.key === 'credit-refused' && d.error && <p className={s.error} role="alert">{d.error}</p>}
-            <NextStep key={`${d.id}-${told.key}`} deposit={d} demo={demo} onSent={refresh} />
-            {demo && overview && (told.key === 'claimed' || told.key === 'parked') && (
-              <p className={s.hint}>Demo setting: the waiting time is {overview.window} seconds here. The normal setting is 24 hours.</p>
+            <NextStep key={`${d.id}-${told.key}`} deposit={d} onSent={refresh} />
+            {overview && (told.key === 'claimed' || told.key === 'parked') && (
+              <p className={s.hint}>On testnet the waiting time is {duration(overview.window)}. The usual setting is 24 hours.</p>
             )}
           </section>
           <RefundTrack deposit={d} />

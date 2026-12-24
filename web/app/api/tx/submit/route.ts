@@ -11,5 +11,5 @@ export const POST = (req: Request) =>
     checkOrigin(req)
     const xdr = text((await body(req)).xdr, 'The transaction', 50_000)
     spend('wallet', req)
-    return isFixtures() ? fixtures.hash() : service.submit(xdr, req)
+    return isFixtures() ? fixtures.hash() : service.submit(xdr)
   })

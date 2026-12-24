@@ -5,7 +5,7 @@ import { nativeToScVal, Address } from '@stellar/stellar-sdk'
 import { isWebApp } from '../lib/caller.ts'
 import { Db } from '../lib/db.ts'
 import { Engine } from '../lib/engine.ts'
-import { BROWSER, Limit, VISITOR, mayUse, own, spend } from '../lib/guard.ts'
+import { Limit, VISITOR, spend } from '../lib/guard.ts'
 import { history } from '../lib/history.ts'
 import { excessId } from '../lib/match.ts'
 import { addresses, config, setup, unit } from './fake.ts'
@@ -87,26 +87,19 @@ test('records whose events are gone are read back from our own calls', async () 
   assert.deepEqual([left.data.tx, left.data.amount], [tx, 50n])
 })
 
-test('limits count one hour, and what one browser started is closed to others', () => {
+test('limits count one hour for each visitor, and not at all on a private copy', () => {
   const l = new Limit(2)
   l.add('a', 0)
   l.add('a', 1000)
   assert.deepEqual([l.has('a', 2000), l.has('b', 2000), l.has('a', 3_600_001)], [false, true, true])
 
-  const from = (visitor: string, browser: string) => new Request('http://x', { headers: { [VISITOR]: visitor, [BROWSER]: browser } })
-  own('tx0', from('1', 'mine'))
-  assert.equal(mayUse('tx0', from('2', 'theirs'), true), true, 'a private copy has no owners')
-  process.env.ROSSBY_SHARED = '1'
-  try {
-    own('tx1', from('1', 'mine'))
-    own('tx1', from('2', 'theirs'))
-    assert.deepEqual([mayUse('tx1', from('9', 'mine'), false), mayUse('tx1', from('1', 'theirs'), true), mayUse('tx2', from('1', 'x'), false)], [true, false, false])
-    for (let i = 0; i < 10; i++) spend('invoice', from('7', 'a'))
-    assert.throws(() => spend('invoice', from('7', 'b')), /hourly limit/)
-    spend('invoice', from('8', 'a'))
-  } finally {
-    delete process.env.ROSSBY_SHARED
-  }
+  const from = (visitor: string) => new Request('http://x', { headers: { [VISITOR]: visitor } })
+  process.env.ROSSBY_PRIVATE = '1'
+  for (let i = 0; i < 20; i++) spend('invoice', from('7'))
+  delete process.env.ROSSBY_PRIVATE
+  for (let i = 0; i < 10; i++) spend('invoice', from('7'))
+  assert.throws(() => spend('invoice', from('7')), /hourly limit/)
+  spend('invoice', from('8'))
 })
 
 test('only a token Vercel signed for this site is accepted', async () => {

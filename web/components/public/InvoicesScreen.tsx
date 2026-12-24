@@ -14,11 +14,28 @@ import { InvoicePill, invoiceWords } from './InvoicePill'
 import { useLive } from './useLive'
 import s from './public.module.css'
 
+// On a shared site, this browser keeps the keys that cancel the invoices it created.
+const KEYS = 'rossby-invoices'
+function savedKeys(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(KEYS) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+function saveKey(id: string, key: string) {
+  try {
+    localStorage.setItem(KEYS, JSON.stringify({ ...savedKeys(), [id]: key }))
+  } catch {}
+}
+
 export function InvoicesScreen() {
   const list = useLive<{ invoices: Invoice[] }>('/api/invoices', 4000)
   const overview = useLive<Overview>('/api/overview', 30000)
   useNews(useMemo(() => list.data?.invoices.map((v) => ({ id: v.id, name: `Invoice ${v.id}`, word: invoiceWords[v.status] })), [list.data]), false)
   useSay(list.error ?? '')
+  // Read again whenever the list changes, which includes a new invoice.
+  const keys = useMemo(() => (list.data ? savedKeys() : {}), [list.data])
   return (
     <main id="main-content" className={s.main}>
       <h1 className={`serif ${s.title}`}>Invoices</h1>
@@ -35,7 +52,7 @@ export function InvoicesScreen() {
           {list.data?.invoices.length === 0 && <p className={s.lead}>No invoices yet. Create one and it appears here with a link to share.</p>}
           {!!list.data?.invoices.length && (
             <ul role="list" className={s.invoices}>
-              {list.data.invoices.map((v) => <Row key={v.id} invoice={v} refresh={list.refresh} />)}
+              {list.data.invoices.map((v) => <Row key={v.id} invoice={v} cancelKey={keys[v.id]} mine={overview.data?.shared === false || !!keys[v.id]} refresh={list.refresh} />)}
             </ul>
           )}
         </section>
@@ -52,7 +69,7 @@ function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [made, setMade] = useState<Invoice | null>(null)
-  const token = picked || (tokens.includes('USDC') ? 'USDC' : tokens[0] ?? '')
+  const token = picked || (tokens[0] ?? '')
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +83,9 @@ function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens
     }
     setBusy(true)
     try {
-      setMade(await call<Invoice>('/api/invoices', { amount: amount.trim(), token, note: note.trim() }))
+      const v = await call<Invoice>('/api/invoices', { amount: amount.trim(), token, note: note.trim() })
+      if (v.cancelKey) saveKey(v.id, v.cancelKey)
+      setMade(v)
       setAmount('')
       setNote('')
       onCreated()
@@ -99,7 +118,7 @@ function Create({ shared, tokens, failed, onCreated }: { shared: boolean; tokens
   )
 }
 
-function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void }) {
+function Row({ invoice: v, cancelKey, mine, refresh }: { invoice: Invoice; cancelKey?: string; mine: boolean; refresh: () => void }) {
   const [asking, setAsking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
   const [busy, setBusy] = useState(false)
@@ -108,7 +127,7 @@ function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void })
     setBusy(true)
     setError(null)
     try {
-      await call(`/api/invoices/${v.id}/cancel`, {})
+      await call(`/api/invoices/${v.id}/cancel`, { key: cancelKey })
       refresh()
       setAsking(false)
     } catch (e) {
@@ -140,7 +159,7 @@ function Row({ invoice: v, refresh }: { invoice: Invoice; refresh: () => void })
       </p>
       <div className={s.rowActions}>
         <Link className={s.textLink} href={`/pay/${v.id}`}>Payment page<span className="visually-hidden"> for invoice {v.id}</span></Link>
-        {v.status === 'open' && !v.locked && !asking && (
+        {v.status === 'open' && mine && !asking && (
           <button ref={opener} type="button" className={s.textButton} onClick={() => setAsking(true)}>Cancel invoice<span className="visually-hidden"> {v.id}</span></button>
         )}
       </div>

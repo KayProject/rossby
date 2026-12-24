@@ -37,7 +37,7 @@ function ahead(d: Deposit, o?: Overview): Next[] {
         title: u.needsId ? 'The exchange names its customer' : 'The sender asks for it back, or for credit',
         detail: clock,
       },
-      { title: 'Send it back', detail: o ? `${duration(o.window)} after the request${o.demo ? ' (demo setting)' : ''}${u.needsApproval ? ', once approved' : ''}.` : null },
+      { title: 'Send it back', detail: o ? `${duration(o.window)} after the request${o.shared ? ' on testnet' : ''}${u.needsApproval ? ', once approved' : ''}.` : null },
     ]
   }
   if (d.state === 'claimed') return [{ title: u.needsApproval && !u.approved ? 'Approve, then send it back' : 'Send it back', detail: clock }]

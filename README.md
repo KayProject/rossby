@@ -65,24 +65,26 @@ You need Node 24 or later. The contract is already compiled in `contracts/wasm`,
 git clone https://github.com/KayProject/rossby
 cd rossby
 npm install
-npm run demo
+npm run local
 ```
 
-The first run creates testnet accounts, a test dollar and a contract, which takes about a minute. Later runs reuse them. When the terminal says Rossby is running, open http://127.0.0.1:4320. Press Ctrl+C to stop, and use `npm run demo -- --fresh` to start again with a new contract. If port 4320 is taken, choose another with `npm run demo -- --port 4350`.
+The first run creates testnet accounts, a test dollar and a contract, which takes about a minute. Later runs reuse them. When the terminal says Rossby is running, open http://127.0.0.1:4320. Press Ctrl+C to stop, and use `npm run local -- --fresh` to start again with a new contract. If port 4320 is taken, choose another with `npm run local -- --port 4350`.
 
 ### Five-minute walkthrough
 
-1. Open http://127.0.0.1:4320/operator. Under Send a test payment, choose No number and send it.
+You need the [Varial](https://varialwallet.com) browser extension, set to Testnet.
+
+1. Open http://127.0.0.1:4320/operator. Under Make a payment, connect Varial and choose Get free test XLM if the account is empty. Pay 10 XLM and leave the number empty.
 2. Open the payment when it appears in the unclaimed list. Its timeline links to the original transaction, and the page compares the record with that transaction on Stellar.
-3. Choose Open the sender's page, then Send it back and sign with Use the demo account. The demo's waiting period is two minutes.
-4. While that runs, create an invoice at `/invoices` and send another payment with no number, for the invoice's amount. Find it at `/claim`, choose Use it for my account or invoice and enter the invoice number. The invoice changes to paid.
+3. Choose Open the sender's page, then Send it back, and sign. On testnet the waiting period is two minutes.
+4. While that runs, create an invoice in XLM at `/invoices` and make another payment with no number, for the invoice's amount. Find it at `/claim`, choose Use it for my account or invoice and enter the invoice number. The invoice changes to paid.
 5. Return to the first payment. When its waiting period ends the watcher sends the refund by itself, and the timeline links to the refund transaction.
 
-To try an exchange refund, send a payment of the kind From an exchange and confirm its customer at `/custodian`. Unclaimed demo payments go back to their sender by themselves after ten minutes. Exchange payments wait for a customer number or the admin's approval.
+To try an exchange refund, register a confirming key at `/custodian` with the account you will pay from, then make a payment without a number and confirm its customer on the same page. Other unclaimed payments go back to their sender by themselves after ten minutes. Exchange payments wait for a customer number or an approval.
 
-### Use your own wallet
+### Use a phone wallet
 
-`/claim` connects the [Varial](https://varialwallet.com) browser extension, set to Testnet. The Varial phone app can connect too, when the site is served over https, because the app does not sign for plain http pages. Create a free project at [dashboard.walletconnect.com](https://dashboard.walletconnect.com), set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to its id, and add the https address to `ROSSBY_ORIGIN`. A computer then shows a code to scan with the app, and a phone shows a button that opens it.
+The Varial phone app can connect too, when the site is served over https, because the app does not sign for plain http pages. Create a free project at [dashboard.walletconnect.com](https://dashboard.walletconnect.com), set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to its id, and add the https address to `ROSSBY_ORIGIN`. A computer then shows a code to scan with the app, and a phone shows a button that opens it.
 
 ## Tests
 
@@ -97,7 +99,7 @@ To rebuild the contract, install the [Stellar CLI](https://developers.stellar.or
 
 ## Proof on testnet
 
-`npm run verify -- --name testnet` checks the recorded transactions, contract records and refusals below against the public ledger. It needs no keys and sends nothing. Without `--name`, it checks the contract your own demo created.
+`npm run verify -- --name testnet` checks the recorded transactions, contract records and refusals below against the public ledger. It needs no keys and sends nothing. Without `--name`, it checks the contract your own copy created.
 
 <!-- proof:start -->
 Contract: [`CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2`](https://stellar.expert/explorer/testnet/contract/CAQCD6HVMOZVWO32VA6UALV4DGBMUXUQU7YWLDKJQFJCCKEH6KOHVQA2)
@@ -142,11 +144,11 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 | Setting | Default | Meaning |
 |---|---|---|
 | `ROSSBY_DEPLOYMENT` | `deployments/local.json` | Contract addresses and network endpoints |
-| `ROSSBY_DB` | `.demo/rossby.db` | SQLite file used by the watcher and the site |
-| `ROSSBY_DEMO` | off | `1` turns on the demo and operator routes, which sign with the demo keys. `npm run demo` sets it |
+| `ROSSBY_DB` | `.rossby/rossby.db` | SQLite file used by the watcher and the site |
+| `ROSSBY_PRIVATE` | off | `1` lets everyone who can open the site approve and hold any refund and cancel any invoice, with no hourly limits. `npm run local` sets it. The hosted service ignores it |
 | `ROSSBY_CUSTOMERS` | `1001,1002,1003` | Customer numbers the business recognises |
 | `ROSSBY_CUSTODIANS` | none | Accounts to treat as exchanges, separated by commas |
-| `ROSSBY_ORIGIN` | none | Extra site addresses allowed to call the demo and operator routes |
+| `ROSSBY_ORIGIN` | none | Extra site addresses allowed to send requests to the API |
 | `ROSSBY_POLL_MS` | `5000` | How often the watcher looks for new payments |
 | `ROSSBY_MAX_XLM` | `100` | Most test XLM one script run may spend. `--max-xlm` sets it for scripts that take the option |
 | `STELLAR_RPC_URL` | Stellar's public testnet RPC | RPC service used by the scripts and written to new deployment files |
@@ -157,24 +159,24 @@ Read-only functions: `get_receipt`, `get_unclaimed`, `get_invoice`, `get_custodi
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | none | WalletConnect project id, 32 letters and digits, that lets people connect Varial on a phone. The phone option is hidden without it, and on pages not served over https. Read when the site is built |
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:4320` | Public address used for canonical and share links |
 
-Demo keys are written to `.demo/keys.json`, which git ignores. Use them only on testnet.
+The setup's keys are written to `.rossby/keys.json`, which git ignores. Use them only on testnet.
 
-The waiting period and expiry are fixed when the contract is deployed. The demo uses 120 and 600 seconds. The intended settings are 24 hours and 30 days.
+The waiting period and expiry are fixed when the contract is deployed. The setup script uses 120 and 600 seconds, and the live site 120 and 3,600. The intended settings are 24 hours and 30 days.
 
 ## Hosting
 
-The live demo at [rossby.namite.xyz](https://rossby.namite.xyz) is two parts: the site on Vercel, and one service on Render that runs the watcher and the API (`web/worker/hosted.ts`, set up by `render.yaml`). Browsers only talk to the site, which passes API requests on, and the service refuses anyone else.
+The live site at [rossby.namite.xyz](https://rossby.namite.xyz) is two parts: the site on Vercel, and one service on Render that runs the watcher and the API (`web/worker/hosted.ts`, set up by `render.yaml`). Browsers only talk to the site, which passes API requests on, and the service refuses anyone else.
 
 The service keeps nothing it cannot lose. A restart makes the same keys from its seed, finds the same contract and rebuilds its records from contract events. Records older than the network's event history come from the service's own transactions. The contract refunds each payment at most once, so two copies running at the same time cannot pay twice.
 
-Visitors share the hosted demo. A payment can be approved, held, claimed or credited with the demo keys only from the browser that started it, and each visitor has an hourly limit.
+Everyone using the live site sees the same payments. Paying, claiming, crediting and confirming a customer are all signed in the visitor's own wallet. A refund can be approved or held only by the wallet that sent the payment: it signs a transaction that carries sequence number 0, which Stellar can never run, and the service checks the signature before it acts. An invoice can be cancelled only from the browser that created it. Each visitor has an hourly limit.
 
 ## Layout
 
 ```text
 contracts/    the collector contract, its tests and compiled code
 deployments/  addresses and transactions of each deployment
-scripts/      setup, demo, proof and storage renewal
+scripts/      setup, local run, proof and storage renewal
 web/app/      pages and API routes
 web/lib/      matching, contract calls and database
 web/worker/   the watcher

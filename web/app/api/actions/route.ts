@@ -1,19 +1,17 @@
 import { isFixtures } from '@/lib/env'
 import * as fixtures from '@/lib/fixtures'
 import { spend } from '@/lib/guard'
-import { actionRequest, answer, body, checkDemo, oneOf } from '@/lib/http'
+import { actionRequest, answer, body, checkOrigin } from '@/lib/http'
 import * as service from '@/lib/service'
 
 export const dynamic = 'force-dynamic'
 
 export const POST = (req: Request) =>
   answer(async () => {
-    checkDemo(req)
-    const b = await body(req)
-    oneOf(b.as, ['demo'] as const, 'The signer')
-    const request = actionRequest(b)
+    checkOrigin(req)
+    const request = actionRequest(await body(req))
     if (isFixtures()) return fixtures.act(request)
-    service.checkOwn(request, req)
+    service.checkOperator(request)
     spend('act', req)
     return service.act(request)
   })

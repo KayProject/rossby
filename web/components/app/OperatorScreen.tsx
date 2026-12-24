@@ -1,12 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PillButton } from '@/components/kit/PillButton'
 import type { Balance, Deposit, Overview } from '@/lib/types'
 import { useNews } from './Announcer'
 import { Countdown, useNow } from './Countdown'
-import { DemoPanel } from './DemoPanel'
 import { DepositActions } from './DepositActions'
 import { clock, creditText, duration, formatAmount, newsOf, nextMoment, reasonText, toUnits } from './format'
 import { Money } from './Money'
@@ -14,6 +13,7 @@ import { Notice, Skeleton } from './Notice'
 import { ShortId } from './ShortId'
 import { StatePill } from './StatePill'
 import { usePoll } from './usePoll'
+import { MakePayment, PayFromWallet } from '@/components/public/MakePayment'
 import shared from './app.module.css'
 import styles from './operator.module.css'
 
@@ -60,26 +60,26 @@ function UnclaimedRow({ deposit: d, overview, refresh }: { deposit: Deposit; ove
   )
 }
 
-function Unclaimed({ deposits, overview, refresh, error, loading }: { deposits?: Deposit[]; overview?: Overview; refresh: () => void; error?: string; loading: boolean }) {
+function Unclaimed({ deposits, overview, refresh, live, error, loading }: { live: boolean; deposits?: Deposit[]; overview?: Overview; refresh: () => void; error?: string; loading: boolean }) {
   const waiting = deposits?.filter((d) => d.state === 'parked' || d.state === 'claimed' || d.state === 'challenged')
   return (
     <section className={shared.card} aria-labelledby="unclaimed-title" data-focus-home>
       <h2 id="unclaimed-title" className={shared.cardTitle}>
         Unclaimed payments{waiting?.length ? ` (${waiting.length})` : ''}
       </h2>
-      <p className={shared.cardLead}>Money that could not be matched. Each one is held by the contract until it finds its owner.</p>
+      <p className={shared.cardLead}>Money that could not be matched. The contract holds each one until its sender decides.{live && overview?.shared && ' You can approve or hold a payment sent from the wallet you connect.'}</p>
       {!waiting && loading && <Skeleton />}
       {!waiting && error && <p className={styles.empty}>The list cannot be loaded. {error} It is tried again every few seconds.</p>}
       {waiting?.length === 0 && (
         <p className={styles.empty}>
           Everything is matched. A payment without a number, or with one that is not on record, would wait here
-          {overview?.demo ? '. Send a test payment without a number to see it.' : '.'}
+          {overview?.shared ? '. Make a payment without a number to see it.' : '.'}
         </p>
       )}
       {!!waiting?.length && (
         <ul role="list" className={styles.rows}>
           {waiting.map((d) => (
-            <UnclaimedRow key={d.id} deposit={d} overview={overview} refresh={refresh} />
+            <UnclaimedRow key={d.id} deposit={d} overview={live ? overview : undefined} refresh={refresh} />
           ))}
         </ul>
       )}
@@ -200,6 +200,8 @@ type ViewProps = {
   unclaimed: Live<{ deposits: Deposit[] }>
   all: Live<{ deposits: Deposit[] }>
   refresh: () => void
+  /** The payment form. Left out where the screen is only shown, and then the buttons are too. */
+  pay?: ReactNode
 }
 
 export function OperatorScreen() {
@@ -214,13 +216,32 @@ export function OperatorScreen() {
   useNews(useMemo(() => all.data?.deposits.map(newsOf), [all.data]))
   return (
     <main id="main-content" className={shared.main}>
-      <OperatorView overview={overview} unclaimed={unclaimed} all={all} refresh={refresh} />
+      <OperatorView overview={overview} unclaimed={unclaimed} all={all} refresh={refresh} pay={overview.data && <Pay overview={overview.data} onSent={refresh} />} />
     </main>
   )
 }
 
+function Pay({ overview: o, onSent }: { overview: Overview; onSent: () => void }) {
+  return (
+    <section id="pay" className={shared.card} aria-labelledby="pay-title">
+      <h2 id="pay-title" className={shared.cardTitle}>Make a payment</h2>
+      <p className={shared.cardLead}>
+        On testnet, refunds wait {duration(o.window)}, and unclaimed money can go back after {duration(o.expiry)}. The usual settings are 24 hours and 30 days.
+        {o.shared && ' Everyone using Rossby on testnet sees the same payments.'}
+      </p>
+      <div className={styles.pay}>
+        <MakePayment overview={o} onSent={onSent} />
+        <details className={styles.payMore}>
+          <summary>Pay from the wallet itself</summary>
+          <PayFromWallet intake={o.intake} />
+        </details>
+      </div>
+    </section>
+  )
+}
+
 // The screen itself, from data it is given.
-export function OperatorView({ overview, unclaimed, all, refresh }: ViewProps) {
+export function OperatorView({ overview, unclaimed, all, refresh, pay }: ViewProps) {
   const o = overview.data
   const stale = (overview.error && o) || (unclaimed.error && unclaimed.data)
 
@@ -229,8 +250,9 @@ export function OperatorView({ overview, unclaimed, all, refresh }: ViewProps) {
       <h1 className={`serif ${shared.title}`}>Payments</h1>
       <p className={shared.subtitle}>
         Matched payments go to the treasury. The rest wait here for their owner{o ? `, for up to ${duration(o.expiry)}` : ''}
-        {o?.demo ? ' (demo setting).' : '.'}
+        {o?.shared ? ' on testnet.' : '.'}
       </p>
+      {pay && <a href="#pay" className={styles.toPay}>Make a payment</a>}
 
       {o?.paused && (
         <Notice tone="warn" title="The contract is paused">
@@ -251,11 +273,11 @@ export function OperatorView({ overview, unclaimed, all, refresh }: ViewProps) {
 
       <div className={styles.columns}>
         <div>
-          <Unclaimed deposits={unclaimed.data?.deposits} error={unclaimed.error} loading={unclaimed.loading} overview={o} refresh={refresh} />
+          <Unclaimed deposits={unclaimed.data?.deposits} error={unclaimed.error} loading={unclaimed.loading} overview={o} refresh={refresh} live={!!pay} />
           <AllDeposits deposits={all.data?.deposits} error={all.error} loading={all.loading} />
         </div>
         <div>
-          {o?.demo && <DemoPanel overview={o} onSent={refresh} />}
+          {pay}
           <section className={shared.card} aria-labelledby="balance-title">
             <h2 id="balance-title" className={shared.cardTitle}>
               Balance check

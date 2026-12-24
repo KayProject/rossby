@@ -14,7 +14,7 @@ export const server = new rpc.Server(RPC_URL, { allowHttp: RPC_URL.startsWith('h
 
 export const ROLES = ['admin', 'operator', 'intake', 'treasury', 'exchange', 'issuer', 'payer', 'custodian', 'voucher'] as const
 export type Role = (typeof ROLES)[number]
-const KEY_DIR = join(ROOT, '.demo')
+const KEY_DIR = join(ROOT, '.rossby')
 const KEY_FILE = join(KEY_DIR, 'keys.json')
 
 const readSecrets = () => JSON.parse(readFileSync(KEY_FILE, 'utf8')) as Record<string, string>
@@ -41,7 +41,7 @@ function addMissingKeys() {
   }
 }
 
-// Secret keys stay in .demo/, which git ignores.
+// Secret keys stay in .rossby/, which git ignores.
 export function loadKeys(): Record<Role, Keypair> {
   if (!existsSync(KEY_FILE) || ROLES.some((r) => !readSecrets()[r])) addMissingKeys()
   const saved = readSecrets()

@@ -37,7 +37,7 @@ export function useConnect(done: string, onError: (text: string | null) => void)
 }
 
 // The ways to connect, the likelier one first. Inside a form, Enter presses the first. `off` holds them while something else runs.
-export function ConnectWallet({ busy, link, connect, off = false, children }: Connecting & { off?: boolean; children?: React.ReactNode }) {
+export function ConnectWallet({ busy, link, connect, off = false }: Connecting & { off?: boolean }) {
   const handheld = useHandheld()
   const phoneReady = usePhoneReady()
   const ways: { via: Via; label: string }[] = phoneReady
@@ -52,7 +52,6 @@ export function ConnectWallet({ busy, link, connect, off = false, children }: Co
           {busy === via ? (via === 'phone' ? 'Waiting for your phone' : 'Waiting for Varial') : label}
         </PillButton>
       ))}
-      {children}
     </div>
   )
 }

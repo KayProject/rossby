@@ -15,9 +15,11 @@ export type Wallet = {
   testnet: boolean
   /** Test XLM held, '0' for an account with nothing in it, or null while unknown. */
   xlm: string | null
+  /** Other tokens held, as "CODE:ISSUER" and amount. */
+  tokens: Record<string, string>
 }
 
-const none: Wallet = { via: null, address: null, testnet: true, xlm: null }
+const none: Wallet = { via: null, address: null, testnet: true, xlm: null, tokens: {} }
 let now = none
 const listeners = new Set<() => void>()
 const set = (next: Partial<Wallet>) => {
@@ -51,21 +53,26 @@ export function refuse(error: WalletError, fallback: string): never {
   throw new Error(fallback)
 }
 
-/** Reads the connected account's test XLM. */
+/** Reads what the connected account holds. */
 export async function readBalance() {
   const { address } = now
   if (!address) return
   const res = await fetch(`${HORIZON}/accounts/${address}`).catch(() => null)
-  const body = res?.ok ? ((await res.json()) as { balances: { asset_type: string; balance: string }[] }) : null
+  const body = res?.ok ? ((await res.json()) as { balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string }[] }) : null
   if (now.address !== address) return
-  if (body) set({ xlm: body.balances.find((b) => b.asset_type === 'native')?.balance ?? '0' })
+  if (body) {
+    set({
+      xlm: body.balances.find((b) => b.asset_type === 'native')?.balance ?? '0',
+      tokens: Object.fromEntries(body.balances.filter((b) => b.asset_code).map((b) => [`${b.asset_code}:${b.asset_issuer}`, b.balance])),
+    })
+  }
   else set({ xlm: res?.status === 404 ? '0' : null })
 }
 
 function show(via: Via, address: string, passphrase = TESTNET) {
   const testnet = passphrase === TESTNET
   if (via === now.via && address === now.address && testnet === now.testnet) return
-  set({ via, address, testnet, xlm: null })
+  set({ via, address, testnet, xlm: null, tokens: {} })
   if (testnet) void readBalance()
 }
 

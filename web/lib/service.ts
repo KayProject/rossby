@@ -1,14 +1,15 @@
 import { randomInt } from 'node:crypto'
 import { encodeMuxedAccount, encodeMuxedAccountToAddress, encodeMuxedContractAddress } from '@stellar/stellar-sdk'
-import type { ChainInvoice, Role } from './chain.ts'
+import type { ChainInvoice } from './chain.ts'
 import { openDb, type Db, type DepositRow, type InvoiceRow } from './db.ts'
 import { ACTION_FN, Engine } from './engine.ts'
-import { customerIds, custodianAccounts, dbPath, deployment, isDemo, type Deployment } from './env.ts'
+import { customerIds, custodianAccounts, dbPath, deployment, type Deployment } from './env.ts'
 import { ApiError } from './errors.ts'
-import { isShared, mayUse, own } from './guard.ts'
-import { fromUnits, toUnits } from './money.ts'
-import { StellarChain, isAccount, isContract, readSubmission } from './stellar.ts'
-import type { ActionRequest, Deposit, Invoice, Overview, PayKind } from './types.ts'
+import { isShared } from './guard.ts'
+import { toUnits } from './money.ts'
+import { cancelKey, isCancelKey, makeProof, readProof } from './proof.ts'
+import { StellarChain, isAccount, isContract, readPayment, readSubmission } from './stellar.ts'
+import type { ActionRequest, Deposit, Invoice, Overview } from './types.ts'
 import { depositView, invoiceView, overviewView } from './views.ts'
 
 export type Context = { d: Deployment; db: Db; chain: StellarChain; engine: Engine }
@@ -33,7 +34,7 @@ export function context(): Context {
 
 export const overview = (): Overview => {
   const { db, d } = context()
-  return { ...overviewView(db, d, isDemo()), ...(isShared() ? { shared: true as const } : {}) }
+  return overviewView(db, d, isShared())
 }
 
 export function depositsFrom(sender: string): Deposit[] {
@@ -81,12 +82,14 @@ export async function createInvoice(code: string, amount: string, note: string):
   db.run('INSERT INTO invoices (id, note, token, amount, created_at) VALUES (?, ?, ?, ?, ?)', id, note, token.contract, String(toUnits(amount)), new Date().toISOString())
   const sent = await chain.call('operator', 'create_invoice', [BigInt(id), token.contract, toUnits(amount)])
   engine.applyInvoice(id, { value: sent.value as ChainInvoice, ledger: sent.ledger })
-  return invoice(id)
+  return { ...invoice(id), ...(isShared() ? { cancelKey: cancelKey(chain.key('operator'), id) } : {}) }
 }
 
-export async function cancelInvoice(id: string): Promise<Invoice> {
+/** `key` is what the invoice's creator was given, needed on a shared site. */
+export async function cancelInvoice(id: string, key?: string): Promise<Invoice> {
   const { chain, engine } = context()
   confirmedInvoice(id)
+  if (isShared() && !(key && isCancelKey(chain.key('operator'), id, key))) throw new ApiError(403, 'Only the browser that created this invoice can cancel it.')
   const sent = await chain.call('operator', 'cancel_invoice', [BigInt(id)])
   engine.applyInvoice(id, { value: sent.value as ChainInvoice, ledger: sent.ledger })
   return invoice(id)
@@ -113,52 +116,34 @@ function callArgs(r: ActionRequest, account: string, voucher: string | undefined
   return [row.id]
 }
 
-// What one visitor sees: on a shared site, payments and invoices started elsewhere are marked.
-export const seenBy = (req: Request, d: Deposit): Deposit => (mayUse(d.originalTx, req, true) ? d : { ...d, locked: true })
-export const invoiceSeenBy = (req: Request, i: Invoice): Invoice =>
-  ({ ...i, deposits: i.deposits.map((d) => seenBy(req, d)), ...(mayUse(i.id, req, false) ? {} : { locked: true as const }) })
+// What this server's own keys do for someone who asks. Everything else is signed with a wallet.
+const OPERATOR = { approve: 'admin', challenge: 'admin', settle: 'operator', expire: 'operator' } as const
+const isOperator = (action: ActionRequest['action']): action is keyof typeof OPERATOR => Object.hasOwn(OPERATOR, action)
 
-/** On a shared site, stops a visitor from using the demo keys on something another visitor started. */
-export function checkOwn(r: ActionRequest, req: Request): void {
-  if (!isShared()) return
-  if (r.action === 'register_custodian') {
-    if (r.voucher && r.voucher !== context().d.voucher) throw new ApiError(403, 'The demo exchange keeps its own key here. Connect a wallet to register another.')
-    return
-  }
-  // Sending a refund that is due needs nobody's permission on the network either.
-  if (r.action === 'settle' || r.action === 'expire') return
-  if (!mayUse(known(r.deposit).original_tx, req, r.action !== 'challenge')) {
-    throw new ApiError(403, 'This payment was started in another browser. Send your own test payment to try this.')
-  }
+/** Sending a refund that is due needs nobody's permission on the network either. Approving and holding do. */
+export function checkOperator({ action }: ActionRequest): void {
+  if (!isOperator(action)) throw new ApiError(403, 'This step has to be signed with a wallet.')
+  if (isShared() && (action === 'approve' || action === 'challenge')) throw new ApiError(403, 'Connect the wallet that sent this payment, then sign to approve or hold it.')
 }
 
-// Runs one action with the demo keys.
-export async function act(r: ActionRequest): Promise<{ hash: string; deposit: Deposit | null }> {
+export async function act(r: ActionRequest): Promise<{ hash: string; deposit: Deposit }> {
   const { db, d, chain, engine } = context()
-  let role: Role = 'operator'
-  if (r.action === 'challenge' || r.action === 'approve') role = 'admin'
-  else if (r.action === 'vouch') role = 'voucher'
-  else if (r.action === 'register_custodian') role = 'custodian'
-  else if (r.action === 'claim' || r.action === 'credit') {
-    const { sender } = known(r.deposit)
-    const own = (['payer', 'exchange', 'custodian'] as const).find((x) => d[x] === sender)
-    if (!own) throw new ApiError(409, 'This payment came from an account outside the demo. Use the wallet that sent it.')
-    role = own
-  }
+  if (!isOperator(r.action)) throw new ApiError(403, 'This step has to be signed with a wallet.')
   const { fn } = ACTION_FN[r.action]
-  const args = callArgs(r, d.custodian, r.voucher ?? d.voucher)
-  const sent = await chain.call(role, fn, args)
-  if (r.action === 'register_custodian') {
-    db.addCustodian(String(args[0]), String(args[1]))
-    return { hash: sent.hash, deposit: null }
-  }
-  return { hash: sent.hash, deposit: depositView(db, d, engine.noteCall(r.deposit!, fn, sent)) }
+  const { id } = known(r.deposit)
+  const sent = await chain.call(OPERATOR[r.action], fn, [id])
+  return { hash: sent.hash, deposit: depositView(db, d, engine.noteCall(id, fn, sent)) }
 }
 
 // Prepares one action for a wallet to sign.
 export async function build(r: ActionRequest, account: string): Promise<{ xdr: string }> {
   const { chain } = context()
   if (!isAccount(account)) throw new ApiError(400, 'The account must be a G address.')
+  if (r.action === 'approve' || r.action === 'challenge') {
+    const row = known(r.deposit)
+    if (row.sender !== account) throw new ApiError(403, 'Only the wallet that sent this payment can approve or hold it here.')
+    return { xdr: makeProof(chain.key('operator'), { account, action: r.action, deposit: row.id }) }
+  }
   const args = callArgs(r, account, r.voucher)
   if (r.action === 'claim' || r.action === 'credit') {
     if (known(r.deposit).sender !== account) throw new ApiError(403, 'Only the account that sent this payment can do this.')
@@ -173,43 +158,32 @@ export async function build(r: ActionRequest, account: string): Promise<{ xdr: s
 
 const PUBLIC_FNS = new Set(Object.values(ACTION_FN).map((a) => a.fn))
 
-export async function submit(xdr: string, req?: Request): Promise<{ hash: string }> {
+// Prepares a payment to the business. Any number goes into the address, so no memo is needed.
+export async function buildPayment(account: string, code: string, amount: string, number: string | null): Promise<{ xdr: string }> {
+  const { d, chain } = context()
+  if (!isAccount(account)) throw new ApiError(400, 'The account must be a G address.')
+  const token = d.tokens.find((t) => t.code === code)
+  if (!token) throw new ApiError(400, `The token must be one of: ${d.tokens.map((t) => t.code).join(', ')}.`)
+  return { xdr: await chain.buildPayment(account, number ? withNumber(d.intake, number) : d.intake, token, amount) }
+}
+
+export async function submit(xdr: string): Promise<{ hash: string }> {
   const { db, d, chain, engine } = context()
+  const payment = readPayment(xdr, d.intake, d.tokens)
+  if (payment) return { hash: (await chain.submit(payment)).hash }
+  const proof = readProof(xdr, chain.key('operator'))
+  if (proof) {
+    if (known(proof.deposit).sender !== proof.account) throw new ApiError(403, 'Only the wallet that sent this payment can approve or hold it here.')
+    const { hash } = await act(proof)
+    return { hash }
+  }
   const s = readSubmission(xdr, d.collector, PUBLIC_FNS)
-  if (!s) throw new ApiError(400, 'Only one signed step on our own contract can be sent here.')
+  if (!s) throw new ApiError(400, 'Only a payment to Rossby or one signed step on its contract can be sent here.')
   const sent = await chain.submit(s.tx)
   if (s.fn === 'register_custodian') db.addCustodian(String(s.args[0]), String(s.args[1]))
   else {
     const row = db.deposit(String(s.args[0]))
-    if (row) {
-      engine.noteCall(row.id, s.fn, sent)
-      // Whoever signs for a payment may then try the operator's side of it.
-      if (req) own(row.original_tx, req)
-    }
+    if (row) engine.noteCall(row.id, s.fn, sent)
   }
   return { hash: sent.hash }
 }
-
-const DEMO_AMOUNT = '5'
-const DEMO_MAX = toUnits('2000')
-
-// Makes a test payment from a demo account.
-export async function pay(kind: PayKind, amount?: string, invoice?: string): Promise<{ hash: string }> {
-  const { d, chain } = context()
-  let token = d.tokens.find((t) => t.code === 'USDC') ?? d.tokens[0]
-  let to = d.collector
-  let units = toUnits(amount ?? DEMO_AMOUNT)
-  if (kind === 'customer') to = encodeMuxedContractAddress(d.collector, customerIds()[0])
-  if (kind === 'unknown_id') to = encodeMuxedContractAddress(d.collector, '404040')
-  if (kind === 'invoice') {
-    const i = confirmedInvoice(invoice!)
-    token = d.tokens.find((t) => t.contract === i.token)!
-    to = encodeMuxedContractAddress(d.collector, i.id)
-    const due = BigInt(i.amount) - BigInt(i.paid)
-    if (!amount && due > 0n) units = due
-  }
-  if (units > DEMO_MAX) throw new ApiError(400, `Demo payments go up to ${fromUnits(DEMO_MAX)}.`)
-  const { hash } = await chain.pay(kind === 'from_exchange' ? 'custodian' : d.payer ? 'payer' : 'exchange', token.contract, to, units)
-  return { hash }
-}
-

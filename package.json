@@ -10,7 +10,7 @@
     "contract:build": "stellar contract build --out-dir contracts/wasm",
     "setup": "node scripts/setup.ts",
     "probe": "node scripts/probe.ts",
-    "demo": "node scripts/demo.ts",
+    "local": "node scripts/local.ts",
     "proof": "node scripts/proof.ts",
     "verify": "node scripts/verify.ts",
     "renew": "node scripts/renew.ts",

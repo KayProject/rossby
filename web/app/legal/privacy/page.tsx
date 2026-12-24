@@ -4,7 +4,7 @@ import { LegalPage } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
-  description: 'What the Rossby demo stores and who else receives it.',
+  description: 'What Rossby stores and who else receives it.',
   alternates: { canonical: '/legal/privacy' },
 }
 
@@ -13,20 +13,20 @@ export default function Privacy() {
     <LegalPage title="Privacy policy" updated="24 December 2026">
       <p>
         Rossby is operated by NAMITE STUDIOS, which works remotely. The site has no accounts, analytics, advertising or
-        session recording. It stores the payment records the demo needs to work.
+        session recording. It stores the payment records it needs to work.
       </p>
 
-      <h2>What the demo stores</h2>
+      <h2>What Rossby stores</h2>
       <ul>
         <li>
-          Payments sent to the demo&rsquo;s addresses: the sender&rsquo;s Stellar address, amount, token, time,
+          Payments sent to Rossby&rsquo;s addresses: the sender&rsquo;s Stellar address, amount, token, time,
           transaction, and any customer or invoice number.
         </li>
         <li>What happened to each payment, such as a claim, a credit request or a refund.</li>
-        <li>Invoices created in the demo, including the amount. The hosted demo doesn&rsquo;t keep notes.</li>
+        <li>Invoices created here, including the amount.</li>
       </ul>
       <p>
-        The demo shows these records to anyone who opens it.
+        Everyone using Rossby on testnet sees these records.
       </p>
 
       <h2>What is public on Stellar</h2>
@@ -38,7 +38,8 @@ export default function Privacy() {
       <h2>Your wallet</h2>
       <p>
         If you connect Varial, it shares your public address so the site can prepare a transaction for you to sign.
-        Your secret key stays in the wallet.
+        Your secret key stays in the wallet. To approve or hold a refund, you sign a short message made as a
+        transaction that Stellar can&rsquo;t run. We check it and don&rsquo;t keep it.
       </p>
       <p>
         If you connect Varial on your phone, the page and the app talk through WalletConnect, a separate service run by
@@ -59,20 +60,20 @@ export default function Privacy() {
 
       <h2>Hosting and limits</h2>
       <p>
-        The site runs on Vercel and its payment service on Render. Both receive your IP address when you use the demo.
-        The payment service also counts actions by IP address, in memory only, to stop anyone overusing the demo.
+        The site runs on Vercel and its payment service on Render. Both receive your IP address when you use it.
+        The payment service also counts actions by IP address, in memory only, to stop anyone overusing it.
         The counts cover one hour and are lost when the service restarts.
       </p>
 
       <h2>In your browser</h2>
       <p>
-        The hosted demo sets one cookie it needs to work, and saves a few settings in your browser. Both are described in the{' '}
+        Rossby sets no cookies. It saves a few settings in your browser, described in the{' '}
         <Link href="/legal/cookies">cookie policy</Link>.
       </p>
 
       <h2>How long records are kept</h2>
       <p>
-        Records stay in the demo&rsquo;s database until its service restarts, and are then read back from Stellar. Records on
+        Records stay in Rossby&rsquo;s database until its service restarts, and are then read back from Stellar. Records on
         Stellar testnet follow that network&rsquo;s own schedule.
       </p>
 
